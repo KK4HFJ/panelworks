@@ -34,6 +34,19 @@ Nothing here is promised; suggestions and pull requests are welcome (see CONTRIB
   academy's Foundation/Practitioner draft rules are all covered by `review` (it parses Python
   syntax and try/except itself). Sample files when academy starts the PanelWorks track.
 
+## Firmata: direct ESP32 I/O from a panel (a teaching tool)
+
+Flash the board once with ConfigurableFirmata; from then on the panel drives the pins, with no
+sketch per project. Meant for teaching (Academy Foundation, the books), bench work and prototypes.
+- **`Firmata` control:** a Firmata client written into PanelWorks (stdlib, like NUT; no
+  third-party library or license), over USB serial (pyserial) or Wi-Fi. Pins named in lines
+  (`pump = 25 out`, `tank = 34 analog every 200ms`, `fan = 26 pwm`, `door = 27 in pullup`);
+  inputs feed controls through `Fill`; pin-change events; link banner; `--simulator firmata`.
+- **Documented limit:** the board has no logic of its own, so when the PC or link drops the
+  outputs just hold. Not for anything that must fail safe; use a sketch over MQTT for that.
+- Check ConfigurableFirmata's ESP32-S3 support (and servo, which it doesn't offer on ESP32) first.
+- After the PanelWorks book; release to be decided (1.1.0 or later).
+
 ## DCC model railroad accessories (DCC-EX first, JMRI later)
 
 - **`DCC` control:** USB serial or Wi-Fi to a DCC-EX command station (native `<...>` protocol,
