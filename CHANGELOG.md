@@ -4,6 +4,8 @@ All notable changes to PanelWorks. Dates are when the version was tagged.
 
 ## Unreleased
 
+## 1.0.1 (2026-12-01)
+
 - **Listed in the official MCP Registry** as `io.github.KK4HFJ/panelworks` (from 1.0.1). `server.json`
   describes the PyPI package and how a client starts it (`panelworks FORM.json --mcp stdio`); the
   README carries the `mcp-name` ownership marker the registry checks on PyPI. The publish workflow

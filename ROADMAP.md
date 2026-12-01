@@ -119,6 +119,7 @@ arms and acknowledges, and the rules run in Node-RED. Order depends on the book 
 
 ## Done
 
+- 1.0.1: bug fixes: MQTT two-way echo loop, OptionButton in a Frame, Watchdog Wills on a broker stop and tag placement, AlarmPanel at narrow widths, MCP annotations and no-screen start; listed in the MCP Registry.
 - 1.0.0: first stable release (the code of 0.11.2); feature freeze until the book is out.
 - 0.11.2: example copies follow upgrades (`--fresh`); nut example label without the host.
 - 0.11.1: NUT HideSerials and trimmed values; test server: MQTT over TLS on 8883, per-board logins, quiet setup summary.
