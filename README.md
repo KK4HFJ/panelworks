@@ -66,6 +66,10 @@ panelworks/make_exe.py     <- File > Make EXE (PyInstaller)
 panelworks/cli.py          <- the `panelworks` command
 ```
 
+**The book:** *Draw It, Wire It, Run It: Building Control Panels in Python with PanelWorks*
+walks through PanelWorks with Arduino, ESP32, MQTT, Modbus and SNMP projects. Its page has the
+free code, updates and errata: <https://kk4hfj.com/?p=drawit>
+
 ## Install
 
 Python 3.10+ with Tkinter (included in the python.org Windows/macOS installers;
