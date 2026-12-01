@@ -79,5 +79,15 @@ check("a selected button moving group takes its selection with it", g2.optB2.Val
 g2.optB1.Group = "elsewhere"
 check("...the moved selection is on in its new group", g2.optB1.Value)
 g2.root.destroy()
+d2 = Designer(op)                     # 1.0.1 dropped these in the designer preview
+h = d2.host.objects
+check("designer shows a saved Value inside each frame",
+      h["optA1"].get_Value() and h["optB1"].get_Value() and not h["optA2"].get_Value(),
+      tuple(h[n].get_Value() for n in ("optA1", "optA2", "optB1", "optB2")))
+s2 = d2.build_spec()["objects"]
+check("...and saves them back as they were",
+      s2["optA1"].get("Value") is True and s2["optB1"].get("Value") is True
+      and "Group" not in s2["optA1"] and not s2["optA2"].get("Value"), (s2["optA1"], s2["optA2"]))
+d2.dirty = False; d2.root.destroy()
 d.dirty = False; d.root.destroy()
 print("ALL PASS" if ok else "SOME CHECKS FAILED")

@@ -33,7 +33,7 @@ import tkinter as tk
 from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from . import __version__
-from .runtime import (CONTROL_TYPES, OPTIONAL_TYPES, Container, apply_tabs, frame_of, missing_type_message,
+from .runtime import (CONTROL_TYPES, OPTIONAL_TYPES, Container, apply_tabs, auto_option_groups, frame_of, missing_type_message,
                       reserved_name, split_name, valid_object_name)
 
 try:                                    # the MQTT control is optional (paho-mqtt)
@@ -167,6 +167,7 @@ class DesignHost:
         self.root = canvas
         self.objects = {}
         self._groups = {}
+        self._loaded = True               # False while a form is being opened (see load)
         self._d = designer
 
     @property
@@ -1442,11 +1443,16 @@ class Designer:
         self._draw_menustrip()
         self._draw_grid()
 
-        for name, ospec in spec.get("objects", {}).items():
-            try:
-                self._create(name, ospec)
-            except Exception as e:                      # keep going: show what we could load
-                self.say(f"Skipped {name}: {e}")
+        self.host._loaded = False                       # OptionButtons note a saved Value ...
+        try:
+            for name, ospec in spec.get("objects", {}).items():
+                try:
+                    self._create(name, ospec)
+                except Exception as e:                  # keep going: show what we could load
+                    self.say(f"Skipped {name}: {e}")
+        finally:
+            self.host._loaded = True
+        auto_option_groups(self.host)                   # ... and get it back once in their frame's group
         self.grip.place(x=self.form["width"], y=self.form["height"], anchor="se")
         self.grip.lift()
         apply_tabs(self.host)
@@ -1846,6 +1852,7 @@ class Designer:
                     o.to_page(page)                      # a Frame takes its contents along
                 else:
                     o.set_TabPage(page)
+        auto_option_groups(self.host)                    # a button dropped in or out of a Frame
         apply_tabs(self.host)
 
     def _strip_around(self, n):
@@ -2117,6 +2124,7 @@ class Designer:
             messagebox.showerror("Property", f"{prop}: {e}", parent=self.root)
             return
         self._set_dirty(True)
+        auto_option_groups(self.host)
         apply_tabs(self.host)
         self._reveal(o.Name)
         self._draw_selection()

@@ -4,6 +4,11 @@ All notable changes to PanelWorks. Dates are when the version was tagged.
 
 ## Unreleased
 
+- **Designer: a saved OptionButton `Value` inside a Frame shows again, and is kept on Save.** 1.0.1
+  read a load flag the designer's host doesn't have, so the preview showed nothing selected and the
+  next Save dropped `"Value": true`. The designer now groups OptionButtons by frame the way a running
+  panel does, so two frames each show their own choice. Running panels were not affected.
+
 ## 1.0.1 (2026-12-01)
 
 - **Listed in the official MCP Registry** as `io.github.KK4HFJ/panelworks` (from 1.0.1). `server.json`

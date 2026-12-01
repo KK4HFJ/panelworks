@@ -571,7 +571,7 @@ class OptionButton(ColourMixin, Control):
 
     def get_Value(self): return self._form._option_group(self._group).get() == self.Name
     def set_Value(self, v):
-        if v and not self._form._loaded:
+        if v and not getattr(self._form, "_loaded", True):   # the designer's host has no _loaded
             # while loading, every button is still in "default", so a later one would take this
             # one's selection; auto_option_groups sets it again once each is in its frame's group
             object.__setattr__(self, "_saved_on", True)
