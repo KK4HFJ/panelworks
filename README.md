@@ -69,6 +69,8 @@ panelworks/cli.py          <- the `panelworks` command
 **The book:** *Draw It, Wire It, Run It: Building Control Panels in Python with PanelWorks*
 walks through PanelWorks with Arduino, ESP32, MQTT, Modbus and SNMP projects. Its page has the
 free code, updates and errata: <https://kk4hfj.com/?p=drawit>
+[Paperback](https://www.amazon.com/dp/B0HTF7R6R3?tag=webconx) · [Kindle](https://www.amazon.com/dp/B0HG4SFNRM?tag=webconx)
+(As an Amazon Associate I earn from qualifying purchases.)
 
 ## Install
 
