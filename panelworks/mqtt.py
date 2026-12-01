@@ -404,12 +404,16 @@ class Bus:
                 continue
             self.link.publish(cfg["topic"], payload, cfg.get("retain", False), cfg.get("qos", 0))
         # two-way binds: a bound property changed -> publish it, unless the
-        # change arrived on that very topic (that would just echo it back)
+        # change arrived from the broker: on the publish topic itself, or on the
+        # topic it follows (a device answering /set on its state topic). Sending
+        # that back would loop panel and device forever.
         for prop, cfg in (obj._bind or {}).items():
             cfg = self._norm(cfg)
             out = cfg.get("publishTopic", cfg["topic"])
-            if cfg.get("twoWay") and out != self._source \
-                    and event in CHANGE_EVENTS.get(obj.TYPE, {}).get(prop, ()):
+            src = self._source
+            if src is not None and (src == out or paho.topic_matches_sub(cfg["topic"], src)):
+                continue
+            if cfg.get("twoWay") and event in CHANGE_EVENTS.get(obj.TYPE, {}).get(prop, ()):
                 self.link.publish(out, obj.get(prop), cfg.get("retain", True))
         # mirror: events as non-retained messages
         if self.mirror and event != "Timer":

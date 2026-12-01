@@ -42,6 +42,12 @@ All notable changes to PanelWorks. Dates are when the version was tagged.
   panel or reach equipment. One table, `TOOL_HINTS` in `mcp_bridge.py`; a tool missing from it
   fails at startup. New `tests/mcp_tools_test.py` calls all 15 tools by name through the server
   (48 checks, on mcp 1.x and 2.x). Suggested by the M8ven MCP quality report.
+- **MQTT two-way binds no longer loop with a device.** A control with `twoWay` and a
+  `publishTopic` (the `/set` pattern in the manual) sent the device's reply on the followed topic
+  back out to `/set`. With a value still in flight, panel and device kept trading old values,
+  dozens of messages a second (seen with a TextBox alarm setpoint on an ESP32). A change that
+  arrives from the broker, on the publish topic or on the topic the control follows (wildcards
+  included), is no longer published. Edits the user makes are sent as before.
 
 ## 1.0.0 (2026-11-24)
 
