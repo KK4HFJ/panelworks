@@ -88,6 +88,39 @@ control makes it drag-and-drop.
 - Fits the home automation book and a no-ESP32 weekly tutorial.
 - After the PanelWorks book; release to be decided (1.1.0 or later).
 
+## LoRa mesh: Meshtastic and MeshCore (off-grid, no internet)
+
+Panels that read and send over a LoRa mesh: sensors across a property, messages between
+cabins, a status board that keeps working with no internet or cell service. The two meshes
+use the same boards (Heltec V3, RAK4631, T-Beam) but can't talk to each other.
+- **Works today, no new code (Meshtastic):** a Wi-Fi node with MQTT and "JSON output enabled"
+  publishes `msh/<region>/2/json/...`; the MQTT control and `Fill` read text, position and
+  telemetry. Sending back uses the node's downlink topic (`sendtext` JSON). Limits to document:
+  JSON output is ESP32 nodes only (not nRF52, such as the RAK4631), and an encrypted channel
+  needs its key on the gateway node.
+- **`Mesh` control:** one control, two back ends, chosen by a `Backend` property:
+  `meshtastic` (the `meshtastic` Python library, over serial, TCP or BLE to a node) and
+  `meshcore` (the `meshcore` Python library, to a companion radio over serial, TCP or BLE;
+  MeshCore has no MQTT in its firmware). Both are optional extras (`panelworks[mesh]`), with the
+  clear missing-library message. In the link banner.
+- **Same events for both back ends,** so a form doesn't care which mesh it's on: `TextReceived`
+  (from, channel, text), `Telemetry` (node, values), `NodeSeen` (node, name, SNR, hops),
+  `Position`; methods `SendText(to, text)` and `SendChannel(channel, text)`; a `Nodes` list for
+  a Grid. Poll lines like other controls (`batt = node:!a1b2c3d4 telemetry.voltage`) with `Fill`.
+- **Optional republish to MQTT** (a `Publish` prefix), so n8n, Node-RED and InfluxDB/Grafana
+  see MeshCore traffic too.
+- **Documented limits:** LoRa is slow and shared airtime; a panel polls nothing over the air
+  and only shows what arrives. No transmit loops or fast timers. Amateur-radio rules (no
+  encryption, ID) apply when nodes run under a ham license; license-free mode is the default.
+- **`--simulator mesh`** (a pretend node with a few remote nodes sending text and telemetry,
+  both protocols) for tests, tutorials and the books. Before writing it, check whether a native
+  Meshtastic build (meshtasticd with a simulated radio) can stand in for real nodes in CI.
+- **Virtual testing first (week of 7 Dec 2026):** prototype in event code against a simulated
+  Meshtastic node and a mock MeshCore companion, to settle the event names before the control
+  is written. Real-radio test when Steve has two boards to hand.
+- Fits the home automation book (off-grid sensors), the ham radio book and a homestead
+  tutorial. After the PanelWorks book; release to be decided (1.1.0 or later).
+
 ## Home automation and security (for the next two books)
 
 The books use PanelWorks as the fixed console: a keypad by the door, a zone map, a NOC screen,
