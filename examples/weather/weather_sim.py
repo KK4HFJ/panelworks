@@ -89,6 +89,47 @@ def forecast(query):
            "current_units": {"temperature_2m": "°F" if f_temp else "°C"}, "current": current}
     if len(daily) > 1:
         out["daily"] = daily
+    hourly = hourly_block(q, t, sp, inch)
+    if hourly:
+        out["hourly"] = hourly
+        out["hourly_units"] = {"temperature_2m": "°F" if f_temp else "°C"}
+    return out
+
+
+def hourly_block(q, t, sp, inch):
+    """Open-Meteo's hourly arrays, from this hour on: forecast_hours if given, else
+    forecast_days x 24 (the API's default is 7 days). The day follows the daily block:
+    coldest (1.2 °C) about 06:00, warmest (10.4 °C) about 15:00, a shower mid-afternoon."""
+    names = [n for n in (q.get("hourly") or "").split(",") if n]
+    if not names:
+        return None
+    try:
+        n = int(q["forecast_hours"]) if "forecast_hours" in q else int(q.get("forecast_days", 7)) * 24
+    except ValueError:
+        n = 24
+    n = max(1, min(n, 384))
+    start = int(time.time() // 3600 * 3600)
+    out = {"time": [time.strftime("%Y-%m-%dT%H:00", time.localtime(start + h * 3600)) for h in range(n)]}
+    for name in names:
+        vals = []
+        for h in range(n):
+            hour = time.localtime(start + h * 3600).tm_hour
+            day = math.cos((hour - 15) / 24 * 2 * math.pi)       # 1 at 15:00, -1 at 03:00
+            shower = math.exp(-((hour - 16) ** 2) / 4.0)          # 0..1, peak 16:00
+            temp = 5.8 + 4.6 * day
+            v = {"temperature_2m": t(round(temp, 1)),
+                 "apparent_temperature": t(round(temp - 2.0, 1)),
+                 "relative_humidity_2m": int(80 - 20 * day + 15 * shower),
+                 "precipitation_probability": int(10 + 70 * shower),
+                 "precipitation": round(2.0 * shower / (25.4 if inch else 1), 2),
+                 "weather_code": 63 if shower > 0.5 else 3,
+                 "wind_speed_10m": round((10 + 15 * shower) * sp, 1),
+                 "wind_gusts_10m": round((16 + 24 * shower) * sp, 1)}.get(name)
+            if v is None:
+                break                                        # unknown variable: leave it out
+            vals.append(v)
+        if len(vals) == n:
+            out[name] = vals
     return out
 
 

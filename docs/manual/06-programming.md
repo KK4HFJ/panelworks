@@ -171,6 +171,12 @@ seconds to show, and **AutoScale** off with **YMin**/**YMax** for a fixed scale
 (a tank 0–100 %). Often you need no code at all: subscribe the Chart's `Value`
 to an MQTT topic, or point a Serial **Fill** line at it.
 
+A Chart is a live trend: each point is stamped with the moment it arrives, and old
+points scroll off after **Window** seconds. Data that carries its own times, such as
+a 24-hour forecast from a WebRequest, doesn't fit that. Draw it on a PictureBox
+instead: set ScaleWidth to 24 and ScaleHeight to your temperature range, then join
+the hours with `Line`.
+
 ![Charts](img/chart.png)
 
 ## Sliders and gauges

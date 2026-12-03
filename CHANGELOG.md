@@ -4,6 +4,14 @@ All notable changes to PanelWorks. Dates are when the version was tagged.
 
 ## Unreleased
 
+- **Docs: where `${VAR}` works is now listed in full** (manual ch 7): every connection setting
+  of the MQTT, Serial Port, Modbus, SNMP, NUT, InfluxDB, WebRequest and Alarms controls and the
+  `web` block, not only MQTT and webhooks. The Chart docs say a Chart is a live trend and point
+  data with its own times (a forecast) to a PictureBox; the alarms chapter names WebRequest
+  values as rule sources; the README's Chart row lists Colors, Decimals, GridLines, LineWidth.
+- **`--simulator weather` serves Open-Meteo's `hourly` block** (temperature, humidity, rain
+  chance, wind, weather code), so a forecast panel can be tested with no internet.
+- **AGENTS.md** at the repo root: the rules a coding agent follows to build a panel.
 - **Designer: a saved OptionButton `Value` inside a Frame shows again, and is kept on Save.** 1.0.1
   read a load flag the designer's host doesn't have, so the preview showed nothing selected and the
   next Save dropped `"Value": true`. The designer now groups OptionButtons by frame the way a running

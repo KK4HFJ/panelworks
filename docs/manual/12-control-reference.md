@@ -690,7 +690,7 @@ A picture and a drawing surface, as in VB. Show a PNG/GIF (JPEG with Pillow) wit
 
 ## Chart
 
-A scrolling trend chart of up to four lines. Setting Value (or Value2..Value4) adds a timestamped point, so a Chart can follow an MQTT topic or a Serial Fill with no code.
+A scrolling trend chart of up to four lines. Setting Value (or Value2..Value4) adds a timestamped point, so a Chart can follow an MQTT topic or a Serial Fill with no code. A Chart is a live trend: each point is stamped with the time it arrives. For data that carries its own times, such as a 24-hour forecast, draw it on a PictureBox (Line, PSet, Print) instead.
 
 **Properties**
 

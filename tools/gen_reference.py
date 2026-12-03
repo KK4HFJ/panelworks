@@ -426,7 +426,7 @@ DOC = {
         "Command": "`Command(cmd)`: run an instant command, e.g. `Command(\"test.battery.start.quick\")`. Needs Username and Password with instcmds in upsd.users.",
     },
     "Chart": {
-        "_": "A scrolling trend chart of up to four lines. Setting Value (or Value2..Value4) adds a timestamped point, so a Chart can follow an MQTT topic or a Serial Fill with no code.",
+        "_": "A scrolling trend chart of up to four lines. Setting Value (or Value2..Value4) adds a timestamped point, so a Chart can follow an MQTT topic or a Serial Fill with no code. A Chart is a live trend: each point is stamped with the time it arrives. For data that carries its own times, such as a 24-hour forecast, draw it on a PictureBox (Line, PSet, Print) instead.",
         "Value": "Set it to add a point to the first line (run time). Reads back the latest value.",
         "Value2": "Add a point to the second line.",
         "Value3": "Add a point to the third line.",

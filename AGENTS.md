@@ -24,8 +24,10 @@ written as JSON plus Python event procedures, that runs as a Tkinter window.
    builds one program in dist/. It runs only on the kind of computer it was built on (build on
    Windows for Windows), it isn't code-signed (SmartScreen may warn), and it has no MCP server.
 6. **No hardware, accounts or network services unless asked.** Keep secrets out of the form
-   and the code: in a form's `mqtt` and `webhooks` settings use `${VAR}` or `${VAR:-default}`;
-   in event code read `os.environ`.
+   and the code. Connection settings take `${VAR}` or `${VAR:-default}`: the form's `mqtt`,
+   `webhooks` and `web` blocks, and the MQTT, Serial Port, Modbus, SNMP, NUT, InfluxDB,
+   WebRequest and Alarms (Telegram) controls' addresses, ports, logins, keys, URLs and
+   headers (docs/manual/07-form-file.md has the full list). In event code read `os.environ`.
 
 ## Changing PanelWorks itself
 

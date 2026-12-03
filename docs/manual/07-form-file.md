@@ -79,10 +79,21 @@ Colour names are the X11/Tk names: `red`, `green`, `lime green`, `dodger blue`,
 
 ## Environment variables: `${VAR}`
 
-In the `mqtt` and `webhooks` blocks, in MQTT control properties (Broker, Port,
-Username, Password, CAFile) and in webhook URLs and headers, `${NAME}` is
-replaced with the environment variable `NAME`, and `${NAME:-default}` uses
-`default` when it isn't set:
+`${NAME}` is replaced with the environment variable `NAME`, and `${NAME:-default}`
+uses `default` when it isn't set, in these places:
+
+| Where | Settings |
+|---|---|
+| `mqtt` block, MQTT control | Broker, Port, Username, Password, CAFile |
+| `webhooks` block | baseUrl, each webhook's url, headers |
+| `web` block (phone view) | port, host, pin |
+| WebRequest | URL, each Headers value, Body |
+| Serial Port | Port |
+| Modbus | Host (TCP), SerialPort (RTU) |
+| SNMP | Host, Community, WriteCommunity, TrapCommunity, v3 User, AuthKey, PrivKey |
+| NUT | Host, UPS, Username, Password |
+| InfluxDB | URL, Org, Bucket, Token, Measurement, each Tags value |
+| Alarms | TelegramToken, TelegramChat |
 
 ```json
 "mqtt": {"broker": "${PW_MQTT_HOST:-localhost}", "password": "${PW_MQTT_PASS}"}

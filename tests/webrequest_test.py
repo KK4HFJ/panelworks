@@ -229,5 +229,23 @@ if "--shot" in sys.argv:
               f"{os.path.join(ROOT, 'examples', 'weather.png')}")
 f.m_Unload()
 pump(0.3)
+# the simulator's hourly forecast (Open-Meteo's "hourly" block), for forecast panels
+import urllib.request  # noqa: E402
+def sim(q):
+    with urllib.request.urlopen(f"http://127.0.0.1:{wport}/v1/forecast?{q}", timeout=5) as r:
+        return json.loads(r.read())
+weather_sim.W.override = {}
+h = sim("hourly=temperature_2m,precipitation_probability&forecast_hours=24&temperature_unit=fahrenheit")
+hr = h.get("hourly", {})
+check("simulator: hourly gives 24 times and values per variable",
+      len(hr.get("time", [])) == 24 and len(hr.get("temperature_2m", [])) == 24
+      and len(hr.get("precipitation_probability", [])) == 24, {k: len(v) for k, v in hr.items()})
+check("...in the asked units, within the daily min..max",
+      h.get("hourly_units", {}).get("temperature_2m") == "°F"
+      and 34.1 <= min(hr["temperature_2m"]) and max(hr["temperature_2m"]) <= 50.8,
+      (min(hr["temperature_2m"]), max(hr["temperature_2m"])))
+check("...7 days when only forecast_days is left at its default",
+      len(sim("hourly=temperature_2m")["hourly"]["time"]) == 168)
+check("...and no hourly block unless asked", "hourly" not in sim("current=temperature_2m"))
 print("ALL PASS" if ok else "SOME FAILED")
 sys.exit(0 if ok else 1)

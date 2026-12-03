@@ -323,7 +323,7 @@ a traceback and logs the error in the event log; the app keeps running.
 | Gauge | Min, Max, Value, Units, Title, Decimals, Zones, Interactive | | Change, Scroll, Click |
 | SegmentDisplay | Value, Text, Digits, Decimals, Style (LED/LCD/LCD Reverse), OnColor, OffColor, LeadingZeros, Alignment, Slant | | Click |
 | PictureBox | Picture, AutoSize, Stretch, ScaleLeft/Top/Width/Height, ForeColor, FillColor, DrawWidth, CurrentX/Y | Cls, Line, LineTo, Circle, PSet, Polygon, Print, PaintPicture, Scale | Click, DblClick, MouseDown, MouseUp, MouseMove (all with x, y) |
-| Chart | Value..Value4 (adds a point), Series, Window, AutoScale, YMin, YMax, Title, Units | AddPoint, Clear | Click |
+| Chart | Value..Value4 (adds a point), Series, Colors, Window, AutoScale, YMin, YMax, Decimals, GridLines, LineWidth, Title, Units | AddPoint, Clear | Click |
 | Grid | DataSource, Columns, Rows, Row, RowCount, Text | AddRow, Clear, Cell, Refresh | Click, DblClick |
 | Data | DatabaseName, Table, LogFields, LogEvery, RecordSource, RecordCount | Log, Query, Execute, ExportCSV, Refresh, Clear | Logged(row), Error |
 | InfluxDB | URL, Org, Bucket, Token, Measurement, Tags, LogFields, LogEvery, FlushEvery, MaxBuffer, Pending, Written | Log, Flush, Query, Ping | Written(count), Error(message), Connected, Disconnected |
@@ -602,7 +602,8 @@ For Claude Desktop, put the variable in the server's `"env"` block:
 A **Chart** plots readings over time. Setting `Value` adds a point; `AddPoint(value, "series")`
 feeds one of several lines. Set **Window** (seconds shown), or turn **AutoScale** off and set
 **YMin**/**YMax** for a fixed scale. Often it needs no code: subscribe its `Value` to an MQTT
-topic, or point a Serial `Fill` line at it.
+topic, or point a Serial `Fill` line at it. A Chart stamps each point with the time it arrives,
+so for data with its own times (a 24-hour forecast) draw on a PictureBox instead.
 
 A **Data** control sits in the tray and is a SQLite database beside your form
 (`<form>.db` unless you set **DatabaseName**). For logging with no code, list what a row
