@@ -109,9 +109,23 @@ use the same boards (Heltec V3, RAK4631, T-Beam) but can't talk to each other.
   a Grid. Poll lines like other controls (`batt = node:!a1b2c3d4 telemetry.voltage`) with `Fill`.
 - **Optional republish to MQTT** (a `Publish` prefix), so n8n, Node-RED and InfluxDB/Grafana
   see MeshCore traffic too.
+- **Two operating modes, one `License` setting** (Steve, 3 Dec):
+  - `Unlicensed` (the default): encryption available and on by default (`Encryption` property:
+    channel key, private DMs), power within the region's unlicensed limit, any display name.
+  - `Amateur`: higher power allowed (up to what the node's hardware and firmware permit), for a
+    licensed operator. Encryption is forced off and the control refuses an encrypted channel. A
+    `Callsign` is required: the control won't switch to Amateur without one, and it sets the node's
+    name to it. Meshtastic: sets the node's `is_licensed` flag. MeshCore: check whether it has an
+    equivalent; if not, the control enforces the same rules itself.
+  - Switching modes is a deliberate act: never automatic, never from an incoming message, shown in
+    the link banner ("LoRa: Amateur KK4HFJ"), and the docs say why. Amateur-mode nodes can't talk
+    to encrypted (unlicensed) nodes, so a mesh picks one mode.
+- **US settings are in flux (checked 3 Dec 2026):** 15.247 asks for at least 500 kHz bandwidth
+  for digital modulation; Meshtastic's LongFast is 250 kHz and its newer defaults move to 500 kHz,
+  which old radios can't hear. The control exposes the modem preset and the docs give the date
+  they were checked, rather than promising either one is compliant.
 - **Documented limits:** LoRa is slow and shared airtime; a panel polls nothing over the air
-  and only shows what arrives. No transmit loops or fast timers. Amateur-radio rules (no
-  encryption, ID) apply when nodes run under a ham license; license-free mode is the default.
+  and only shows what arrives. No transmit loops or fast timers.
 - **`--simulator mesh`** (a pretend node with a few remote nodes sending text and telemetry,
   both protocols) for tests, tutorials and the books. Before writing it, check whether a native
   Meshtastic build (meshtasticd with a simulated radio) can stand in for real nodes in CI.
