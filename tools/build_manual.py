@@ -82,7 +82,7 @@ def main():
     with open(cover, "w", encoding="utf-8") as fh:
         fh.write(f"""<div class="cover"><img src="file://{icon}">
 <h1>PanelWorks</h1><div class="sub">Installation and Programming Manual<br>Version {__version__}</div>
-<div class="who">Steve Spence (KK4HFJ)<br>kk4hfj.com<br><br>github.com/KK4HFJ/panelworks<br>MIT licence</div></div>""")
+<div class="who">Steve Spence (KK4HFJ)<br>kk4hfj.com<br><br>github.com/KK4HFJ/panelworks<br>MIT license</div></div>""")
     html = os.path.join(work, "manual.html")
     subprocess.run([pandoc, md, "-f", "gfm", "-t", "html5", "-s", "--toc", "--toc-depth=2",
                     "--metadata", "title=PanelWorks Manual", "--css", css,

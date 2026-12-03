@@ -33,7 +33,7 @@ def snmp1_Error(f, message):
 def snmp1_DataArrival(f, values):
     on_battery = values.get("source") == 5                 # upsOutputSource: 3 normal, 5 battery
     f.shpSource.FillColor = "orange" if on_battery else "lime green"
-    f.lblSource.Caption = "ON BATTERY" if on_battery else "On mains"
+    f.lblSource.Caption = "ON BATTERY" if on_battery else "On utility power"
     f.lblVolts.Caption = f"Input {values.get('volts', '--')} V"
     f.lblBattery.Caption = f"Battery {values.get('battV', '--')} V, {values.get('battC', '--')} °C"
     up = int(values.get("uptime", 0))

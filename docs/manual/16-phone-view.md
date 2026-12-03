@@ -8,7 +8,7 @@ phone view is made from the same form, laid out for a small screen automatically
 
 ## Turning it on
 
-**In the designer:** **Tools → Phone View...**, tick *Serve this panel to phones
+**In the designer:** **Tools → Phone View...**, check *Serve this panel to phones
 on my network*, then **OK**. Or add it to the form's Connections tab yourself:
 
 ```json
@@ -70,7 +70,7 @@ The phone shows the same controls, rearranged into one column in reading order
 It updates about twice a second. A tap does exactly what a click on the PC
 does: `cmdStart_Click` runs, on the PC, and both screens show the result.
 Typing in a field sets its Text when you leave the field (Enter also counts as a
-KeyPress 13). Disabled and hidden controls are greyed out or left out, as on the PC.
+KeyPress 13). Disabled and hidden controls are grayed out or left out, as on the PC.
 
 **Laying out for both:** design for the PC as usual; the phone follows. Two
 habits help: put a field's label to its left on the same line, and group related
@@ -85,7 +85,7 @@ TabStrip: each page is short enough for a phone screen.
 - **Only what a user could do.** The phone can press enabled buttons, edit
   fields and choose from lists. It can't run code, read the code, or reach hidden
   controls.
-- **Read-only panels:** tick *Read-only* (or `"readonly": true`, or `--readonly`)
+- **Read-only panels:** check *Read-only* (or `"readonly": true`, or `--readonly`)
   and the phone can watch but not touch. Good for a family member's phone.
 - **Menu items you don't want on the phone** (Exit, anything that opens a window
   on the PC): untick **On phone** for that item in the Menu Editor.

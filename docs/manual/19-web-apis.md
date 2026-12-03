@@ -92,7 +92,7 @@ a key in the URL doesn't end up on screen or in a screenshot.
 PUT; for POST and PUT, **Body** is the text to send, also with `${VAR}`, sent as JSON
 when it starts with `{` or `[`.
 
-## Being a good neighbour
+## Being a good neighbor
 
 Free APIs ask you not to ask too often. Open-Meteo's current conditions move in
 15-minute steps, so asking more often gets the same answer, and OpenWeather's free plan

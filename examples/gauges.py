@@ -1,7 +1,7 @@
 # Event procedures for Gauges: a PictureBox demo.
 #
 # picGauge is scaled -125..125 both ways with y pointing up (ScaleHeight is
-# negative), so the centre of the dial is (0, 0) and the usual sin/cos maths works.
+# negative), so the center of the dial is (0, 0) and the usual sin/cos math works.
 # Angles are degrees, 0 = 3 o'clock, counter-clockwise. The dial runs from
 # 225 degrees (0 psi, bottom left) round to -45 degrees (100 psi, bottom right).
 import math
@@ -81,7 +81,7 @@ def draw_tank(f):
 
 
 def set_alarm(f, x, y):
-    if math.hypot(x, y) < 30:                  # too close to the centre to aim
+    if math.hypot(x, y) < 30:                  # too close to the center to aim
         return
     a = math.degrees(math.atan2(y, x))
     if a < -90:

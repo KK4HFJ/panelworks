@@ -47,9 +47,9 @@ import tkinter.messagebox as mb
 mb.showinfo = lambda title, msg, **k: shown.append(msg)
 d._explain_missing("SNMP")
 print("DESIGNER<<" + shown[0] + ">>")
-greyed = [c.cget("text") for c in d.toolbox_canvas.winfo_children()[0].winfo_children()
+grayed = [c.cget("text") for c in d.toolbox_canvas.winfo_children()[0].winfo_children()
           if c.winfo_class() == "Button"]
-print("GREYED", greyed)
+print("GRAYED", grayed)
 d.root.destroy()
 '''.replace("ROOT", repr(ROOT))
 p = subprocess.run([sys.executable, "-c", CHILD], capture_output=True, text=True, timeout=120)
@@ -63,9 +63,9 @@ check("the form's error names the control, the library and the extra", "mb1:" in
 check("...with the exact Python to run it with", os.path.normpath(os.path.abspath(sys.executable)) in err
       or sys.executable in err, err)
 check("a truly unknown type still lists the types", "Unknown type 'Nonsense'" in out)
-check("the designer explains a greyed-out control", "pysnmp" in out.split("DESIGNER<<")[1] and
+check("the designer explains a grayed-out control", "pysnmp" in out.split("DESIGNER<<")[1] and
       "panelworks[snmp]" in out.split("DESIGNER<<")[1] if "DESIGNER<<" in out else False)
-check("...and shows Modbus and SNMP greyed in the toolbox", "GREYED ['Modbus', 'SNMP']" in out,
-      [l for l in out.splitlines() if l.startswith("GREYED")])
+check("...and shows Modbus and SNMP grayed in the toolbox", "GRAYED ['Modbus', 'SNMP']" in out,
+      [l for l in out.splitlines() if l.startswith("GRAYED")])
 print("ALL PASS" if ok else "SOME FAILED")
 sys.exit(0 if ok else 1)

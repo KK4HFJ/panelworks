@@ -59,12 +59,12 @@ s.Alignment = "Right"
 
 for style, (on, off, back) in STYLES.items():
     s.Style = style
-    check(f"Style {style} sets the colours", s.OnColor == on and s.OffColor == off and s.BackColor == back,
+    check(f"Style {style} sets the colors", s.OnColor == on and s.OffColor == off and s.BackColor == back,
           f"{s.OnColor} {s.OffColor} {s.BackColor}")
 s.Style = "lcd"
 check("Style is forgiving about case", s.Style == "LCD")
 s.OnColor = "navy"
-check("colours can be changed after choosing a Style", s.OnColor == "navy" and s.Style == "LCD")
+check("colors can be changed after choosing a Style", s.OnColor == "navy" and s.Style == "LCD")
 try:
     s.Style = "Nixie"
     check("an unknown Style says which exist", False)
@@ -99,11 +99,11 @@ for bad, prop, val in [("Digits 0", "Digits", 0), ("Slant 40", "Slant", 40), ("A
 
 f.save()
 spec = json.load(open(os.path.join(work, "S.json")))["objects"]["seg1"]
-check("saved with its Style and colours", spec["Style"] == "LCD" and spec["OnColor"] == "navy", spec)
+check("saved with its Style and colors", spec["Style"] == "LCD" and spec["OnColor"] == "navy", spec)
 f.root.destroy()
 g = load_form(os.path.join(work, "S.json"))
 g.root.update()
-check("reloads the same: Style first, then the colours", g.seg1.Style == "LCD" and g.seg1.OnColor == "navy",
+check("reloads the same: Style first, then the colors", g.seg1.Style == "LCD" and g.seg1.OnColor == "navy",
       g.seg1.OnColor)
 g.root.destroy()
 print("ALL PASS" if ok else "SOME FAILED")

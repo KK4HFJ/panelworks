@@ -9,7 +9,7 @@ The designer is laid out the way VB's was:
 | **Menu bar** | File, Edit, View, Format, Tools, Help |
 | **Toolbar** | New, Open, Save · **▶ Start**, **■ End** · Code, Immediate · ⬆ Update (when there is one) |
 | **Toolbox** (left) | The controls you can draw |
-| **Form** (middle) | Your window, on a grey workspace, with a dot grid |
+| **Form** (middle) | Your window, on a gray workspace, with a dot grid |
 | **Tray** (under the form) | Invisible controls: Timer, MQTT, Serial |
 | **Properties / Events / Connections** (right) | Everything about the selected object |
 | **Status bar** (bottom) | Mouse position, messages, errors from a running panel |
@@ -58,7 +58,7 @@ The mouse position (form coordinates) is shown in the status bar while you draw.
 1. Type a **Caption**. `&File` underlines the F (Alt+F opens it); `-` makes a
    separator line. A **Name** is suggested as you type (`mnuFile`, then
    `mnuFileExport` for an item under it); type your own to override.
-2. Optionally pick a **Shortcut** (Ctrl+E, F5...) and tick **Checked**,
+2. Optionally pick a **Shortcut** (Ctrl+E, F5...) and check **Checked**,
    **Enabled**, **Visible**, and **On phone** (untick for items like Exit that
    shouldn't be offered in the phone view, chapter 16).
 3. **Next** adds an item below; **Insert** adds one above. **→** indents the item
@@ -157,11 +157,11 @@ Line things up the way VB did. Everything aligns to the **primary** control:
 
 | Format menu | Does |
 |---|---|
-| Align → Lefts, Centers, Rights | Line up the left edges, centres or right edges |
+| Align → Lefts, Centers, Rights | Line up the left edges, centers or right edges |
 | Align → Tops, Middles, Bottoms | The same, vertically |
 | Make Same Size → Width, Height, Both | Copy the primary's size |
 | Horizontal / Vertical Spacing: Make Equal | Even gaps between three or more controls |
-| Center in Form → Horizontally, Vertically | Centre the selection (one control or a group) |
+| Center in Form → Horizontally, Vertically | Center the selection (one control or a group) |
 
 A typical layout: draw a column of labels roughly, drag a box around them, click
 the top one to make it primary, then **Align → Lefts** and **Vertical Spacing:
@@ -174,13 +174,13 @@ Pick a row, then edit it in the **Edit** box under the list:
 - **Text and numbers:** type, then press **Enter** or click **Apply**.
 - **True/False and fixed choices** (Alignment, Shape, Terminator): pick from
   the drop-down; it applies at once.
-- **Colours** (BackColor, ForeColor, FillColor...): type a name like
-  `light yellow` or a code like `#ffcc00`, or click **Pick...** for a colour chooser.
+- **Colors** (BackColor, ForeColor, FillColor...): type a name like
+  `light yellow` or a code like `#ffcc00`, or click **Pick...** for a color chooser.
 - **Lists** (a ListBox's List, MQTT Subscriptions, Serial Fill): one item per
   line, then **Apply**.
 - **Suggestions** (a Serial Port lists the ports present): pick one or type your own.
 
-Grey rows are **read-only**. They show a value (ListCount, Connected, InBufferCount)
+Gray rows are **read-only**. They show a value (ListCount, Connected, InBufferCount)
 but can't be set at design time.
 
 **Name** is special: renaming a control also renames its event procedures,
@@ -261,7 +261,7 @@ Things to know:
 
 - **It runs on the kind of computer it was built on.** Build on Windows for
   Windows; on a Raspberry Pi for a Raspberry Pi.
-- **Tick "Keep a console window"** for test builds: `print()` output and errors
+- **Check "Keep a console window"** for test builds: `print()` output and errors
   show there. Leave it unticked for the real thing.
 - **Windows will warn about it on other PCs** (chapter 14): it isn't code-signed.
   "Windows protected your PC" → **More info** → **Run anyway** gets past
@@ -339,7 +339,7 @@ shortcut there. Its target is
   files). A copy you never changed is simply brought up to date when a newer
   PanelWorks has a newer version of the example.
 - **File → Open Recent** lists the last 10 forms you opened or saved, newest
-  first, with their folders. A form that has been moved or deleted is greyed out
+  first, with their folders. A form that has been moved or deleted is grayed out
   and marked *(missing)*. **Clear Recently Opened** empties the list. The list is
   shared by every designer window and kept in `%APPDATA%\PanelWorks\recent.json`
   (`~/.config/panelworks/` on macOS and Linux).
@@ -383,7 +383,7 @@ Pick one and press **Create**. You're asked where to save it: the form and its
 code are written side by side (`Pump Room.json` and `Pump Room.py`) and the
 form's name comes from the file name (`PumpRoom`). From then on it's your panel,
 like any other. A template whose control needs a library you haven't installed
-(MQTT, Serial) is greyed out, with the install command.
+(MQTT, Serial) is grayed out, with the install command.
 
 From the command line, `panelworks --new` lists them and
 `panelworks --new gauge_panel "Pump Room.json"` makes one and opens it in the designer.
@@ -435,4 +435,4 @@ variable, if set, still overrides the editor setting.
 
 - **Check for Updates...** compares your copy with GitHub and lists what's new,
   with **Update now** (chapter 2, *Updating*).
-- **About** shows the version, the author, and the licence.
+- **About** shows the version, the author, and the license.

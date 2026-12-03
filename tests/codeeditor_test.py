@@ -62,13 +62,13 @@ check("Enter after 'pass' dedents one level (8 -> 4)", t.get("insert linestart",
 t.delete("insert linestart", "insert lineend")
 check("title shows unsaved (*)", cw.top.title().endswith("*"), cw.top.title())
 
-# 3. colouring
+# 3. coloring
 cw.highlight()
 ranges = lambda tag: [t.get(a, b) for a, b in zip(*[iter(t.tag_ranges(tag))] * 2)]
-check("keywords coloured", "def" in ranges("keyword") and "if" in ranges("keyword"))
-check("strings coloured", '"Hello from the IDE"' in ranges("string"))
-check("comments coloured", any(x.startswith("# Event procedures") for x in ranges("comment")))
-check("procedure name bold/coloured", "Command1_Click" in ranges("defname"))
+check("keywords colored", "def" in ranges("keyword") and "if" in ranges("keyword"))
+check("strings colored", '"Hello from the IDE"' in ranges("string"))
+check("comments colored", any(x.startswith("# Event procedures") for x in ranges("comment")))
+check("procedure name bold/colored", "Command1_Click" in ranges("defname"))
 check("the form argument f highlighted", "f" in ranges("self_f"))
 cw._draw_gutter()
 check("line numbers drawn", len(cw.gutter.find_all()) > 5)

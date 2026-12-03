@@ -32,10 +32,10 @@ are released.
 
 1. Go to **python.org → Downloads** and download the latest Python 3 installer
    for Windows (3.12 or 3.13 is fine).
-2. Run it. On the first screen, **tick "Add python.exe to PATH"** at the bottom.
+2. Run it. On the first screen, **check "Add python.exe to PATH"** at the bottom.
 3. Click **Install Now**. The standard install includes Tkinter ("tcl/tk"),
    which PanelWorks needs. If you choose **Customize installation** instead, leave
-   "tcl/tk and IDLE" ticked.
+   "tcl/tk and IDLE" checked.
 4. When it finishes, open a new **Command Prompt** (Start, type `cmd`, press Enter)
    and check the version:
 
@@ -45,7 +45,7 @@ are released.
 
    You should see `Python 3.12.x` or similar. If Windows opens the Microsoft
    Store instead, Python isn't on the PATH yet: close the Command Prompt, open a
-   new one, and try again, or re-run the installer and tick the PATH box.
+   new one, and try again, or re-run the installer and check the PATH box.
 
 ### Step 2: Install Git
 
@@ -251,7 +251,7 @@ install command, e.g. `pip install -e ".[mqtt,modbus]"`, or `".[all]"` for every
 If a form uses a control whose extra isn't installed, PanelWorks says so and gives
 the exact command, for example *"The Modbus control needs the pymodbus library, which
 isn't installed. Install it with: C:\dev\panelworks\.venv\Scripts\python.exe -m pip
-install "panelworks[modbus]""*. In the designer such a control shows greyed out in the
+install "panelworks[modbus]""*. In the designer such a control shows grayed out in the
 toolbox; click it for the same message.
 
 Tkinter (the windowing toolkit) comes with Python. The WebRequest control (chapter

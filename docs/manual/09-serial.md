@@ -48,7 +48,7 @@ an Uno or Nano; on an ESP32 board that doesn't define it, write `2` instead.
 > "USB Serial Device" / "ESP32 Family Device" is the chip's native USB. On that
 > socket, set **Tools → USB CDC On Boot → Enabled** before uploading. On native
 > USB the DTR and RTS lines are the chip's reset and bootloader signals.
-> PanelWorks recognises Espressif's native USB and leaves them low, unless you
+> PanelWorks recognizes Espressif's native USB and leaves them low, unless you
 > set DTR or RTS yourself. (Older PanelWorks versions needed DTR and RTS set to
 > False by hand. If the Serial Monitor only ever shows `ESP-ROM:esp32s3-...`,
 > that's the bootloader; press the board's reset button.) The other socket goes through a USB-serial

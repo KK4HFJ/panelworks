@@ -51,7 +51,7 @@ class Webhooks:
         self.poll_cfg = self.cfg.get("poll")
         self._q = queue.Queue()
         self._poll_busy = False
-        self._after = None                     # pending poll timer, cancelled on stop
+        self._after = None                     # pending poll timer, canceled on stop
         self.stats = {"sent": 0, "ok": 0, "failed": 0, "last_error": None}
         threading.Thread(target=self._worker, name="panelworks-webhooks", daemon=True).start()
 

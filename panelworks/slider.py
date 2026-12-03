@@ -12,7 +12,7 @@ gives 0, 1, 2 ... and a SmallChange of 0.5 gives 0.5 steps.
 """
 import tkinter as tk
 
-from .runtime import ColourMixin, Control, register_control
+from .runtime import ColorMixin, Control, register_control
 
 
 def _num(v):
@@ -21,7 +21,7 @@ def _num(v):
 
 
 @register_control
-class Slider(ColourMixin, Control):
+class Slider(ColorMixin, Control):
     """Drag to set a value: Min, Max, Value, SmallChange, LargeChange, TickFrequency."""
     TYPE = "Slider"
     EVENTS = ("Change", "Scroll")

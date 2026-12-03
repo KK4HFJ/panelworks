@@ -190,7 +190,7 @@ def build_server(call):
                                           idempotentHint=True, openWorldHint=True))
     def set_property(object: str, property: str, value) -> str:
         """Set one property, e.g. set_property('Label1', 'Caption', 'Pump on').
-        Colours are Tk names or '#rrggbb'. Setting a property may fire events
+        Colors are Tk names or '#rrggbb'. Setting a property may fire events
         (TextBox.Text -> Change, CheckBox.Value -> Click), as in VB."""
         return call("set_property", object=object, property=property, value=value)
 

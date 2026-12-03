@@ -7,7 +7,7 @@ house loads with a well pump that cycles, and a generator on relay 1.
     python -m panelworks --simulator solar_battery             # listens on 127.0.0.1:5021
 
 A simulated day passes in 10 minutes (it starts at 07:30), so you see the sun come up,
-the battery fill, and the evening loads pull it down. Tick "Generator" on the panel to
+the battery fill, and the evening loads pull it down. Check "Generator" on the panel to
 start the generator (it writes register 806, relay 1, as on a real GX).
 
 Registers (holding, Unit-ID 100), as on a real GX:

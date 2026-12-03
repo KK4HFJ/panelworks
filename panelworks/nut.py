@@ -37,7 +37,7 @@ _QUOTED = re.compile(r'"((?:[^"\\]|\\.)*)"')
 _NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
 
 # ups.status words (NUT's docs: "ups.status" in the variable list)
-STATUS_WORDS = {"OL": "on line (mains)", "OB": "on battery", "LB": "low battery", "HB": "high battery",
+STATUS_WORDS = {"OL": "on line (utility power)", "OB": "on battery", "LB": "low battery", "HB": "high battery",
                 "RB": "replace battery", "CHRG": "charging", "DISCHRG": "discharging", "BYPASS": "on bypass",
                 "CAL": "calibrating", "OFF": "output off", "OVER": "overloaded", "TRIM": "trimming voltage",
                 "BOOST": "boosting voltage", "FSD": "forced shutdown"}

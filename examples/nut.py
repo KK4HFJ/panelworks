@@ -6,7 +6,7 @@
 # ups.conf) in the environment, or change nut1's properties.
 # This panel only watches. Shutting the computer down on low battery is upsmon's job.
 
-WORDS = {"OL": "on mains", "OB": "on battery", "LB": "LOW BATTERY", "CHRG": "charging",
+WORDS = {"OL": "on utility power", "OB": "on battery", "LB": "LOW BATTERY", "CHRG": "charging",
          "DISCHRG": "discharging", "RB": "replace battery", "BYPASS": "on bypass", "OVER": "overloaded"}
 
 
@@ -29,13 +29,13 @@ def ups_name(f):
 
 
 def nut1_StatusChange(f, old, new):
-    # "" -> "OL" when the panel starts, then "OL" -> "OB DISCHRG" when the mains fails...
+    # "" -> "OL" when the panel starts, then "OL" -> "OB DISCHRG" when the power fails...
     if f.nut1.OnBattery:
         f.shpMains.FillColor = "red" if f.nut1.LowBattery else "orange"
         f.lblMains.Caption = "On battery"
     else:
         f.shpMains.FillColor = "lime green"
-        f.lblMains.Caption = "Mains OK"
+        f.lblMains.Caption = "Power OK"
     f.lblStatus.Caption = ", ".join(WORDS.get(w, w) for w in new.split())
     if old:
         print(f"UPS status: {old} -> {new}")

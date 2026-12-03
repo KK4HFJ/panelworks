@@ -88,9 +88,9 @@ python -m panelworks ...                  if the command isn't on the PATH
 | Written (InfluxDB) | `def Name_Written(f, count):` |
 | Click (TabStrip) | `def Name_Click(f, previous_tab):` |
 
-## Licence
+## License
 
-PanelWorks is free software under the MIT licence: use it, change it, share it,
+PanelWorks is free software under the MIT license: use it, change it, share it,
 sell things made with it. There's no warranty.
 
 PanelWorks is by **Steve Spence (KK4HFJ)**. More projects and free downloads

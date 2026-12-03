@@ -20,12 +20,12 @@ COMMON = {
     "Width": "Width in pixels.",
     "Height": "Height in pixels.",
     "Visible": "False hides the control (it keeps its place and properties).",
-    "Enabled": "False greys it out and ignores the mouse and keyboard.",
+    "Enabled": "False grays it out and ignores the mouse and keyboard.",
     "FontName": "Font family, e.g. `Helvetica`, `Arial`, `Consolas`.",
     "FontSize": "Font size in points.",
     "FontBold": "True for bold.",
-    "BackColor": "Background colour: a name (`light yellow`) or `#rrggbb`.",
-    "ForeColor": "Text colour: a name or `#rrggbb`.",
+    "BackColor": "Background color: a name (`light yellow`) or `#rrggbb`.",
+    "ForeColor": "Text color: a name or `#rrggbb`.",
     "Tag": "Free text for your own use. PanelWorks never reads it.",
     "Type": "The control type, e.g. `Label`. Read-only.",
     "SetFocus": "Move the keyboard focus to this control.",
@@ -67,7 +67,7 @@ DOC = {
         "_": "An on/off box with a caption.",
         "Caption": "The text beside the box.",
         "Value": "0 unchecked, 1 checked. Setting it from code fires Click, as in VB.",
-        "Click": "The box was ticked or unticked, by the user or by code.",
+        "Click": "The box was checked or unchecked, by the user or by code.",
     },
     "OptionButton": {
         "_": "A radio button. Buttons with the same Group are mutually exclusive.",
@@ -113,14 +113,14 @@ DOC = {
         "TabCount": "How many tabs there are. Read-only.",
         "Enabled": "False disables the strip and everything on it (run time).",
         "Visible": "False hides the strip and everything on it (run time).",
-        "ForeColor": "Colour of the tab captions.",
+        "ForeColor": "Color of the tab captions.",
         "Click": "The user picked another tab; Tab is already the new page and previous_tab is the one before.",
     },
     "Shape": {
         "_": "A rectangle or circle. Most often an indicator lamp.",
         "Shape": "`Oval` or `Rectangle`.",
-        "FillColor": "Inside colour, e.g. `lime green`, `red`, `#ffaa00`.",
-        "BorderColor": "Outline colour.",
+        "FillColor": "Inside color, e.g. `lime green`, `red`, `#ffaa00`.",
+        "BorderColor": "Outline color.",
         "Enabled": "Always True; shapes can't be disabled.",
         "Click": "The shape is clicked.",
     },
@@ -135,8 +135,8 @@ DOC = {
         "Picture": "Picture file shown behind the drawing, relative to the form's folder (`gauges/logo.png`). PNG and GIF always work; JPEG needs Pillow (`pip install pillow`).",
         "AutoSize": "True: the box resizes to fit its Picture.",
         "Stretch": "True: the Picture is scaled to fill the box (smoothly with Pillow, roughly without).",
-        "BackColor": "Background colour. Default white.",
-        "ForeColor": "Default colour for Line, Circle, PSet, Polygon and Print when you don't give one.",
+        "BackColor": "Background color. Default white.",
+        "ForeColor": "Default color for Line, Circle, PSet, Polygon and Print when you don't give one.",
         "FillColor": "Default fill for boxes, circles and polygons. Empty (the default): not filled.",
         "DrawWidth": "Line thickness in pixels, and the size of a PSet point. Default 1.",
         "BorderStyle": "1: a thin border (default). 0: none.",
@@ -148,7 +148,7 @@ DOC = {
         "CurrentY": "Where the next Print or LineTo starts, in your units. Print moves it down a line.",
         "DrawCount": "How many drawings the box holds. Read-only.",
         "Cls": "`Cls()`: clear the drawings (the Picture stays) and move CurrentX/CurrentY to the top-left.",
-        "Line": "`Line(x1, y1, x2, y2, color=None, box=False, fill=None, width=None)`: a line; `box=True` draws a rectangle, and `fill` a colour (or True for the line colour) fills it, like VB's `B` and `BF`.",
+        "Line": "`Line(x1, y1, x2, y2, color=None, box=False, fill=None, width=None)`: a line; `box=True` draws a rectangle, and `fill` a color (or True for the line color) fills it, like VB's `B` and `BF`.",
         "LineTo": "`LineTo(x, y, color=None)`: a line from CurrentX, CurrentY (VB's `Line -(x, y)`). Good for plotting.",
         "Circle": "`Circle(x, y, radius, color=None, start=None, end=None, fill=None, aspect=1.0, width=None)`: a circle. `start`/`end` in degrees (0 = 3 o'clock, counter-clockwise) draw an arc, or a pie slice when filled; `aspect` below 1 squashes it into an ellipse. The radius is in x units.",
         "PSet": "`PSet(x, y, color=None)`: one point, DrawWidth pixels across.",
@@ -177,7 +177,7 @@ DOC = {
         "Scroll!": "The handle is being dragged (fires continuously). Good for a live readout.",
     },
     "Gauge": {
-        "_": "A ready-made dial: set Value and the needle moves. Coloured Zones mark warning and alarm ranges. With Interactive on, the needle can be dragged, so it's also a knob.",
+        "_": "A ready-made dial: set Value and the needle moves. Colored Zones mark warning and alarm ranges. With Interactive on, the needle can be dragged, so it's also a knob.",
         "Value": "The reading. Values outside Min..Max pin the needle at the end but are kept.",
         "Min": "The value at the start of the scale (bottom left).",
         "Max": "The value at the end of the scale (bottom right).",
@@ -185,10 +185,10 @@ DOC = {
         "Title": "Shown under the value.",
         "Decimals": "Decimal places for the value (-1 = automatic).",
         "MajorTicks": "How many numbered divisions round the scale (default 5).",
-        "Zones": "Coloured ranges, one per line: `from to colour`, e.g. `80 90 gold` and `90 100 red`.",
-        "NeedleColor": "Colour of the needle.",
-        "ForeColor": "Colour of the numbers, ticks and text.",
-        "BackColor": "Background colour.",
+        "Zones": "Colored ranges, one per line: `from to color`, e.g. `80 90 gold` and `90 100 red`.",
+        "NeedleColor": "Color of the needle.",
+        "ForeColor": "Color of the numbers, ticks and text.",
+        "BackColor": "Background color.",
         "Interactive": "True: drag the needle to set Value (a knob). Also works by tapping in the phone view.",
         "Change!": "Interactive only: the user let go after turning it.",
         "Scroll!": "Interactive only: the needle is being dragged.",
@@ -249,27 +249,27 @@ DOC = {
         "Error!": "Something went wrong: message says what (HTTP status and a hint, a missing path...).",
     },
     "SegmentDisplay": {
-        "_": "A seven-segment readout, like a scale head, meter or clock: LED (lit segments on black), LCD (black segments on a grey panel) or LCD Reverse. Drawn as shapes, so it needs no special font and looks the same on the phone.",
+        "_": "A seven-segment readout, like a scale head, meter or clock: LED (lit segments on black), LCD (black segments on a gray panel) or LCD Reverse. Drawn as shapes, so it needs no special font and looks the same on the phone.",
         "Value": "What to show: a number (numeric text such as `\"61240\"` from a device counts), or short text like `Err`, `OL`, `-OL-`. Letters a seven-segment display can't form are blank.",
         "Text": "What the display shows now, position by position (spaces for blanks). Read-only.",
         "Digits": "How many digit positions (1 to 32). The decimal point doesn't take one. A value that doesn't fit shows dashes, never a wrong number.",
         "Decimals": "Places after the point for numbers; -1 = as many as fit.",
         "LeadingZeros": "True: pad numbers with zeros (`000042`).",
         "Alignment": "Right (the usual for numbers), Left or Center.",
-        "Style": "LED, LCD or LCD Reverse. Choosing one sets OnColor, OffColor and BackColor; change those afterwards for your own colours.",
-        "OnColor": "Colour of the lit segments.",
-        "OffColor": "Colour of the unlit segments (the faint 'ghosts'). Empty = a dark shade of OnColor.",
+        "Style": "LED, LCD or LCD Reverse. Choosing one sets OnColor, OffColor and BackColor; change those afterwards for your own colors.",
+        "OnColor": "Color of the lit segments.",
+        "OffColor": "Color of the unlit segments (the faint 'ghosts'). Empty = a dark shade of OnColor.",
         "ShowOff": "True: draw the unlit segments faintly, as real displays show them.",
         "Slant": "Lean of the digits in degrees, 0 to 15 (default 0, upright). A lean looks best on big displays: on small ones the edges can only move in whole pixels, so each vertical segment shows a step.",
-        "BackColor": "Background colour of the panel.",
+        "BackColor": "Background color of the panel.",
         "Click!": "The display was clicked (or tapped on the phone).",
     },
     "AlarmPanel": {
-        "_": "The alarm list of an Alarms control: priority colour, time, name, message and value. Unacknowledged alarms flash; click one to acknowledge it, or the header to acknowledge them all. Also on the phone view, where a tap acknowledges.",
+        "_": "The alarm list of an Alarms control: priority color, time, name, message and value. Unacknowledged alarms flash; click one to acknowledge it, or the header to acknowledge them all. Also on the phone view, where a tap acknowledges.",
         "Source": "The Alarms control to show. Empty = the form's only (or first) one.",
         "Title": "Text at the start of the header, before the summary.",
-        "ForeColor": "Colour of the header text.",
-        "BackColor": "Background colour.",
+        "ForeColor": "Color of the header text.",
+        "BackColor": "Background color.",
         "Click!": "A row (name = that alarm) or the header (name = \"\") was clicked; the alarm(s) are acknowledged first.",
     },
     "Alarms": {
@@ -368,7 +368,7 @@ DOC = {
         "Trap!": "A trap arrived: source is the sender's IP, values a dict of its contents with readable names where known.",
     },
     "Watchdog": {
-        "_": "\"Last heard\" for the devices a panel listens to over MQTT: WAITING, OK, LATE, LOST, with a grey \"no word for 12 min\" tag on the controls each one feeds. It listens on the form's mqtt connection (or an MQTT control). Chapter 8.",
+        "_": "\"Last heard\" for the devices a panel listens to over MQTT: WAITING, OK, LATE, LOST, with a gray \"no word for 12 min\" tag on the controls each one feeds. It listens on the form's mqtt connection (or an MQTT control). Chapter 8.",
         "Devices": "One line per device: `name = topic [topic...] every SECONDS|auto [lwt TOPIC [word]] [show ctl,ctl]`, e.g. `garden = home/garden/telemetry every 300`.",
         "Source": "The connection to listen on: empty = the form's mqtt settings (or the first MQTT control); or an MQTT control's name.",
         "LateAfter": "Intervals of quiet before LATE (default 2).",
@@ -414,7 +414,7 @@ DOC = {
         "Timeout": "Seconds to wait for upsd (default 3).",
         "HideSerials": "True (the default): `ups.serial`, `device.serial` and other `*.serial` and `*.macaddr` variables read `(hidden)` in ListVars, Get and Values, so a screenshot doesn't show your UPS's serial number. False shows them.",
         "Status": "ups.status as it is, e.g. `OL CHRG` or `OB DISCHRG LB`. Read-only.",
-        "OnLine": "True on mains (OL in ups.status). Read-only.",
+        "OnLine": "True on utility power (OL in ups.status). Read-only.",
         "OnBattery": "True on battery (OB). Read-only.",
         "LowBattery": "True when the UPS says its battery is low (LB). upsmon shuts the computer down on this. Read-only.",
         "Charging": "True while charging (CHRG). Read-only.",
@@ -432,7 +432,7 @@ DOC = {
         "Value3": "Add a point to the third line.",
         "Value4": "Add a point to the fourth line.",
         "Series": "Line names, one per line in the designer (also the legend). Default `Value`.",
-        "Colors": "Line colours, one per line. Default blue, red, green, orange.",
+        "Colors": "Line colors, one per line. Default blue, red, green, orange.",
         "Window": "Seconds shown, e.g. 300 (5 minutes) or 3600 (an hour). Older points scroll off.",
         "AutoScale": "True: the Y axis fits the data shown. False: fixed at YMin..YMax.",
         "YMin": "Bottom of the Y axis when AutoScale is False.",
@@ -443,7 +443,7 @@ DOC = {
         "GridLines": "Horizontal grid lines.",
         "LineWidth": "Line thickness in pixels.",
         "Count": "Points held for the first line. Read-only.",
-        "ForeColor": "Colour of the title and axis text.",
+        "ForeColor": "Color of the title and axis text.",
         "Enabled": "Always True.",
         "AddPoint": "`AddPoint(value, series=0)`: add a point; series is a number (0 = first) or a name from Series.",
         "Clear": "Remove all points.",
@@ -551,7 +551,7 @@ FORM_DOC = {
     "Caption": "Title bar text.",
     "Width": "Window width in pixels.",
     "Height": "Window height in pixels.",
-    "BackColor": "Window background colour.",
+    "BackColor": "Window background color.",
     "AppPath": "VB's App.Path: the folder to keep your own files in (settings, logs, exports). The form's folder normally; the program's folder in a Make EXE build.",
     "MsgBox": "`MsgBox(prompt, title=None)`: show a message and wait for OK.",
     "Show": "`Show(\"Settings\", modal=False)`: open another form (Settings.json beside this one) and return it; Form_Load has run by then. `modal=True` waits until it's closed. `Show()` with no name shows this form again after Hide.",
@@ -622,7 +622,7 @@ stands for your control's name: a button called `cmdStart` has `cmdStart_Click(f
 
 "Read-only" properties can be read but not set. "Run time" properties can only
 be set while the panel runs, never in the designer or the form file.
-Properties marked read-only are still shown in the designer, greyed out.
+Properties marked read-only are still shown in the designer, grayed out.
 
 Event procedures may take fewer arguments than listed: `def cmdGo_Click(f):`
 and `def Serial1_DataArrival(f, line):` are both fine, and so is leaving off `f`.
@@ -656,8 +656,8 @@ item is an object named in the editor, e.g. `mnuFileExit`.
 | Property | Access | Description |
 |---|---|---|
 | Caption | read/write | The text. `&` before a letter underlines it as the access key; `-` is a separator. |
-| Checked | read/write | Shows a tick beside the item. Clicking doesn't change it: your code does (`f.mnuViewChart.Checked = not f.mnuViewChart.Checked`). |
-| Enabled | read/write | False greys the item out. |
+| Checked | read/write | Shows a check mark beside the item. Clicking doesn't change it: your code does (`f.mnuViewChart.Checked = not f.mnuViewChart.Checked`). |
+| Enabled | read/write | False grays the item out. |
 | Visible | read/write | False hides the item. |
 | Shortcut | read/write | Key that chooses it: `Ctrl+O`, `Ctrl+Shift+S`, `F5`... |
 | Phone | read/write | False leaves the item off the phone view's menu (chapter 16). |

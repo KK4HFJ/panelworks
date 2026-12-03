@@ -215,7 +215,7 @@ Code can react too:
 ```python
 def Form_LinkDown(f, name, label):          # name: the control, or "Form" for the form's mqtt
     f.lblStatus.Caption = f"No contact: {label}"
-    f.shpLamp.FillColor = "grey"
+    f.shpLamp.FillColor = "gray"
 
 def Form_LinkUp(f, name, label, seconds_down):
     f.lblStatus.Caption = f"{label} back after {seconds_down} s"
@@ -254,7 +254,7 @@ cistern = home/cistern/telemetry every 60 show lblCistern,gauLevel
 
 Each device is **WAITING** (not heard since the panel started), **OK**, **LATE** (quiet for
 **LateAfter** intervals, 2 by default) or **LOST** (**LostAfter**, 3, or its Last Will said
-so). The controls it feeds get a grey "no word for 12 min" tag ("offline (Last Will)" when
+so). The controls it feeds get a gray "no word for 12 min" tag ("offline (Last Will)" when
 the Will said so), and the phone view lists it. The tag goes beside the control, or above it,
 where it covers nothing; on a crowded panel it shrinks to a badge such as "LOST 12 min".
 Its events:

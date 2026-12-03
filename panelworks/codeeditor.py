@@ -1,5 +1,5 @@
 """
-Built-in code window for the PanelWorks Designer, modelled on VB's:
+Built-in code window for the PanelWorks Designer, modeled on VB's:
 
   Object [Command1 v]   Procedure [Click v]
   ------------------------------------------------
@@ -7,7 +7,7 @@ Built-in code window for the PanelWorks Designer, modelled on VB's:
    13 |     f.lblMsg.Caption = "Hello"
 
 Pick an object and an event to jump to its procedure; if it doesn't exist yet a
-stub is written into the buffer. Python colouring, line numbers, Tab = 4 spaces,
+stub is written into the buffer. Python coloring, line numbers, Tab = 4 spaces,
 auto-indent after ':', Ctrl+S save (syntax-checked), Ctrl+F / F3 find,
 Ctrl+Z / Ctrl+Y undo/redo. Reloads when the file changes on disk (Claude,
 another editor) as long as there are no unsaved edits here.
@@ -21,7 +21,7 @@ from tkinter import messagebox, simpledialog, ttk
 
 FONT = ("Consolas", 11) if os.name == "nt" else ("DejaVu Sans Mono", 10)
 INDENT = "    "
-COLOURS = {"keyword": "#0000c0", "builtin": "#800080", "string": "#008000", "comment": "#a0a0a0",
+COLORS = {"keyword": "#0000c0", "builtin": "#800080", "string": "#008000", "comment": "#a0a0a0",
            "number": "#b05000", "defname": "#000080", "decorator": "#806000", "self_f": "#a00000"}
 BUILTINS = r"\b(True|False|None|print|len|int|float|str|list|dict|range|round|abs|min|max|sum|open|isinstance)\b"
 PATTERNS = [
@@ -86,8 +86,8 @@ class CodeWindow:
         self.status = tk.Label(self.top, anchor="w", bd=1, relief="sunken")
         self.status.pack(fill="x", side="bottom")
 
-        for tag, colour in COLOURS.items():
-            self.text.tag_configure(tag, foreground=colour)
+        for tag, color in COLORS.items():
+            self.text.tag_configure(tag, foreground=color)
         self.text.tag_configure("defname", font=FONT + ("bold",))
         self.text.tag_configure("error", background="#ffd0d0")
         self.text.tag_configure("found", background="#fff0a0")
@@ -429,17 +429,17 @@ class CodeWindow:
             self.top.after_cancel(self._hl_job)
         self._hl_job = self.top.after(200, self.highlight)
 
-    # -------------------------------------------------------- colour + gutter
+    # -------------------------------------------------------- color + gutter
     def highlight(self):
         self._hl_job = None
         text = self.content()
-        for tag in COLOURS:
+        for tag in COLORS:
             self.text.tag_remove(tag, "1.0", "end")
         for tag, rx in PATTERNS:
             for m in rx.finditer(text):
                 a, b = m.span()
                 if tag in ("string", "comment"):
-                    for other in COLOURS:
+                    for other in COLORS:
                         self.text.tag_remove(other, f"1.0+{a}c", f"1.0+{b}c")
                 self.text.tag_add(tag, f"1.0+{a}c", f"1.0+{b}c")
         self._draw_gutter()

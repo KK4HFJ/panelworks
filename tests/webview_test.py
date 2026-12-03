@@ -77,7 +77,7 @@ check("wrong PIN refused", "Wrong PIN" in results["wrong"])
 check("right PIN: session cookie, panel page", results["after_login"][1] and results["cookie"] == ["pw_session"])
 names = [i["name"] for i in results["state"]["items"]]
 check("state lists the visible controls, not timers", "cmdStart" in names and "barLevel" in names and "tmrSim" not in names)
-check("colours sent as #rrggbb", all((i.get("fill") or "#")[0] == "#" for i in results["state"]["items"] if i["type"] == "Shape"))
+check("colors sent as #rrggbb", all((i.get("fill") or "#")[0] == "#" for i in results["state"]["items"] if i["type"] == "Shape"))
 check("a request without the header is refused (CSRF)", results["forged"] == 403)
 check("a tap runs the real Click procedure", results["click"]["ok"] and f.shpPump.FillColor == "lime green")
 check("text and checkbox edits apply", f.txtSetpoint.Text == "72" and f.chkAuto.Value == 1)

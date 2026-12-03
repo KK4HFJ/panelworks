@@ -294,7 +294,7 @@ class Bus:
         self.binds = {}          # topic -> [(obj_name, prop, cfg)]
         self._source = None      # topic an incoming write came from (echo guard)
         self._last = {}          # mirror: (obj, prop) -> payload last published
-        self._after = None       # pending mirror timer, cancelled on stop
+        self._after = None       # pending mirror timer, canceled on stop
         self.link = MqttLink(form, cfg.get("broker", "localhost"), cfg.get("port"),
                              cfg.get("clientId"), cfg.get("username"), cfg.get("password"),
                              on_message=self._message, on_connect=self._connected,

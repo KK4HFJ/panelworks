@@ -140,8 +140,8 @@ check("clicking the header acknowledges all", a.Unacked == 0, a.Summary)
 snap = webview.snapshot(f)
 items = {i["name"]: i for i in snap["items"]}
 check("phone view shows the panel, not the Alarms control", "pnl1" in items and "alm1" not in items)
-check("phone rows carry state and colour", items["pnl1"]["rows"][0]["name"] == "HighVolts"
-      and items["pnl1"]["rows"][0]["colour"] == "#d32f2f", items["pnl1"]["rows"][:1])
+check("phone rows carry state and color", items["pnl1"]["rows"][0]["name"] == "HighVolts"
+      and items["pnl1"]["rows"][0]["color"] == "#d32f2f", items["pnl1"]["rows"][:1])
 f.gau1.Value = 100
 a.Check()
 f.gau1.Value = 290

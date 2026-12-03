@@ -3,7 +3,7 @@ The Gauge control: a ready-made dial. Set Value and the needle moves.
 
     f.gauPressure.Value = 63.5                  # or subscribe Value to an MQTT topic
 
-Zones colour parts of the scale, one per line: "70 90 gold" and "90 100 red".
+Zones color parts of the scale, one per line: "70 90 gold" and "90 100 red".
 With Interactive = True the needle can be dragged, so it's also a knob:
 Scroll fires while it turns and Change when it's let go.
 """
@@ -24,7 +24,7 @@ def parse_zones(lines):
             continue
         parts = s.split()
         if len(parts) < 3:
-            raise ValueError(f"Zone {raw!r}: write it as 'from to colour', e.g. '90 100 red'")
+            raise ValueError(f"Zone {raw!r}: write it as 'from to color', e.g. '90 100 red'")
         out.append((float(parts[0]), float(parts[1]), " ".join(parts[2:])))
     return out
 
@@ -94,7 +94,7 @@ class Gauge(Control):
             return self._dec
         return 0 if abs(self._max - self._min) >= 20 else 1
 
-    # ---- mouse: Click always, knob behaviour when Interactive ----------------------------
+    # ---- mouse: Click always, knob behavior when Interactive ----------------------------
     def _usable(self):
         return self.get_Enabled()
 
@@ -179,8 +179,8 @@ class Gauge(Control):
     def get_Zones(self): return [f"{_fmt_num(a)} {_fmt_num(b)} {c}" for a, b, c in self._zones]
     def set_Zones(self, v):
         zones = parse_zones(v)
-        for _, _, colour in zones:
-            self.widget.winfo_rgb(colour)              # unknown colour -> error now
+        for _, _, color in zones:
+            self.widget.winfo_rgb(color)              # unknown color -> error now
         object.__setattr__(self, "_zones", zones)
         self._schedule()
 
@@ -204,11 +204,11 @@ class Gauge(Control):
         rb = r - band / 2
         out = [{"k": "arc", "c": (cx, cy), "r": rb, "start": START - SWEEP, "extent": SWEEP,
                 "color": "gray80", "w": band}]
-        for lo, hi, colour in self._zones:
+        for lo, hi, color in self._zones:
             a1, a2 = self.angle(min(lo, hi)), self.angle(max(lo, hi))
             if a1 != a2:
                 out.append({"k": "arc", "c": (cx, cy), "r": rb, "start": a2, "extent": a1 - a2,
-                            "color": colour, "w": band})
+                            "color": color, "w": band})
         span = self._max - self._min
         minors = self._majors * 5
         d = self.decimals()

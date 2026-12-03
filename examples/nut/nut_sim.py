@@ -5,10 +5,10 @@ Standard library only.
     python -m panelworks --simulator nut              # TCP 127.0.0.1:13493, UPS "pi-ups"
     python -m panelworks --simulator nut --port 3493  # where real upsd listens (if it isn't running)
 
-Every minute or so the mains "fails": ups.status goes OL -> OB DISCHRG, the charge and the
-runtime fall, LB is added at 25 %, and then the mains comes back (OL CHRG) and it recharges.
+Every minute or so the utility power "fails": ups.status goes OL -> OB DISCHRG, the charge and the
+runtime fall, LB is added at 25 %, and then the utility power comes back (OL CHRG) and it recharges.
 Type a word and Enter to drive it yourself:
-    cut    mains off now          back   mains on now
+    cut    power off now          back   power on now
     stale  the driver loses the UPS (ERR DATA-STALE), as when its USB cable comes out
     ok     the UPS is back        auto   go back to the automatic cycle (stops after cut/back)
     quit
@@ -29,7 +29,7 @@ class Ups:
     def __init__(self):
         self.lock = threading.Lock()
         self.charge = 100.0
-        self.mains = True
+        self.utility = True
         self.stale = False
         self.auto = True
         self.phase_t = time.time()
@@ -39,20 +39,20 @@ class Ups:
         with self.lock:
             if self.auto:
                 t = time.time() - self.phase_t
-                if self.mains and t > 40:
-                    self.mains, self.phase_t = False, time.time()
-                    print("[sim] mains cut (automatic)")
-                elif not self.mains and (self.charge <= 18 or t > 70):
-                    self.mains, self.phase_t = True, time.time()
-                    print("[sim] mains back (automatic)")
-            on_batt = not self.mains or time.time() < self.testing_until
+                if self.utility and t > 40:
+                    self.utility, self.phase_t = False, time.time()
+                    print("[sim] power cut (automatic)")
+                elif not self.utility and (self.charge <= 18 or t > 70):
+                    self.utility, self.phase_t = True, time.time()
+                    print("[sim] power back (automatic)")
+            on_batt = not self.utility or time.time() < self.testing_until
             if on_batt:
                 self.charge = max(5.0, self.charge - 1.2 * dt)
             else:
                 self.charge = min(100.0, self.charge + 0.6 * dt)
 
     def status(self):
-        on_batt = not self.mains or time.time() < self.testing_until
+        on_batt = not self.utility or time.time() < self.testing_until
         words = ["OB", "DISCHRG"] if on_batt else ["OL"] + (["CHRG"] if self.charge < 99.5 else [])
         if on_batt and self.charge <= 25:
             words.append("LB")
@@ -60,7 +60,7 @@ class Ups:
 
     def vars(self):
         with self.lock:
-            on_batt = not self.mains
+            on_batt = not self.utility
             load = 31
             runtime = int(self.charge / 100 * 1500 * (31 / max(load, 1)))
             return {
@@ -149,7 +149,7 @@ def main():
     ap = argparse.ArgumentParser(prog="--simulator nut")
     ap.add_argument("--port", type=int, default=13493)
     ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--no-auto", action="store_true", help="start with the mains on and no automatic cut")
+    ap.add_argument("--no-auto", action="store_true", help="start with the power on and no automatic cut")
     a = ap.parse_args()
     ups = Ups()
     ups.auto = not a.no_auto
@@ -172,9 +172,9 @@ def main():
         w = line.strip().lower()
         with ups.lock:
             if w == "cut":
-                ups.mains, ups.auto = False, False
+                ups.utility, ups.auto = False, False
             elif w == "back":
-                ups.mains, ups.auto = True, False
+                ups.utility, ups.auto = True, False
             elif w == "stale":
                 ups.stale = True
             elif w == "ok":

@@ -36,7 +36,7 @@ complete description.
 | `caption` | | Title bar text. Defaults to the name. |
 | `width`, `height` | | Window size in pixels. Default 400 × 300. |
 | `code` | | The code file, relative to the form's folder (or an absolute path). |
-| `backColor` | | Window background colour. |
+| `backColor` | | Window background color. |
 | `mqtt` | | Form-level MQTT connection (chapter 8). |
 | `webhooks` | | Form-level n8n/webhook settings (chapter 10). |
 | `web` | | The phone view: `port`, `pin`, `readonly`, `host` (chapter 16). |
@@ -52,7 +52,7 @@ with its index, `"Lamp(0)"`, `"Lamp(1)"`... (chapter 6). Its value has:
 | Key | Meaning |
 |---|---|
 | `type` | Required. Any type from chapter 12: `Label`, `CommandButton`, `TextBox`, `Shape`, `Gauge`, `Timer`, `MQTT`, `Serial`, `Modbus`, `Alarms`... |
-| *Property names* | Any settable property, spelt as in chapter 12: `"Caption": "Start"`, `"Left": 15`, `"Enabled": false`. |
+| *Property names* | Any settable property, spelled as in chapter 12: `"Caption": "Start"`, `"Left": 15`, `"Enabled": false`. |
 | `subscribe` | Properties that follow MQTT topics (chapter 8). `bind` is accepted as an older spelling. |
 | `publish` | Events that send MQTT messages (chapter 8). |
 | `webhook` | Events that call n8n or another webhook (chapter 10). |
@@ -72,9 +72,9 @@ need to think about it.
 | Numbers | number | `"Left": 15`, `"FontSize": 12.5` |
 | True/False | `true` / `false` | `"Enabled": false` (lower case in JSON) |
 | Lists | array | `"List": ["Solar", "Grid", "Generator"]` |
-| Colours | string | `"FillColor": "lime green"`, `"BackColor": "#ffcc00"` |
+| Colors | string | `"FillColor": "lime green"`, `"BackColor": "#ffcc00"` |
 
-Colour names are the X11/Tk names: `red`, `green`, `lime green`, `dodger blue`,
+Color names are the X11/Tk names: `red`, `green`, `lime green`, `dodger blue`,
 `orange`, `gold`, `gray`, `light gray`, `white`, `black` and many more.
 
 ## Environment variables: `${VAR}`

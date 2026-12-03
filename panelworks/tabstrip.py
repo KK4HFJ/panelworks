@@ -157,7 +157,7 @@ class TabStrip(Container):
     def set_BackColor(self, v): self.widget.configure(bg=v); self._draw()
     def get_ForeColor(self): return self._fg
     def set_ForeColor(self, v):
-        self.widget.winfo_rgb(v)                       # raises on a bad colour name
+        self.widget.winfo_rgb(v)                       # raises on a bad color name
         object.__setattr__(self, "_fg", str(v)); self._draw()
 
     def _show_enabled(self, v):

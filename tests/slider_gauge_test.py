@@ -65,7 +65,7 @@ check("Min/Max/Value saved in that order", list(s.persist())[:4] == ["Max", "Min
 # ---------------- Gauge
 g = f.gau1
 cx, cy, r = g.geometry()
-check("needle maths: Min at 225 degrees, Max at -45", g.angle(0) == 225 and g.angle(100) == -45)
+check("needle math: Min at 225 degrees, Max at -45", g.angle(0) == 225 and g.angle(100) == -45)
 check("straight up is half scale", g.value_at(cx, cy - r / 2) == 50, g.value_at(cx, cy - r / 2))
 check("below the dial clamps to the ends", g.value_at(cx - 5, cy + r) == 0 and g.value_at(cx + 5, cy + r) == 100,
       (g.value_at(cx - 5, cy + r), g.value_at(cx + 5, cy + r)))

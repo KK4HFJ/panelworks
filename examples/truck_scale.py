@@ -73,9 +73,9 @@ def ser1_DataArrival(f, line):
     f.cmdOut.Enabled = ready and f.lstYard.ListIndex >= 0
 
 
-def lamp(f, colour, text):
-    if f.shpState.FillColor != colour:
-        f.shpState.FillColor = colour
+def lamp(f, color, text):
+    if f.shpState.FillColor != color:
+        f.shpState.FillColor = color
         f.lblState.Caption = text
 
 

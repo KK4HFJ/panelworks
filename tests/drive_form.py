@@ -45,7 +45,7 @@ async def main():
             "ForeColor": "navy", "FontBold": True}}))
 
         # errors come back as clean messages
-        show("bad property", await call("get_property", {"object": "cmdStart", "property": "Colour"}))
+        show("bad property", await call("get_property", {"object": "cmdStart", "property": "Color"}))
         show("bad object", await call("get_property", {"object": "Command9", "property": "Caption"}))
 
         # block until the user (here: the timer logic) does something

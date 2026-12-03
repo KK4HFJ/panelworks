@@ -30,7 +30,7 @@ os.remove(paths[1])
 d._fill_recent()
 idx = [i for i in range(d.recent_menu.index("end") + 1)
        if d.recent_menu.type(i) == "command" and "Bravo" in d.recent_menu.entrycget(i, "label")][0]
-check("missing file greyed out and marked", d.recent_menu.entrycget(idx, "state") == "disabled"
+check("missing file grayed out and marked", d.recent_menu.entrycget(idx, "state") == "disabled"
       and "(missing)" in d.recent_menu.entrycget(idx, "label"))
 d.dirty = False
 d.open_recent(paths[2])

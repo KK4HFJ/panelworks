@@ -4,7 +4,7 @@ A panel that watches a pump house or a battery bank should tell you when somethi
 wrong, keep telling you until someone has seen it, and remember what happened. That is
 what the **Alarms** control does. It brings the basics of ISA-18.2, the standard
 control rooms use: limits, a delay so one spike doesn't alarm, a deadband so a noisy value
-doesn't chatter, priorities, acknowledgement and a history.
+doesn't chatter, priorities, acknowledgment and a history.
 
 Two controls work together:
 
@@ -65,9 +65,9 @@ CommsLost: mb1.Connected == False delay=5 priority=1 message=Meter not answering
 |---|---|---|
 | Normal | The condition doesn't hold | not listed |
 | Pending | The condition holds, but not yet for `delay` seconds | not listed |
-| Active | The condition holds and nobody has acknowledged it | flashing, in the priority colour |
-| Acked | Still holds, and someone has acknowledged it | steady, in the priority colour |
-| Cleared | It went away, but nobody acknowledged it | grey, until acknowledged |
+| Active | The condition holds and nobody has acknowledged it | flashing, in the priority color |
+| Acked | Still holds, and someone has acknowledged it | steady, in the priority color |
+| Cleared | It went away, but nobody acknowledged it | gray, until acknowledged |
 
 An alarm leaves the list once it is both cleared and acknowledged. So an alarm that
 came and went in the night is still there in the morning. Most important alarms sort
@@ -141,7 +141,7 @@ becomes a row (time, alarm, event, priority, message, value). Show it with a Gri
 
 ## The phone view
 
-The AlarmPanel appears on the phone (chapter 16) the same way: flashing rows, in colour.
+The AlarmPanel appears on the phone (chapter 16) the same way: flashing rows, in color.
 Tap a row to acknowledge it, or the header to acknowledge all. The Alarms control itself
 doesn't appear; it has no face.
 

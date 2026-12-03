@@ -73,7 +73,7 @@ class Chart(Control):
     def set_BackColor(self, v): self.widget.configure(bg=v); self._schedule()
     def get_ForeColor(self): return getattr(self, "_fg", "gray35")
     def set_ForeColor(self, v):
-        self.widget.winfo_rgb(v)                     # unknown colour -> error now
+        self.widget.winfo_rgb(v)                     # unknown color -> error now
         object.__setattr__(self, "_fg", str(v)); self._schedule()
 
     def get_Enabled(self): return True

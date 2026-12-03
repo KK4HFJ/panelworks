@@ -62,10 +62,10 @@ check("Print moves down a line (in Scale units)", p.CurrentY < y1 < 90, (y1, p.C
 p.LineTo(0, 0)
 check("LineTo draws from CurrentX/CurrentY", p._items[-1][1][1] == (0.0, 0.0) and p.CurrentX == 0)
 try:
-    p.Circle(0, 0, 5, "not-a-colour"); bad = False
+    p.Circle(0, 0, 5, "not-a-color"); bad = False
 except Exception:
     bad = True
-check("unknown colour is an error", bad)
+check("unknown color is an error", bad)
 try:
     p.Print("x", anchor="middle"); bad = False
 except ValueError:

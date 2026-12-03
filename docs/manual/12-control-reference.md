@@ -8,7 +8,7 @@ stands for your control's name: a button called `cmdStart` has `cmdStart_Click(f
 
 "Read-only" properties can be read but not set. "Run time" properties can only
 be set while the panel runs, never in the designer or the form file.
-Properties marked read-only are still shown in the designer, greyed out.
+Properties marked read-only are still shown in the designer, grayed out.
 
 Event procedures may take fewer arguments than listed: `def cmdGo_Click(f):`
 and `def Serial1_DataArrival(f, line):` are both fine, and so is leaving off `f`.
@@ -30,7 +30,7 @@ The window itself. In code it is `f`; in JSON connections and MCP it is the obje
 | Property | Access | Description |
 |---|---|---|
 | AppPath | read-only | VB's App.Path: the folder to keep your own files in (settings, logs, exports). The form's folder normally; the program's folder in a Make EXE build. |
-| BackColor | read/write | Window background colour. |
+| BackColor | read/write | Window background color. |
 | Caption | read/write | Title bar text. |
 | Forms | read-only | The open forms, by name: `f.Forms["Settings"].txtValue.Text`. Read-only. |
 | Height | read/write | Window height in pixels. |
@@ -68,13 +68,13 @@ Text the user can't edit: captions, readings, status lines.
 |---|---|---|
 | Alignment | read/write | `Left`, `Center` or `Right`. |
 | AutoSize | read/write | True: the label resizes to fit its Caption and font, including captions set later by code or MQTT. Width and Height then follow the text. |
-| BackColor | read/write | Background colour: a name (`light yellow`) or `#rrggbb`. |
+| BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
 | Caption | read/write | The text shown. |
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Text colour: a name or `#rrggbb`. |
+| ForeColor | read/write | Text color: a name or `#rrggbb`. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
@@ -106,13 +106,13 @@ A push button.
 
 | Property | Access | Description |
 |---|---|---|
-| BackColor | read/write | Background colour: a name (`light yellow`) or `#rrggbb`. |
+| BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
 | Caption | read/write | The button's text. |
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Text colour: a name or `#rrggbb`. |
+| ForeColor | read/write | Text color: a name or `#rrggbb`. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
@@ -146,12 +146,12 @@ A one-line text entry box.
 
 | Property | Access | Description |
 |---|---|---|
-| BackColor | read/write | Background colour: a name (`light yellow`) or `#rrggbb`. |
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Text colour: a name or `#rrggbb`. |
+| ForeColor | read/write | Text color: a name or `#rrggbb`. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
@@ -190,13 +190,13 @@ An on/off box with a caption.
 
 | Property | Access | Description |
 |---|---|---|
-| BackColor | read/write | Background colour: a name (`light yellow`) or `#rrggbb`. |
+| BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
 | Caption | read/write | The text beside the box. |
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Text colour: a name or `#rrggbb`. |
+| ForeColor | read/write | Text color: a name or `#rrggbb`. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
@@ -218,7 +218,7 @@ An on/off box with a caption.
 
 | Event procedure | Fires when |
 |---|---|
-| `Name_Click(f)` | The box was ticked or unticked, by the user or by code. |
+| `Name_Click(f)` | The box was checked or unchecked, by the user or by code. |
 
 ## OptionButton
 
@@ -228,13 +228,13 @@ A radio button. Buttons with the same Group are mutually exclusive.
 
 | Property | Access | Description |
 |---|---|---|
-| BackColor | read/write | Background colour: a name (`light yellow`) or `#rrggbb`. |
+| BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
 | Caption | read/write | The text beside the button. |
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Text colour: a name or `#rrggbb`. |
+| ForeColor | read/write | Text color: a name or `#rrggbb`. |
 | Group | read/write | Group name. Buttons sharing a group act as one set. Left as `default`, buttons inside a Frame use the frame's name, so each frame is its own set. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
@@ -267,12 +267,12 @@ A scrolling list; the user picks one item.
 
 | Property | Access | Description |
 |---|---|---|
-| BackColor | read/write | Background colour: a name (`light yellow`) or `#rrggbb`. |
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Text colour: a name or `#rrggbb`. |
+| ForeColor | read/write | Text color: a name or `#rrggbb`. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
@@ -311,7 +311,7 @@ A drop-down list the user can also type into.
 
 | Property | Access | Description |
 |---|---|---|
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
@@ -352,13 +352,13 @@ A captioned box that groups controls, like VB's Frame. Anything drawn inside its
 
 | Property | Access | Description |
 |---|---|---|
-| BackColor | read/write | Background colour: a name (`light yellow`) or `#rrggbb`. |
+| BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
 | Caption | read/write | The title on the frame's border. |
 | Enabled | read/write | False disables the frame and everything inside it (run time). |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Text colour: a name or `#rrggbb`. |
+| ForeColor | read/write | Text color: a name or `#rrggbb`. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
@@ -389,12 +389,12 @@ A row of tabs over a panel, each tab a page of controls (VB's SSTab). Like a Fra
 
 | Property | Access | Description |
 |---|---|---|
-| BackColor | read/write | Background colour: a name (`light yellow`) or `#rrggbb`. |
+| BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
 | Enabled | read/write | False disables the strip and everything on it (run time). |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Colour of the tab captions. |
+| ForeColor | read/write | Color of the tab captions. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
@@ -428,9 +428,9 @@ A rectangle or circle. Most often an indicator lamp.
 
 | Property | Access | Description |
 |---|---|---|
-| BorderColor | read/write | Outline colour. |
+| BorderColor | read/write | Outline color. |
 | Enabled | read/write | Always True; shapes can't be disabled. |
-| FillColor | read/write | Inside colour, e.g. `lime green`, `red`, `#ffaa00`. |
+| FillColor | read/write | Inside color, e.g. `lime green`, `red`, `#ffaa00`. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
@@ -495,12 +495,12 @@ Drag to set a value, like VB's Slider: a setpoint, a speed, a dimmer. Value is a
 
 | Property | Access | Description |
 |---|---|---|
-| BackColor | read/write | Background colour: a name (`light yellow`) or `#rrggbb`. |
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Text colour: a name or `#rrggbb`. |
+| ForeColor | read/write | Text color: a name or `#rrggbb`. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | LargeChange | read/write | How far a click in the trough moves it (0 = SmallChange). |
@@ -534,19 +534,19 @@ Drag to set a value, like VB's Slider: a setpoint, a speed, a dimmer. Value is a
 
 ## Gauge
 
-A ready-made dial: set Value and the needle moves. Coloured Zones mark warning and alarm ranges. With Interactive on, the needle can be dragged, so it's also a knob.
+A ready-made dial: set Value and the needle moves. Colored Zones mark warning and alarm ranges. With Interactive on, the needle can be dragged, so it's also a knob.
 
 **Properties**
 
 | Property | Access | Description |
 |---|---|---|
-| BackColor | read/write | Background colour. |
+| BackColor | read/write | Background color. |
 | Decimals | read/write | Decimal places for the value (-1 = automatic). |
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Colour of the numbers, ticks and text. |
+| ForeColor | read/write | Color of the numbers, ticks and text. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Interactive | read/write | True: drag the needle to set Value (a knob). Also works by tapping in the phone view. |
@@ -554,7 +554,7 @@ A ready-made dial: set Value and the needle moves. Coloured Zones mark warning a
 | MajorTicks | read/write | How many numbered divisions round the scale (default 5). |
 | Max | read/write | The value at the end of the scale (bottom right). |
 | Min | read/write | The value at the start of the scale (bottom left). |
-| NeedleColor | read/write | Colour of the needle. |
+| NeedleColor | read/write | Color of the needle. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Title | read/write | Shown under the value. |
@@ -563,7 +563,7 @@ A ready-made dial: set Value and the needle moves. Coloured Zones mark warning a
 | Value | read/write | The reading. Values outside Min..Max pin the needle at the end but are kept. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
 | Width | read/write | Width in pixels. |
-| Zones | read/write | Coloured ranges, one per line: `from to colour`, e.g. `80 90 gold` and `90 100 red`. |
+| Zones | read/write | Colored ranges, one per line: `from to color`, e.g. `80 90 gold` and `90 100 red`. |
 
 **Methods**
 
@@ -582,17 +582,17 @@ A ready-made dial: set Value and the needle moves. Coloured Zones mark warning a
 
 ## SegmentDisplay
 
-A seven-segment readout, like a scale head, meter or clock: LED (lit segments on black), LCD (black segments on a grey panel) or LCD Reverse. Drawn as shapes, so it needs no special font and looks the same on the phone.
+A seven-segment readout, like a scale head, meter or clock: LED (lit segments on black), LCD (black segments on a gray panel) or LCD Reverse. Drawn as shapes, so it needs no special font and looks the same on the phone.
 
 **Properties**
 
 | Property | Access | Description |
 |---|---|---|
 | Alignment | read/write | Right (the usual for numbers), Left or Center. |
-| BackColor | read/write | Background colour of the panel. |
+| BackColor | read/write | Background color of the panel. |
 | Decimals | read/write | Places after the point for numbers; -1 = as many as fit. |
 | Digits | read/write | How many digit positions (1 to 32). The decimal point doesn't take one. A value that doesn't fit shows dashes, never a wrong number. |
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
@@ -600,11 +600,11 @@ A seven-segment readout, like a scale head, meter or clock: LED (lit segments on
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | LeadingZeros | read/write | True: pad numbers with zeros (`000042`). |
 | Left | read/write | Distance from the form's left edge, in pixels. |
-| OffColor | read/write | Colour of the unlit segments (the faint 'ghosts'). Empty = a dark shade of OnColor. |
-| OnColor | read/write | Colour of the lit segments. |
+| OffColor | read/write | Color of the unlit segments (the faint 'ghosts'). Empty = a dark shade of OnColor. |
+| OnColor | read/write | Color of the lit segments. |
 | ShowOff | read/write | True: draw the unlit segments faintly, as real displays show them. |
 | Slant | read/write | Lean of the digits in degrees, 0 to 15 (default 0, upright). A lean looks best on big displays: on small ones the edges can only move in whole pixels, so each vertical segment shows a step. |
-| Style | read/write | LED, LCD or LCD Reverse. Choosing one sets OnColor, OffColor and BackColor; change those afterwards for your own colours. |
+| Style | read/write | LED, LCD or LCD Reverse. Choosing one sets OnColor, OffColor and BackColor; change those afterwards for your own colors. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Text | read-only | What the display shows now, position by position (spaces for blanks). Read-only. |
@@ -635,18 +635,18 @@ A picture and a drawing surface, as in VB. Show a PNG/GIF (JPEG with Pillow) wit
 | Property | Access | Description |
 |---|---|---|
 | AutoSize | read/write | True: the box resizes to fit its Picture. |
-| BackColor | read/write | Background colour. Default white. |
+| BackColor | read/write | Background color. Default white. |
 | BorderStyle | read/write | 1: a thin border (default). 0: none. |
 | CurrentX | run time | Where the next Print or LineTo starts, in your units. Set by every drawing method. |
 | CurrentY | run time | Where the next Print or LineTo starts, in your units. Print moves it down a line. |
 | DrawCount | read-only | How many drawings the box holds. Read-only. |
 | DrawWidth | read/write | Line thickness in pixels, and the size of a PSet point. Default 1. |
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FillColor | read/write | Default fill for boxes, circles and polygons. Empty (the default): not filled. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Default colour for Line, Circle, PSet, Polygon and Print when you don't give one. |
+| ForeColor | read/write | Default color for Line, Circle, PSet, Polygon and Print when you don't give one. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
@@ -668,7 +668,7 @@ A picture and a drawing surface, as in VB. Show a PNG/GIF (JPEG with Pillow) wit
 |---|---|
 | Circle | `Circle(x, y, radius, color=None, start=None, end=None, fill=None, aspect=1.0, width=None)`: a circle. `start`/`end` in degrees (0 = 3 o'clock, counter-clockwise) draw an arc, or a pie slice when filled; `aspect` below 1 squashes it into an ellipse. The radius is in x units. |
 | Cls | `Cls()`: clear the drawings (the Picture stays) and move CurrentX/CurrentY to the top-left. |
-| Line | `Line(x1, y1, x2, y2, color=None, box=False, fill=None, width=None)`: a line; `box=True` draws a rectangle, and `fill` a colour (or True for the line colour) fills it, like VB's `B` and `BF`. |
+| Line | `Line(x1, y1, x2, y2, color=None, box=False, fill=None, width=None)`: a line; `box=True` draws a rectangle, and `fill` a color (or True for the line color) fills it, like VB's `B` and `BF`. |
 | LineTo | `LineTo(x, y, color=None)`: a line from CurrentX, CurrentY (VB's `Line -(x, y)`). Good for plotting. |
 | PSet | `PSet(x, y, color=None)`: one point, DrawWidth pixels across. |
 | PaintPicture | `PaintPicture(path, x=0, y=0, width=None, height=None)`: draw a picture file at (x, y), optionally scaled to width x height in your units. |
@@ -697,15 +697,15 @@ A scrolling trend chart of up to four lines. Setting Value (or Value2..Value4) a
 | Property | Access | Description |
 |---|---|---|
 | AutoScale | read/write | True: the Y axis fits the data shown. False: fixed at YMin..YMax. |
-| BackColor | read/write | Background colour: a name (`light yellow`) or `#rrggbb`. |
-| Colors | read/write | Line colours, one per line. Default blue, red, green, orange. |
+| BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
+| Colors | read/write | Line colors, one per line. Default blue, red, green, orange. |
 | Count | read-only | Points held for the first line. Read-only. |
 | Decimals | read/write | Decimal places for the latest values (-1 = as received). |
 | Enabled | read/write | Always True. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Colour of the title and axis text. |
+| ForeColor | read/write | Color of the title and axis text. |
 | GridLines | read/write | Horizontal grid lines. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
@@ -897,7 +897,7 @@ Invisible serial port (VB's MSComm, improved). See chapter 9.
 
 ## Watchdog
 
-"Last heard" for the devices a panel listens to over MQTT: WAITING, OK, LATE, LOST, with a grey "no word for 12 min" tag on the controls each one feeds. It listens on the form's mqtt connection (or an MQTT control). Chapter 8.
+"Last heard" for the devices a panel listens to over MQTT: WAITING, OK, LATE, LOST, with a gray "no word for 12 min" tag on the controls each one feeds. It listens on the form's mqtt connection (or an MQTT control). Chapter 8.
 
 **Properties**
 
@@ -1056,7 +1056,7 @@ A UPS through NUT (Network UPS Tools): a client of upsd, TCP 3493, which serves 
 | LastError | read-only | The last problem, or empty. Read-only. |
 | LowBattery | run time | True when the UPS says its battery is low (LB). upsmon shuts the computer down on this. Read-only. |
 | OnBattery | run time | True on battery (OB). Read-only. |
-| OnLine | run time | True on mains (OL in ups.status). Read-only. |
+| OnLine | run time | True on utility power (OL in ups.status). Read-only. |
 | Password | read/write | That user's password, only for Command. Use `${VARIABLE}` to keep it out of the file. |
 | Poll | read/write | What to read, one per line: `name = NUT variable [*scale] [/divisor]`, e.g. `charge = battery.charge`, `runtime = battery.runtime /60`. One LIST VAR per poll covers them all. |
 | PollInterval | read/write | Milliseconds between polls (default 5000; 0 = only when you call PollNow). |
@@ -1276,18 +1276,18 @@ Invisible alarm manager: limits on any value, with delay, deadband, priorities, 
 
 ## AlarmPanel
 
-The alarm list of an Alarms control: priority colour, time, name, message and value. Unacknowledged alarms flash; click one to acknowledge it, or the header to acknowledge them all. Also on the phone view, where a tap acknowledges.
+The alarm list of an Alarms control: priority color, time, name, message and value. Unacknowledged alarms flash; click one to acknowledge it, or the header to acknowledge them all. Also on the phone view, where a tap acknowledges.
 
 **Properties**
 
 | Property | Access | Description |
 |---|---|---|
-| BackColor | read/write | Background colour. |
-| Enabled | read/write | False greys it out and ignores the mouse and keyboard. |
+| BackColor | read/write | Background color. |
+| Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
 | FontSize | read/write | Font size in points. |
-| ForeColor | read/write | Colour of the header text. |
+| ForeColor | read/write | Color of the header text. |
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
@@ -1322,8 +1322,8 @@ item is an object named in the editor, e.g. `mnuFileExit`.
 | Property | Access | Description |
 |---|---|---|
 | Caption | read/write | The text. `&` before a letter underlines it as the access key; `-` is a separator. |
-| Checked | read/write | Shows a tick beside the item. Clicking doesn't change it: your code does (`f.mnuViewChart.Checked = not f.mnuViewChart.Checked`). |
-| Enabled | read/write | False greys the item out. |
+| Checked | read/write | Shows a check mark beside the item. Clicking doesn't change it: your code does (`f.mnuViewChart.Checked = not f.mnuViewChart.Checked`). |
+| Enabled | read/write | False grays the item out. |
 | Visible | read/write | False hides the item. |
 | Shortcut | read/write | Key that chooses it: `Ctrl+O`, `Ctrl+Shift+S`, `F5`... |
 | Phone | read/write | False leaves the item off the phone view's menu (chapter 16). |

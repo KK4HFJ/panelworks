@@ -109,7 +109,7 @@ class PictureBox(Control):
         if c is None or c == "":
             return default
         c = str(c)
-        self.widget.winfo_rgb(c)                         # unknown colour -> error now
+        self.widget.winfo_rgb(c)                         # unknown color -> error now
         return c
 
     # ---- images -----------------------------------------------------------------------
@@ -251,7 +251,7 @@ class PictureBox(Control):
 
     def m_Line(self, x1, y1, x2, y2, color=None, box=False, fill=None, width=None):
         """Line(x1, y1, x2, y2, color): a line. box=True draws a rectangle instead,
-        and fill a colour (or True for the line colour) fills it, like VB's B and BF."""
+        and fill a color (or True for the line color) fills it, like VB's B and BF."""
         col = self._color(color, self._fg)
         w = int(width) if width else self._dw
         if box:

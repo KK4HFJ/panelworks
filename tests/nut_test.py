@@ -1,4 +1,4 @@
-"""NUT control against the pretend upsd (--simulator nut): readings, a mains cut and back,
+"""NUT control against the pretend upsd (--simulator nut): readings, a power cut and back,
 low battery, a stale driver (the link banner), ListVars/Get/Command, and the example panel.
 If NUT's own upsd and dummy-ups are installed, the same control is also checked against them.
    DISPLAY=:99 python tests/nut_test.py [--shot out.png]"""
@@ -73,13 +73,13 @@ check("text stays text", v.get("model") == "Pretend UPS 600" and v.get("status")
 check("Fill drives the gauges", f.gauCharge.Value == 100 and f.gauRuntime.Value == 25.0)
 check("StatusChange at start: '' -> 'OL'", changes[:1] == [("", "OL")], changes)
 check("OnLine True, OnBattery False", f.nut1.OnLine and not f.nut1.OnBattery)
-check("on mains the input shows its voltage", f.lblVolts.Caption.startswith("Input ") and f.lblVolts.Caption.endswith(" V"), f.lblVolts.Caption)
-check("the panel says so", f.lblMains.Caption == "Mains OK" and f.lblStatus.Caption == "on mains")
+check("on utility power the input shows its voltage", f.lblVolts.Caption.startswith("Input ") and f.lblVolts.Caption.endswith(" V"), f.lblVolts.Caption)
+check("the panel says so", f.lblMains.Caption == "Power OK" and f.lblStatus.Caption == "on utility power")
 check("the link label names the UPS", f.nut1.link_label() == f"NUT pi-ups@127.0.0.1:{PORT}")
 
 sim_say("cut")
 run_for(5, until=lambda: f.nut1.OnBattery)
-check("mains cut: StatusChange OL -> OB DISCHRG", ("OL", "OB DISCHRG") in changes, changes)
+check("power cut: StatusChange OL -> OB DISCHRG", ("OL", "OB DISCHRG") in changes, changes)
 check("OnBattery, the lamp goes orange", f.nut1.OnBattery and f.shpMains.FillColor == "orange")
 run_for(2, until=lambda: f.lblVolts.Caption == "Input: none")
 check("on battery the input shows none, not a voltage", f.lblVolts.Caption == "Input: none", f.lblVolts.Caption)
@@ -97,7 +97,7 @@ check("an alarm rule on nut1.OnBattery == True", f.alm1.Active == ["OnBattery"],
 
 sim_say("back")
 run_for(5, until=lambda: f.nut1.OnLine)
-check("mains back: OnLine again", f.nut1.OnLine and f.lblMains.Caption == "Mains OK", changes[-2:])
+check("power back: OnLine again", f.nut1.OnLine and f.lblMains.Caption == "Power OK", changes[-2:])
 
 # a stale driver (USB unplugged): the link is down, the banner says so, then back
 sim_say("stale")

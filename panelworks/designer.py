@@ -517,7 +517,7 @@ class Designer:
         self.conn_text.pack(fill="both", expand=True)
         tk.Button(cf, text="Apply", command=self._apply_connections).pack(anchor="e", pady=4)
 
-        # centre: workspace with the form
+        # center: workspace with the form
         mid = tk.Frame(self.root)
         mid.pack(side="left", fill="both", expand=True)
         self.ws = tk.Canvas(mid, bg="gray62", highlightthickness=0)
@@ -1656,7 +1656,7 @@ class Designer:
             d = (self.form["height"] - (b - t)) // 2 - t
             for o in objs:
                 o.set("Top", max(0, o.get("Top") + d))
-        self._fmt_done("Centred in the form")
+        self._fmt_done("Centerd in the form")
 
     def _drop_tool(self, typ):
         n = len(self.order)
@@ -1836,7 +1836,7 @@ class Designer:
     # ------------------------------------------------------------ TabStrip pages
     def _settle_tabs(self, names):
         """Controls just drawn, dropped or pasted onto a TabStrip go on the page showing.
-        Ones that travelled with their container (in `names` too) keep their page."""
+        Ones that traveled with their container (in `names` too) keep their page."""
         moved = set(names)
         for n in names:
             o = self.host.objects.get(n)
@@ -2144,7 +2144,7 @@ class Designer:
             self.form[prop.lower()] = max(50, int(float(raw)))
         elif prop == "BackColor":
             if raw:
-                self.canvas.winfo_rgb(raw)          # raises for an unknown colour
+                self.canvas.winfo_rgb(raw)          # raises for an unknown color
                 self.extras["backColor"] = raw
             else:
                 self.extras.pop("backColor", None)

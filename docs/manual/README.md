@@ -29,7 +29,7 @@ A printable A4 copy of this whole manual is
 20. [InfluxDB and Grafana](20-influxdb.md): long-term logging and dashboards, no code
 21. [Appendix](99-appendix.md): shortcuts, command line, signatures
 
-*PanelWorks is by Steve Spence (KK4HFJ), kk4hfj.com. MIT licence.*
+*PanelWorks is by Steve Spence (KK4HFJ), kk4hfj.com. MIT license.*
 
 ---
 

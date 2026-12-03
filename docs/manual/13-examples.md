@@ -49,7 +49,7 @@ With Claude connected (chapter 11), this is the panel to try "press Start" and
 `examples/cistern_mqtt.json`
 
 Every value on screen comes from a `subscribe` entry: the level bar and label
-pick `level` out of a JSON payload, the pump lamp maps `ON`/`OFF` to colours,
+pick `level` out of a JSON payload, the pump lamp maps `ON`/`OFF` to colors,
 and the node lamp shows online/offline. The buttons `publish` commands. Mirror
 is on, so the whole panel also appears on the broker.
 
@@ -95,7 +95,7 @@ setx PW_MQTT_PASS "..."
 `examples/n8n_demo.json` + `n8n_demo.py`, workflow `examples/n8n/panelworks-demo.workflow.json`
 
 The Ask button's Click is handled by n8n: the panel sends the typed name, and
-the workflow replies with a greeting, a lamp colour and a log line. A poll every
+the workflow replies with a greeting, a lamp color and a log line. A poll every
 10 seconds shows n8n's clock. The Alert check box turns the lamp red through
 n8n. Import the workflow (chapter 10), publish it, set `N8N_WEBHOOK_BASE`, and run.
 
@@ -174,7 +174,7 @@ the top of `truck_scale.py`; the Immediate window (Ctrl+G) with
 `examples/gauges.json` + `gauges.py`, logo in `examples/gauges/`
 
 A pressure dial and a tank, both drawn in code on **PictureBox** controls. The dial's
-box is scaled -125..125 with y pointing up, so its centre is (0, 0) and plain sin/cos
+box is scaled -125..125 with y pointing up, so its center is (0, 0) and plain sin/cos
 place the ticks, numbers and needle. Click the dial, or drag round it, to move the
 orange alarm marker: `picGauge_Click(f, x, y)` and `picGauge_MouseMove(f, x, y)` get
 the position in those same units. The tank is scaled 0..100 % up its height. The logo
@@ -209,7 +209,7 @@ python -m panelworks --example power_meter --mcp none
 `examples/rack_status.json` + `rack_status.py`, pretend devices in `examples/rack_status/`
 
 A UPS, a PDU and a switch over SNMP. Gauges show battery runtime and load; lamps show
-mains or battery and three switch ports, named from the switch itself with a Walk; four
+utility power or battery and three switch ports, named from the switch itself with a Walk; four
 CheckBoxes switch PDU outlets with Set; a list logs traps. Needs `pip install snmpsim pysmi`
 for the pretend devices:
 
@@ -226,9 +226,9 @@ python -m panelworks --simulator rack_status --trap
 `examples/nut.json` + `nut.py`, pretend upsd in `examples/nut/nut_sim.py` (standard library only)
 
 The small USB UPS behind a Raspberry Pi, read through NUT (chapter 17). Gauges show battery
-charge and runtime; a lamp shows mains, on battery (orange) or low battery (red) from
+charge and runtime; a lamp shows utility power, on battery (orange) or low battery (red) from
 StatusChange; "What does it report?" lists every variable the UPS has. The pretend UPS cuts
-its mains every minute or so:
+its utility power every minute or so:
 
 ```
 python -m panelworks --simulator nut

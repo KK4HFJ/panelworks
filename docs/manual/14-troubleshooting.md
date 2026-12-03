@@ -4,9 +4,9 @@
 
 | Problem | Cure |
 |---|---|
-| `python` opens the Microsoft Store, or isn't recognised | Python isn't on the PATH. Re-run the python.org installer, choose **Modify**, and tick "Add Python to environment variables". Then open a **new** Command Prompt. |
+| `python` opens the Microsoft Store, or isn't recognized | Python isn't on the PATH. Re-run the python.org installer, choose **Modify**, and check "Add Python to environment variables". Then open a **new** Command Prompt. |
 | `'panelworks' is not recognized` | The venv's Scripts folder isn't on the PATH. Use `C:\dev\panelworks\.venv\Scripts\python -m panelworks ...`, which always works. |
-| `No module named 'tkinter'` | Windows/macOS: reinstall Python from python.org with tcl/tk ticked. Linux: `sudo apt install python3-tk`. |
+| `No module named 'tkinter'` | Windows/macOS: reinstall Python from python.org with tcl/tk checked. Linux: `sudo apt install python3-tk`. |
 | pip fails with `WinError 32 ... being used by another process` | A panel or Claude Desktop is running PanelWorks. Close every panel, quit Claude Desktop from the tray icon, then run pip again. |
 | Windows Security: "Part of this app has been blocked ... can't confirm who published panelworks.exe" | Smart App Control blocks the unsigned `panelworks.exe` launcher. Run `python.exe -m panelworks ...` from the venv instead, including in Claude Desktop's config (chapter 11). |
 | `git clone` says the folder already exists | Rename the old folder (`ren panelworks panelworks-old`) and clone again. |
@@ -41,7 +41,7 @@
 |---|---|
 | "Windows protected your PC" when running the program | Unsigned program, SmartScreen. Click **More info**, then **Run anyway**. Sign it to stop the warning for other people (chapter 4, *Make EXE*). |
 | The program is blocked with no way to run it | Smart App Control blocks unsigned programs. On your own PC you can turn it off (Windows Security → App & browser control → Smart App Control), but it can't be turned back on without reinstalling Windows. The real fix is signing. |
-| `ModuleNotFoundError` when the program starts | Your code imports a module only inside a function or by name. Add a plain `import thatmodule` at the top of the code file and build again. Test builds with the console window ticked show such errors. |
+| `ModuleNotFoundError` when the program starts | Your code imports a module only inside a function or by name. Add a plain `import thatmodule` at the top of the code file and build again. Test builds with the console window checked show such errors. |
 | Its database is empty every time | The program is somewhere it can't write (Program Files). Move it to Documents or the desktop. |
 | Build fails at "Installing PyInstaller" | No internet, or pip blocked. Install it by hand: `.venv\Scripts\python -m pip install pyinstaller`. |
 
@@ -49,7 +49,7 @@
 
 | Problem | Cure |
 |---|---|
-| **MqttError: not authorised** | Wrong username/password, or the broker's ACL doesn't allow that user those topics. |
+| **MqttError: not authorized** | Wrong username/password, or the broker's ACL doesn't allow that user those topics. |
 | **connection refused / timed out** | Wrong host or port, firewall, or broker not running. Port 1883 is plain, 8883 is TLS. |
 | **certificate verify failed** | With a self-signed broker, give its CA in `caFile`. Check the host name matches the certificate. |
 | A subscribed label never changes | Watch the topic with `mosquitto_sub -t "topic/#" -v`: is anything arriving? If the payload is JSON, check the `json` field name. |

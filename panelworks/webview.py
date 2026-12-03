@@ -53,12 +53,12 @@ def lan_addresses():
 
 
 # ---------------------------------------------------------------- the snapshot
-def _hex(form, colour):
-    """Any Tk colour ('lime green', '#0f0', 'SystemButtonFace') -> '#rrggbb' for the browser."""
-    if not colour:
+def _hex(form, color):
+    """Any Tk color ('lime green', '#0f0', 'SystemButtonFace') -> '#rrggbb' for the browser."""
+    if not color:
         return None
     try:
-        r, g, b = form.root.winfo_rgb(str(colour))
+        r, g, b = form.root.winfo_rgb(str(color))
         return f"#{r >> 8:02x}{g >> 8:02x}{b >> 8:02x}"
     except Exception:
         return None
@@ -287,9 +287,9 @@ def snapshot(form):
             d["title"] = g("Title")
             d["summary"] = src.get_Summary() if src else "no Alarms control"
             d["unacked"] = src.get_Unacked() if src else 0
-            from .alarms import PRIORITY_COLOURS, _fmt, _number
+            from .alarms import PRIORITY_COLORS, _fmt, _number
             d["rows"] = [{"name": e["name"], "state": e["state"], "message": e["message"],
-                          "since": e["since"], "colour": PRIORITY_COLOURS[e["priority"]],
+                          "since": e["since"], "color": PRIORITY_COLORS[e["priority"]],
                           "value": "" if e["value"] is None else _fmt(_number(e["value"]))}
                          for e in (src.entries() if src else [])]
         elif t == "PictureBox":
@@ -648,7 +648,7 @@ function render(it){
     onclick="picTap(event,'${it.name}',${it.w},${it.h},${it.enabled})">${it.svg}</svg></div>`;
   case'PictureBox':return `<div class="pic" style="flex:1 1 100%"><svg viewBox="0 0 ${it.w} ${it.h}" style="max-width:${it.w}px;background:${it.bg};${it.border?'border:1px solid #999;':''}"
     onclick="picTap(event,'${it.name}',${it.w},${it.h},${it.enabled})">${it.svg}</svg></div>`;
-  case'AlarmPanel':return `<div class="alm" style="flex:1 1 100%"><div class="ah" onclick="act('${it.name}','click','')"><b>${esc(it.title?it.title+' · ':'')}${esc(it.summary)}</b>${it.unacked?'<span>Ack all</span>':''}</div>${it.rows.length?it.rows.map(r=>`<div class="ar ${r.state.toLowerCase()}" style="--c:${r.colour}" onclick="act('${it.name}','click','${esc(r.name)}')"><b>${esc(r.since)} ${esc(r.name)}</b> ${esc(r.message)}<i>${esc(r.value)} ${r.state=='Active'?'ACTIVE':r.state.toLowerCase()}</i></div>`).join(''):'<div class="ok">All normal</div>'}</div>`;
+  case'AlarmPanel':return `<div class="alm" style="flex:1 1 100%"><div class="ah" onclick="act('${it.name}','click','')"><b>${esc(it.title?it.title+' · ':'')}${esc(it.summary)}</b>${it.unacked?'<span>Ack all</span>':''}</div>${it.rows.length?it.rows.map(r=>`<div class="ar ${r.state.toLowerCase()}" style="--c:${r.color}" onclick="act('${it.name}','click','${esc(r.name)}')"><b>${esc(r.since)} ${esc(r.name)}</b> ${esc(r.message)}<i>${esc(r.value)} ${r.state=='Active'?'ACTIVE':r.state.toLowerCase()}</i></div>`).join(''):'<div class="ok">All normal</div>'}</div>`;
   case'Grid':return `<div class="grid" style="flex:1 1 100%"><table><tr>${it.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${it.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
   default:return ''}}
 const FIELDS=['TextBox','ComboBox'];

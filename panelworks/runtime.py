@@ -308,12 +308,12 @@ class VBObject:
 
 
 # --------------------------------------------------------------------------
-# Visible controls: geometry, Visible, Enabled, font, colours
+# Visible controls: geometry, Visible, Enabled, font, colors
 # --------------------------------------------------------------------------
 class Control(VBObject):
     TYPE = "Control"
     DEFAULT_SIZE = (100, 25)
-    COLOURS = True     # plain tk widgets take bg/fg; ttk ones don't
+    COLORS = True     # plain tk widgets take bg/fg; ttk ones don't
 
     def __init__(self, form, name, spec):
         super().__init__(form, name, spec)
@@ -402,17 +402,20 @@ class Control(VBObject):
         self.widget.bind("<FocusOut>", lambda e: self.fire("LostFocus"), add="+")
 
 
-class ColourMixin:
+class ColorMixin:
     def get_BackColor(self): return str(self.widget.cget("bg"))
     def set_BackColor(self, v): self.widget.configure(bg=v)
     def get_ForeColor(self): return str(self.widget.cget("fg"))
     def set_ForeColor(self, v): self.widget.configure(fg=v)
 
 
+ColourMixin = ColorMixin      # its name up to 1.0.1, kept for custom controls that import it
+
+
 # --------------------------------------------------------------------------
 # The controls
 # --------------------------------------------------------------------------
-class Label(ColourMixin, Control):
+class Label(ColorMixin, Control):
     TYPE = "Label"
     EVENTS = ("Click", "DblClick")
 
@@ -462,7 +465,7 @@ class Label(ColourMixin, Control):
         self.widget.configure(anchor={"Left": "w", "Center": "center", "Right": "e"}[v])
 
 
-class CommandButton(ColourMixin, Control):
+class CommandButton(ColorMixin, Control):
     TYPE = "CommandButton"
     EVENTS = ("Click", "GotFocus", "LostFocus")
 
@@ -482,7 +485,7 @@ class CommandButton(ColourMixin, Control):
             self.widget.invoke()
 
 
-class TextBox(ColourMixin, Control):
+class TextBox(ColorMixin, Control):
     TYPE = "TextBox"
     EVENTS = ("Change", "KeyPress", "GotFocus", "LostFocus")
 
@@ -516,7 +519,7 @@ class TextBox(ColourMixin, Control):
     def m_Clear(self): self._var.set("")
 
 
-class CheckBox(ColourMixin, Control):
+class CheckBox(ColorMixin, Control):
     TYPE = "CheckBox"
     EVENTS = ("Click",)
 
@@ -536,7 +539,7 @@ class CheckBox(ColourMixin, Control):
             self.fire("Click")                               # VB fires Click on code changes
 
 
-class OptionButton(ColourMixin, Control):
+class OptionButton(ColorMixin, Control):
     """Radio button. Buttons sharing a Group are mutually exclusive."""
     TYPE = "OptionButton"
     EVENTS = ("Click",)
@@ -580,7 +583,7 @@ class OptionButton(ColourMixin, Control):
             self.fire("Click")
 
 
-class ListBox(ColourMixin, Control):
+class ListBox(ColorMixin, Control):
     TYPE = "ListBox"
     EVENTS = ("Click", "DblClick")
     DEFAULT_SIZE = (120, 100)
@@ -713,7 +716,7 @@ class ProgressBar(Control):
     def set_Value(self, v): self.widget.configure(value=max(0.0, min(float(v), self.get_Max())))
 
 
-class Container(ColourMixin, Control):
+class Container(ColorMixin, Control):
     """Base for controls that hold others by geometry (Frame, TabStrip). Controls drawn
     inside the rectangle belong to it: they move with it in the designer, are hidden or
     disabled with it at run time, and OptionButtons inside it form their own group."""
@@ -796,7 +799,7 @@ class Frame(Container):
     def get_Caption(self): return self.widget.cget("text")
     def set_Caption(self, v): self.widget.configure(text=str(v))
 
-    def _show_enabled(self, v):                  # a LabelFrame has no state: grey the caption
+    def _show_enabled(self, v):                  # a LabelFrame has no state: gray the caption
         if not v:
             object.__setattr__(self, "_fg_was", self.widget.cget("fg"))
         self.widget.configure(fg=getattr(self, "_fg_was", "black") if v else "gray55")
@@ -1138,7 +1141,7 @@ class Form:
                 other = self.forms[spec.get("name", "Form1")]
             else:
                 other = Form(spec, path=path, owner=self)
-                other._centre_over(self)
+                other._center_over(self)
                 if other._load_after:                   # as in VB: Form_Load has run when Show returns
                     other.root.after_cancel(other._load_after)
                     other._load()
@@ -1158,7 +1161,7 @@ class Form:
         """Hide the window without unloading it (Show brings it back as it was)."""
         self.root.withdraw()
 
-    def _centre_over(self, other):
+    def _center_over(self, other):
         try:
             other.root.update_idletasks()
             w = self.root.winfo_reqwidth() if self.root.winfo_width() < 2 else self.root.winfo_width()

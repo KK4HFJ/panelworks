@@ -4,6 +4,12 @@ All notable changes to PanelWorks. Dates are when the version was tagged.
 
 ## Unreleased
 
+- **US English throughout** (docs, manual, UI text, messages, example captions, comments):
+  color, gray, center, license, behavior; "check" a box rather than "tick" it; "utility power"
+  rather than "mains". The `nut` example now says **Power OK** / **on utility power** (screenshot
+  retaken) and `rack_status` says **On utility power**; `--simulator nut` prints "power cut" /
+  "power back". No property, event or JSON key changed. `ColourMixin` is now `ColorMixin`, with the
+  old name kept as an alias for custom controls.
 - **Docs: where `${VAR}` works is now listed in full** (manual ch 7): every connection setting
   of the MQTT, Serial Port, Modbus, SNMP, NUT, InfluxDB, WebRequest and Alarms controls and the
   `web` block, not only MQTT and webhooks. The Chart docs say a Chart is a live trend and point
@@ -51,7 +57,7 @@ All notable changes to PanelWorks. Dates are when the version was tagged.
   green but a book panel connected to localhost. Reported by the book.
 - **nut example: "Input: none" on battery.** The APC Back-UPS reports its low transfer setting
   (140 V) as `input.voltage` while on battery, which reads like a real input. The example now
-  shows the voltage only on mains. From the book's mains-pull test on a real Back-UPS XS 700U.
+  shows the voltage only on utility power. From the book's unplug test on a real Back-UPS XS 700U.
 - **MCP: every tool carries all four annotations** (readOnlyHint, destructiveHint, idempotentHint,
   openWorldHint), so clients can tell the eight read-only tools from the ones that change the
   panel or reach equipment. One table, `TOOL_HINTS` in `mcp_bridge.py`; a tool missing from it
@@ -116,7 +122,7 @@ to fix; no new features until the book is published, then monthly feature releas
   interval, `lwt TOPIC` for its Last Will).
   - States WAITING, OK, LATE (2 intervals), LOST (3, or the Last Will). Events DeviceLate,
     DeviceLost(why), DeviceBack.
-  - A grey "no word for 12 min" tag on the controls the device feeds: those bound to its topics,
+  - A gray "no word for 12 min" tag on the controls the device feeds: those bound to its topics,
     found by themselves, plus any named with `show`. The phone view lists quiet devices too.
   - `wd1.Values` is `{device: state}`, so alarm rules can say `wd1.garden == LOST`.
   - **Retained messages don't count as heard** (yesterday's value isn't news), except on the
@@ -147,7 +153,7 @@ to fix; no new features until the book is published, then monthly feature releas
     for Disconnected and the link banner.
   - `ListVars()`, `Get()`, `ListUPS()`, `ListCommands()`, `Command()` (with a upsd.users login).
   - Tested against a pretend upsd and against NUT 2.8.1's own upsd with its dummy-ups driver.
-- **The nut example** and `--simulator nut`: a pretend upsd whose UPS cuts its mains every minute or
+- **The nut example** and `--simulator nut`: a pretend upsd whose UPS cuts its utility power every minute or
   so (type cut, back, stale or ok to drive it). Manual ch 17 has the NUT setup on a Pi.
 - Make EXE includes the NUT, link banner and kiosk modules.
 
@@ -165,7 +171,7 @@ to fix; no new features until the book is published, then monthly feature releas
   through the control (`f.Owner.lstErrors.List`), not through the main form's code.
 - **Test server:** Node-RED gets `${OLLAMA_URL}`, so its flows can use an Ollama on another
   machine (on a Mac it runs natively; Docker there can't reach the GPU). The README says how.
-- Saving a form from code (MCP `save_form`) kept no background colour; it now does.
+- Saving a form from code (MCP `save_form`) kept no background color; it now does.
 
 ## 0.9.0 (2026-11-23)
 
@@ -218,7 +224,7 @@ Fixes found while writing and testing the PanelWorks book.
   a panel that shows its alarm summary in the title doesn't repeat it in every message.
 - **Modbus, SNMP, WebRequest: Disconnected fires when a device can't be reached at the start**, once,
   with Error saying why. Before, a device that never answered only raised Error, so a lamp driven by
-  Connected/Disconnected stayed grey.
+  Connected/Disconnected stayed gray.
 - New: the `server/` folder, a test server for a Raspberry Pi (Mosquitto, InfluxDB 2, Grafana, optional
   n8n) set up by one script, with a check panel. See `server/README.md`.
 
@@ -266,7 +272,7 @@ Fixes found while writing and testing the PanelWorks book.
 **Fixes**
 - A form that uses a control whose library isn't installed (Modbus, SNMP, MQTT) now says which library and
   gives the exact install command for the Python in use, instead of "Unknown type". The designer shows
-  such controls greyed out in the toolbox, with the same explanation on a click. PictureBox's JPEG message
+  such controls grayed out in the toolbox, with the same explanation on a click. PictureBox's JPEG message
   gives the exact command too.
 - A control named like one of the form's own attributes (`web`, `main`, `root`, `code`, `path`...) couldn't
   be reached as `f.name`. The designer and `add_object` now refuse those names with a reason; an existing
@@ -342,11 +348,11 @@ Fixes found while writing and testing the PanelWorks book.
 **New controls**
 - **Slider**: drag to set a value (Min, Max, SmallChange, TickFrequency, Orientation); Scroll while dragging,
   Change on release or when code sets Value. Shown as a slider in the phone view.
-- **Gauge**: a ready-made dial with Units, Title and coloured Zones (`90 100 red`). `Interactive` makes the
+- **Gauge**: a ready-made dial with Units, Title and colored Zones (`90 100 red`). `Interactive` makes the
   needle draggable, so it's also a knob. Drawn in the phone view, where a tap turns it.
 - **Modbus** (`pip install pymodbus`): TCP or RTU master. Poll lines like `volts = hr 0 *0.1` or `40101`,
   u16/i16/u32/i32/f32/u64/i64/f64/str, byte orders ABCD/CDAB/BADC/DCBA, Fill, Read/Write (Write undoes scaling).
-  Neighbouring registers are read in one request; one bad address doesn't stop the rest.
+  Neighboring registers are read in one request; one bad address doesn't stop the rest.
 - **SNMP** (`pip install pysnmp`): v1/v2c/v3, numeric OIDs or common names (`sysUpTime`, `ifOperStatus.3`,
   `upsEstimatedMinutesRemaining`), Fill, Get/Walk/Set, and a `Trap(source, values)` event.
 - Both poll in the background, reconnect by themselves, fire `DataArrival(values)`, and publish their values as
@@ -396,7 +402,7 @@ Fixes found while writing and testing the PanelWorks book.
 **Designer**
 - Toolbar with green **▶ Start** / red **■ End**; closing with a panel running asks whether to stop it.
 - **Immediate window** (Ctrl+G): live `print()` and errors, and VB-style lines typed at the running panel.
-- **Multi-select** and the **Format** menu (align, same size, equal spacing, centre).
+- **Multi-select** and the **Format** menu (align, same size, equal spacing, center).
 - Renaming a control renames its procedures and references.
 - **File menu**: Open Recent, Panels, Examples (opens copies), Close, Preferences.
 - Daily **update check** with a one-click update.

@@ -27,7 +27,7 @@ running panel, starts the pump, waits for the E-STOP click, then stops it.
 Script: `tests/record_demo.py`.*
 
 The programming model is the classic RAD one: a form, named controls, properties,
-methods and events (`cmdStart_Click`), as popularised by Visual Basic and Delphi.
+methods and events (`cmdStart_Click`), as popularized by Visual Basic and Delphi.
 PanelWorks is an independent project and is not affiliated with Microsoft, nor
 with the HoloViz "Panel" dashboard library.
 
@@ -197,7 +197,7 @@ The designer works the way classic RAD tools did, and needs no AI:
 - **Arrange:** drag to move (5 px snap), drag the black grip to resize, arrow keys
   nudge 1 px (Shift: 10 px). Drag the grip at the form's corner to resize the form.
 - **Properties:** pick a row, edit below. True/False and fixed choices get a drop-down,
-  colours get a picker, lists are one item per line.
+  colors get a picker, lists are one item per line.
 - **Code:** double-click a control (or an event on the **Events** tab, or press **F7**)
   to open the built-in **Code window**. See below.
 - **Connections:** MQTT `subscribe` / `publish` and n8n `webhook` entries for the
@@ -238,7 +238,7 @@ procedure doesn't exist yet, a stub is written with `pass` selected, ready to ty
 The dropdowns follow the cursor, and **●** marks procedures that already have code.
 `(General)` lists your own helper functions.
 
-- Python colouring, line numbers, Tab = 4 spaces, auto-indent after `:` and
+- Python coloring, line numbers, Tab = 4 spaces, auto-indent after `:` and
   dedent after `pass`/`return`, Shift+Tab to un-indent, Ctrl+Z / Ctrl+Y.
 - **Ctrl+S** saves after a syntax check. A mistake gets its line marked red and
   the reason shown, so a panel never fails to start over a missing bracket.
@@ -493,7 +493,7 @@ What it does better than MSComm:
   present, with their USB names. `auto` picks the USB serial device;
   `auto:CH340` (or `auto:CP210`, `auto:Arduino`) the one whose name matches. If
   several match, it refuses and lists them, so a panel never opens the wrong board.
-- **ESP32-S3/C3 native USB** is recognised, and DTR/RTS are left low so opening the
+- **ESP32-S3/C3 native USB** is recognized, and DTR/RTS are left low so opening the
   port can't drop the chip into its bootloader.
   A COM number that changes after a replug no longer breaks the panel.
 - **Unplug and replug:** **AutoReconnect** (on by default) reopens it, firing
@@ -643,7 +643,7 @@ on the yard and finished tickets in two Data tables, and the tickets in a Grid. 
 ## Sliders, gauges and digital readouts
 
 A **Slider** sets a value by dragging (Scroll while it moves, Change when it's let go). A **Gauge**
-is a ready-made dial with coloured **Zones** (`80 90 gold`, `90 100 red`); set `Interactive` and its
+is a ready-made dial with colored **Zones** (`80 90 gold`, `90 100 red`); set `Interactive` and its
 needle can be dragged, so it doubles as a knob. A **SegmentDisplay** is a seven-segment readout in
 **LED**, **LCD** or **LCD Reverse** style, drawn as shapes (no font needed). It shows dashes rather
 than a wrong number when a value doesn't fit. All three work in the phone view.
@@ -761,7 +761,7 @@ gives the box your own units, with y up if you like, so a gauge is just trigonom
 ```python
 def show_pressure(f, psi):
     a = math.radians(225 - 2.7 * psi)               # 0..100 psi across 270 degrees
-    p = f.picGauge                                  # scaled -100..100, y up: (0, 0) is the centre
+    p = f.picGauge                                  # scaled -100..100, y up: (0, 0) is the center
     p.Cls()
     p.Circle(0, 0, 90, "gray75", start=-45, end=225, width=8)
     p.Line(0, 0, 80 * math.cos(a), 80 * math.sin(a), "red", width=3)

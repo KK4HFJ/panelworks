@@ -193,7 +193,7 @@ PanelWorks knows:
 | `upsIdentManufacturer`, `upsIdentModel`, `upsIdentName` | which UPS it is: handy for telling models apart |
 | `upsBatteryStatus`, `upsEstimatedMinutesRemaining`, `upsEstimatedChargeRemaining` | a UPS's battery |
 | `upsBatteryVoltage`, `upsBatteryTemperature`, `upsSecondsOnBattery` | more battery |
-| `upsInputVoltage.1`, `upsOutputSource`, `upsOutputPercentLoad.1` | mains in, source (3 normal, 5 battery), load |
+| `upsInputVoltage.1`, `upsOutputSource`, `upsOutputPercentLoad.1` | utility input voltage, source (3 normal, 5 battery), load |
 
 Names that end in a table index (`ifOperStatus.3`, `upsOutputPercentLoad.1`) take the
 row number after the dot. Vendor values (an APC PDU's outlets, a Ubiquiti radio's signal)
@@ -261,7 +261,7 @@ python -m panelworks --example rack_status --mcp none
 python -m panelworks --simulator rack_status --trap    (in a third window: send an "on battery" trap)
 ```
 
-The example shows battery runtime and load on Gauges, mains or battery, input and
+The example shows battery runtime and load on Gauges, utility power or battery, input and
 battery voltage, uptime, three switch ports named from the switch itself (a Walk of
 `ifDescr`), four PDU outlets you can switch with Set, and a log of traps.
 
@@ -326,7 +326,7 @@ address. **HideSerials** (True by default) shows those as `(hidden)` everywhere:
 and the Poll values. A screenshot of your panel can then go into a forum post without them.
 Set it to False if you need the real number, to register a battery warranty, say.
 
-**ups.status** is a few words: `OL` on line (mains), `OB` on battery, `LB` low battery,
+**ups.status** is a few words: `OL` on line (utility power), `OB` on battery, `LB` low battery,
 `CHRG` charging, `DISCHRG` discharging, `RB` replace battery, plus `BYPASS`, `OVER` (overload)
 and a few more. The control reads them for you, whatever your Poll list says:
 **OnLine**, **OnBattery**, **LowBattery**, **Charging**, **ReplaceBattery** and **Status**
@@ -383,6 +383,6 @@ python -m panelworks --simulator nut                    (a pretend upsd on TCP 1
 python -m panelworks --example nut --mcp none
 ```
 
-The pretend UPS cuts its mains every minute or so, runs down to low battery and recovers.
+The pretend UPS cuts its utility power every minute or so, runs down to low battery and recovers.
 In the simulator's window, type `cut`, `back`, `stale` (as if the USB cable came out) or `ok`.
 For a real UPS, set `NUT_HOST`, `NUT_PORT=3493` and `NUT_UPS` in the environment.

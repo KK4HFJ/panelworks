@@ -2,10 +2,10 @@
 SegmentDisplay: a seven-segment readout, drawn as shapes (no special font), like the
 digital display on a scale head, a meter or a clock.
 
-    Style      LED (lit segments on black), LCD (black segments on a grey panel) or
+    Style      LED (lit segments on black), LCD (black segments on a gray panel) or
                LCD Reverse (light segments on a dark panel, a backlit negative LCD).
                Choosing a Style sets OnColor, OffColor and BackColor; change those after
-               for your own colours.
+               for your own colors.
 
     Value      a number (formatted with Decimals) or short text: "61240", "12.6", "-3.5",
                "Err", "OL", "HELLO" (letters seven segments can show; others are blank)
@@ -61,10 +61,10 @@ def cells(text):
     return out
 
 
-def _dim(colour, root):
-    """A dark shade of a colour, for unlit segments."""
+def _dim(color, root):
+    """A dark shade of a color, for unlit segments."""
     try:
-        r, g, b = (v // 256 for v in root.winfo_rgb(colour))
+        r, g, b = (v // 256 for v in root.winfo_rgb(color))
     except tk.TclError:
         return "#300000"
     return f"#{r // 6 + 12:02x}{g // 6 + 12:02x}{b // 6 + 12:02x}"
@@ -76,7 +76,7 @@ class SegmentDisplay(Control):
     TYPE = "SegmentDisplay"
     EVENTS = ("Click",)
     DEFAULT_SIZE = (200, 64)
-    PERSIST_ORDER = ("Style", "Digits", "Decimals", "Value")     # Style first: colours after it win
+    PERSIST_ORDER = ("Style", "Digits", "Decimals", "Value")     # Style first: colors after it win
 
     def create(self, parent):
         for k, v in dict(_value=0, _digits=6, _dec=-1, _lead=False, _align="Right", _on="#ff3b1f",

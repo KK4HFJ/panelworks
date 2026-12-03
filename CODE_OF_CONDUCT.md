@@ -22,7 +22,7 @@ whatever their experience, background or identity.
 
 This applies in the project's issues, pull requests, discussions and anywhere you
 represent the project. The maintainer may edit or remove contributions, and warn
-or ban participants, for behaviour that breaks this code. Report problems
+or ban participants, for behavior that breaks this code. Report problems
 privately to the maintainer through the contact page at https://kk4hfj.com;
 reports are kept confidential.
 

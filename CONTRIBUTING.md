@@ -40,7 +40,7 @@ python -m venv .venv
 
 Small and focused is best. Describe what changed and how you tested it; the
 pull request template has a checklist. By contributing you agree that your
-contribution is licensed under the project's MIT licence.
+contribution is licensed under the project's MIT license.
 
 ## Releases (maintainer)
 

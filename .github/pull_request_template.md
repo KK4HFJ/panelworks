@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] Tests pass (`tests/*.py` print `ALL PASS`), and new behaviour has a test
+- [ ] Tests pass (`tests/*.py` print `ALL PASS`), and new behavior has a test
 - [ ] Docs updated (manual chapter / README); chapter 12 regenerated if a control changed
 - [ ] Error messages say what went wrong and what to do
 - [ ] Works from the designer, not only from code (where it applies)

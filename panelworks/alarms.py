@@ -39,7 +39,7 @@ from .util import expand
 
 OPS = {">": lambda a, b: a > b, ">=": lambda a, b: a >= b, "<": lambda a, b: a < b,
        "<=": lambda a, b: a <= b, "==": lambda a, b: a == b, "!=": lambda a, b: a != b}
-PRIORITY_COLOURS = {1: "#d32f2f", 2: "#f57c00", 3: "#f9a825"}
+PRIORITY_COLORS = {1: "#d32f2f", 2: "#f57c00", 3: "#f9a825"}
 PRIORITY_NAMES = {1: "critical", 2: "high", 3: "low"}
 _RULE = re.compile(r"^\s*([A-Za-z_]\w*)\s*:\s*([A-Za-z_]\w*(?:\(\d+\))?)\.([\w.]+)\s*(>=|<=|==|!=|>|<)\s*(\S+)(.*)$")
 _OPT = re.compile(r"\s(delay|deadband|priority|message)\s*=\s*")
@@ -414,7 +414,7 @@ def _fit(text, font, width):
 
 @register_control
 class AlarmPanel(Control):
-    """The alarm list: priority colour, name, message, value. Unacknowledged alarms
+    """The alarm list: priority color, name, message, value. Unacknowledged alarms
     flash; click one to acknowledge it, or the header to acknowledge all."""
     TYPE = "AlarmPanel"
     EVENTS = ("Click",)
@@ -506,7 +506,7 @@ class AlarmPanel(Control):
         rows = []
         y = self.HEAD
         for e in es:
-            col = PRIORITY_COLOURS[e["priority"]]
+            col = PRIORITY_COLORS[e["priority"]]
             unacked = e["state"] in ("Active", "Cleared")
             lit = not unacked or self._blink
             if e["state"] == "Cleared":

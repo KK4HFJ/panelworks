@@ -58,7 +58,7 @@ level = f.barLevel.Value              # read
 f.barLevel.Value = level + 5          # set
 f.lblLevel.Caption = f"{level} %"     # set from an expression
 f.cmdStop.Enabled = False             # True/False
-f.shpPump.FillColor = "lime green"    # colours by name or "#rrggbb"
+f.shpPump.FillColor = "lime green"    # colors by name or "#rrggbb"
 f.Caption = "Pump Panel - running"    # the form's own properties: f.Caption, f.BackColor
 ```
 
@@ -201,7 +201,7 @@ Change writes to a device, use a flag when you're only showing the device's own 
 The power meter example (chapter 17) shows how.
 
 Gauge: **Min**, **Max**, **Value**, **Units**, **Title**, and **Zones**, one per line
-as `from to colour` (`80 90 gold`, `90 100 red`). Like a Chart, a Gauge needs no code
+as `from to color` (`80 90 gold`, `90 100 red`). Like a Chart, a Gauge needs no code
 when its Value is subscribed to an MQTT topic or filled from Serial, Modbus or SNMP.
 Set **Interactive** to True and the needle can be dragged, which makes it a knob:
 Scroll fires while it turns and Change when it's let go.
@@ -214,7 +214,7 @@ A **SegmentDisplay** shows a number the way a scale head, a meter or a clock doe
 in seven-segment digits. Pick its **Style**:
 
 - **LED**: lit red segments on black (change **OnColor** for green, amber or blue);
-- **LCD**: black segments on a grey panel, the unlit ones faintly visible;
+- **LCD**: black segments on a gray panel, the unlit ones faintly visible;
 - **LCD Reverse**: light segments on a dark panel, like a backlit display.
 
 ![LED, LCD and LCD Reverse](img/segment-display.png)
@@ -258,14 +258,14 @@ def tmrPoll_Timer(f):
     p.Print(f"{level} %", 35, 120, anchor="n")            # text under (35, 120)
 ```
 
-Colours are names or `#rrggbb`. Leave the colour out and **ForeColor** is used;
+Colors are names or `#rrggbb`. Leave the color out and **ForeColor** is used;
 **FillColor** and **DrawWidth** give the defaults for fills and line thickness. Drawings
 are kept and redrawn when the box is resized. They're live output and are never saved in
 the form; **Cls** clears them, and the Picture stays.
 
 **Your own units.** Positions are pixels from the top-left until you set a scale.
 `f.picGauge.Scale(-100, 100, 100, -100)` makes the box run from -100 to 100 both ways
-with y pointing **up**, so (0, 0) is the centre. A dial can then use plain trigonometry:
+with y pointing **up**, so (0, 0) is the center. A dial can then use plain trigonometry:
 
 ```python
 import math
@@ -655,7 +655,7 @@ button. While a panel runs it shows, live:
 - everything your code `print()`s,
 - errors, in red, with the traceback (the last red line says what went wrong,
   and the line naming your `.py` file says where),
-- messages from PanelWorks itself (`[mqtt] ...`, `[serial] ...`, `[webhook] ...`), in grey.
+- messages from PanelWorks itself (`[mqtt] ...`, `[serial] ...`, `[webhook] ...`), in gray.
 
 You can also type at the running panel, VB-style, and press Enter:
 

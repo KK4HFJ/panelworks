@@ -130,7 +130,7 @@ selected control by 1 pixel, or 10 with Shift held. **Ctrl+Z** undoes.
             f.shpLamp.FillColor = "gray"
     ```
 
-    A CheckBox's `Value` is 1 when ticked and 0 when not, as in VB. Colours can be
+    A CheckBox's `Value` is 1 when checked and 0 when not, as in VB. Colors can be
     names (`red`, `lime green`, `dodger blue`, `orange`) or `#rrggbb` codes.
 
 ## Part 5: The Enter key (an event with an argument)

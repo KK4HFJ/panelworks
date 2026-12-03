@@ -12,9 +12,9 @@ honestly, and how to help.
   keys (`&File`) and shortcuts.
 - **Text size**: every control has FontSize/FontBold; the Code window font size is
   in Preferences. Labels can AutoSize to their text.
-- **Colour isn't the only signal** in the examples: lamps are paired with text
+- **Color isn't the only signal** in the examples: lamps are paired with text
   ("stable", "in motion", "OVERLOAD"). Please do the same in your panels.
-- **High-contrast** colours can be set per control (BackColor/ForeColor).
+- **High-contrast** colors can be set per control (BackColor/ForeColor).
 
 ## Known limitations
 

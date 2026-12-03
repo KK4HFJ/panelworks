@@ -71,10 +71,10 @@ PanelWorks fixes some of VB's long-standing annoyances:
 - A syntax error is caught when you save, with the line marked. A panel never
   fails to start over a missing bracket.
 - An error in an event procedure is reported but doesn't kill the program.
-- The same form runs on Windows, macOS and Linux, and costs nothing (MIT licence).
+- The same form runs on Windows, macOS and Linux, and costs nothing (MIT license).
 - Every property and event can be wired to MQTT, n8n or Claude without code.
 
-## How this manual is organised
+## How this manual is organized
 
 - **Chapters 2–3** get it installed and walk you through a first panel, click by click.
 - **Chapters 4–7** cover the designer, the Code window, programming, and the form file.

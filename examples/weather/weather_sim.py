@@ -10,7 +10,7 @@ then start the panel with WEATHER_URL pointing at it:
     python -m panelworks --example weather --mcp none
 
 It answers /v1/forecast with the same JSON shape as api.open-meteo.com for the
-variables the example asks for, honours temperature_unit / wind_speed_unit /
+variables the example asks for, honors temperature_unit / wind_speed_unit /
 precipitation_unit, and drifts: a cold front comes through over a few minutes, the
 wind picks up, and it rains. Every request moves the weather on a little.
 """

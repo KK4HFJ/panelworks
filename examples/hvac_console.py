@@ -26,7 +26,7 @@ def mqttLog_Error(f, message):
 
 
 def mqttLog_MessageArrived(f, topic, payload, retained):
-    if topic.endswith("/advice"):                  # summarise, the payload is long
+    if topic.endswith("/advice"):                  # summarize, the payload is long
         try:
             a = json.loads(payload)
             payload = f"{a.get('mode')} / {a.get('signal')}"

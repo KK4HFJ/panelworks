@@ -29,7 +29,7 @@ type straight over it.
 
 ## Editing
 
-- Python colouring: keywords, strings, comments, numbers, and `f.` references.
+- Python coloring: keywords, strings, comments, numbers, and `f.` references.
 - Line numbers down the left.
 - **Tab** inserts 4 spaces; **Shift+Tab** un-indents. Select several lines and
   press Tab or Shift+Tab to indent or un-indent them all.
