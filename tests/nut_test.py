@@ -74,13 +74,13 @@ check("Fill drives the gauges", f.gauCharge.Value == 100 and f.gauRuntime.Value 
 check("StatusChange at start: '' -> 'OL'", changes[:1] == [("", "OL")], changes)
 check("OnLine True, OnBattery False", f.nut1.OnLine and not f.nut1.OnBattery)
 check("on utility power the input shows its voltage", f.lblVolts.Caption.startswith("Input ") and f.lblVolts.Caption.endswith(" V"), f.lblVolts.Caption)
-check("the panel says so", f.lblMains.Caption == "Power OK" and f.lblStatus.Caption == "on utility power")
+check("the panel says so", f.lblPower.Caption == "Power OK" and f.lblStatus.Caption == "on utility power")
 check("the link label names the UPS", f.nut1.link_label() == f"NUT pi-ups@127.0.0.1:{PORT}")
 
 sim_say("cut")
 run_for(5, until=lambda: f.nut1.OnBattery)
 check("power cut: StatusChange OL -> OB DISCHRG", ("OL", "OB DISCHRG") in changes, changes)
-check("OnBattery, the lamp goes orange", f.nut1.OnBattery and f.shpMains.FillColor == "orange")
+check("OnBattery, the lamp goes orange", f.nut1.OnBattery and f.shpPower.FillColor == "orange")
 run_for(2, until=lambda: f.lblVolts.Caption == "Input: none")
 check("on battery the input shows none, not a voltage", f.lblVolts.Caption == "Input: none", f.lblVolts.Caption)
 check("input.voltage 0.0 is a number", f.nut1.Values.get("volts") == 0.0)
@@ -97,7 +97,7 @@ check("an alarm rule on nut1.OnBattery == True", f.alm1.Active == ["OnBattery"],
 
 sim_say("back")
 run_for(5, until=lambda: f.nut1.OnLine)
-check("power back: OnLine again", f.nut1.OnLine and f.lblMains.Caption == "Power OK", changes[-2:])
+check("power back: OnLine again", f.nut1.OnLine and f.lblPower.Caption == "Power OK", changes[-2:])
 
 # a stale driver (USB unplugged): the link is down, the banner says so, then back
 sim_say("stale")

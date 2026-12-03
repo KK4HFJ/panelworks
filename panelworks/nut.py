@@ -14,7 +14,7 @@ or on another one. Invisible, it sits in the tray like Timer and SNMP.
     Fill:  charge -> gauCharge.Value
 
     def nut1_StatusChange(f, old, new):             # "" -> "OL" at start, "OL" -> "OB DISCHRG"...
-        f.shpMains.FillColor = "red" if f.nut1.OnBattery else "lime green"
+        f.shpPower.FillColor = "red" if f.nut1.OnBattery else "lime green"
     print(f.nut1.ListVars())                         # everything this UPS reports
 
 The whole variable list comes in one LIST VAR per poll. Numbers become numbers; everything

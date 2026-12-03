@@ -336,9 +336,9 @@ at start-up with `old` empty, so a lamp is right from the first poll:
 ```python
 def nut1_StatusChange(f, old, new):
     if f.nut1.OnBattery:
-        f.shpMains.FillColor = "red" if f.nut1.LowBattery else "orange"
+        f.shpPower.FillColor = "red" if f.nut1.LowBattery else "orange"
     else:
-        f.shpMains.FillColor = "lime green"
+        f.shpPower.FillColor = "lime green"
 ```
 
 Alarm rules (chapter 18) can use the values and the status properties:

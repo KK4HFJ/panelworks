@@ -31,11 +31,11 @@ def ups_name(f):
 def nut1_StatusChange(f, old, new):
     # "" -> "OL" when the panel starts, then "OL" -> "OB DISCHRG" when the power fails...
     if f.nut1.OnBattery:
-        f.shpMains.FillColor = "red" if f.nut1.LowBattery else "orange"
-        f.lblMains.Caption = "On battery"
+        f.shpPower.FillColor = "red" if f.nut1.LowBattery else "orange"
+        f.lblPower.Caption = "On battery"
     else:
-        f.shpMains.FillColor = "lime green"
-        f.lblMains.Caption = "Power OK"
+        f.shpPower.FillColor = "lime green"
+        f.lblPower.Caption = "Power OK"
     f.lblStatus.Caption = ", ".join(WORDS.get(w, w) for w in new.split())
     if old:
         print(f"UPS status: {old} -> {new}")

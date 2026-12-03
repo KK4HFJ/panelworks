@@ -8,7 +8,9 @@ All notable changes to PanelWorks. Dates are when the version was tagged.
   color, gray, center, license, behavior; "check" a box rather than "tick" it; "utility power"
   rather than "mains". The `nut` example now says **Power OK** / **on utility power** (screenshot
   retaken) and `rack_status` says **On utility power**; `--simulator nut` prints "power cut" /
-  "power back". No property, event or JSON key changed. `ColourMixin` is now `ColorMixin`, with the
+  "power back". In the `nut` example `lblMains`/`shpMains` are now `lblPower`/`shpPower`
+  (a copy you never edited is refreshed on upgrade; one you edited is kept). No property, event or
+  JSON key changed. `ColourMixin` is now `ColorMixin`, with the
   old name kept as an alias for custom controls.
 - **Docs: where `${VAR}` works is now listed in full** (manual ch 7): every connection setting
   of the MQTT, Serial Port, Modbus, SNMP, NUT, InfluxDB, WebRequest and Alarms controls and the

@@ -61,7 +61,7 @@
       "Width": 190,
       "Height": 180
     },
-    "shpMains": {
+    "shpPower": {
       "type": "Shape",
       "FillColor": "gray",
       "Left": 420,
@@ -69,7 +69,7 @@
       "Width": 22,
       "Height": 22
     },
-    "lblMains": {
+    "lblPower": {
       "type": "Label",
       "Caption": "Power --",
       "FontBold": true,
