@@ -71,6 +71,23 @@ ESP32 does the timing; the panel is the front panel, over the Serial control (US
   (MOSFET + INA226), servo/PWM tester, continuity/diode tester, relay cycler.
 - After the PanelWorks book; release to be decided (1.1.0 or later).
 
+## WiZ smart bulbs and plugs (local, no cloud)
+
+WiZ devices (Philips WiZ and other WiZ Connected brands) take JSON over UDP port 38899 on the
+local network. Today a panel can already drive them from event code with a plain socket; a
+control makes it drag-and-drop.
+- **`WiZ` control:** stdlib UDP, no third-party library. Devices named in lines
+  (`porch = 192.168.1.50`, or by MAC so a new DHCP address doesn't break the panel). Properties
+  State, Brightness, Color, ColorTemp, Scene; On, Off, Toggle methods; Changed event; plugs on/off
+  only. Polls `getPilot` (and optionally registers for the bulbs' push updates on port 38900), so the
+  panel shows the real state even when the WiZ app or a wall switch changes it. In the link banner.
+- **Discover** button in the designer: a UDP broadcast lists the devices on the network.
+- **Documented requirement:** "Allow local communication" must be on in the WiZ app
+  (Settings → Security; on by default), or the devices ignore local commands.
+- `--simulator wiz` (a pretend bulb and plug on localhost) for tests, tutorials and the books.
+- Fits the home automation book and a no-ESP32 weekly tutorial.
+- After the PanelWorks book; release to be decided (1.1.0 or later).
+
 ## Home automation and security (for the next two books)
 
 The books use PanelWorks as the fixed console: a keypad by the door, a zone map, a NOC screen,
