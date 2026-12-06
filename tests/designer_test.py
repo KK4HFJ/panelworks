@@ -10,7 +10,9 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.environ["PANELWORKS_NO_UPDATE_CHECK"] = "1"     # no network, and no timer outliving a window
 sys.path.insert(0, ROOT)
+import tkinter as tk  # noqa: E402
 from panelworks.designer import Designer  # noqa: E402
 from panelworks.runtime import load_form  # noqa: E402
 
@@ -196,6 +198,40 @@ if "--shot" in sys.argv:                     # needs ImageMagick's import
     os.system(f"import -window root {os.path.join(work, 'designer.png')} 2>/dev/null")
     shutil.copy(os.path.join(work, "designer.png"), "/tmp/designer_full.png")
 
+d.dirty = False
+d.root.destroy()
+
+# long values (code's notes, 6 Dec): the weather example's 15-line Poll, its long URL, its Rules
+shutil.copy(os.path.join(ROOT, "examples", "weather.json"), os.path.join(work, "Wx.json"))
+shutil.copy(os.path.join(ROOT, "examples", "weather.py"), os.path.join(work, "Wx.py"))
+d = Designer(os.path.join(work, "Wx.json"))
+d.root.update()
+d.select("wx")
+d.tree.selection_set("Poll"); d._show_editor(); d.root.update()
+w = d._editor_widget
+check("a long list shows a scrollbar that can scroll it",
+      isinstance(w, tk.Text) and d._editor_scrollbar.winfo_ismapped() and w.yview()[1] < 1.0, w.yview())
+check("...and wraps at word breaks", str(w.cget("wrap")) == "word")
+top = d._open_big_editor(); d.root.update()
+check("Edit... opens a resizable window with every Poll line",
+      top is not None and bool(top.resizable()[0]) and top._text.get("1.0", "end-1c").count("\n") == 14)
+top._text.insert("end", "\nextra = current.is_day")
+top._ok(); d.root.update()
+check("...and OK applies it", d.host.objects["wx"].get("Poll")[-1] == "extra = current.is_day",
+      d.host.objects["wx"].get("Poll")[-1:])
+d.tree.selection_set("URL"); d._show_editor(); d.root.update()
+top = d._open_big_editor(); d.root.update()
+url = d.host.objects["wx"].get("URL")
+check("a long URL opens whole in the window", top._text.get("1.0", "end-1c") == url)
+top._text.delete("1.0", "end"); top._text.insert("1.0", "http://127.0.0.1:8090/v1/forecast?a=1\n&b=2")
+top._ok(); d.root.update()
+check("...and line breaks typed there are removed",
+      d.host.objects["wx"].get("URL") == "http://127.0.0.1:8090/v1/forecast?a=1 &b=2", d.host.objects["wx"].get("URL"))
+d.select("alm")
+d.tree.selection_set("Rules"); d._show_editor(); d.root.update()
+check("Rules wrap at word breaks too", str(d._editor_widget.cget("wrap")) == "word")
+d.tree.selection_set("Enabled"); d._show_editor(); d.root.update()
+check("True/False properties don't open the big editor", d._open_big_editor() is None)
 d.dirty = False
 d.root.destroy()
 shutil.rmtree(work, ignore_errors=True)

@@ -488,6 +488,7 @@ class Designer:
         self.tree.tag_configure("ro", foreground="gray50")
         self.tree.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", lambda e: self._show_editor())
+        self.tree.bind("<Double-Button-1>", lambda e: self._open_big_editor())
         ed = tk.LabelFrame(pf, text="Edit", padx=4, pady=4)
         ed.pack(side="bottom", fill="x", pady=(4, 0), before=self.tree)   # always visible
         self.ed_name = tk.Label(ed, text="(pick a property)", anchor="w")
@@ -2030,10 +2031,21 @@ class Designer:
             w.bind("<<ComboboxSelected>>", lambda e: self._apply_editor())
             w.pack(fill="x")
         elif isinstance(value, list):
-            w = tk.Text(self.ed_holder, height=6, font=("Helvetica", 9))
+            hint = tk.Frame(self.ed_holder)
+            hint.pack(fill="x")
+            tk.Label(hint, text=f"One item per line ({len(value)})", fg="gray40",
+                     font=("Helvetica", 8)).pack(side="left")
+            tk.Button(hint, text="Edit...", command=self._open_big_editor,
+                      font=("Helvetica", 8), pady=0).pack(side="right")
+            box = tk.Frame(self.ed_holder)
+            box.pack(fill="x")
+            w = tk.Text(box, height=6, font=("Helvetica", 9), wrap="word")
+            sb = tk.Scrollbar(box, orient="vertical", command=w.yview)
+            w.configure(yscrollcommand=sb.set)
+            sb.pack(side="right", fill="y")
+            w.pack(side="left", fill="x", expand=True)
             w.insert("1.0", "\n".join(map(str, value)))
-            tk.Label(self.ed_holder, text="One item per line", fg="gray40", font=("Helvetica", 8)).pack(anchor="w")
-            w.pack(fill="x")
+            self._editor_scrollbar = sb
         else:
             row = tk.Frame(self.ed_holder)
             row.pack(fill="x")
@@ -2045,10 +2057,63 @@ class Designer:
                 tk.Button(row, text="Pick...", command=lambda: self._pick_color(w)).pack(side="left", padx=2)
             elif prop == "Picture":
                 tk.Button(row, text="Browse...", command=lambda: self._pick_picture(w)).pack(side="left", padx=2)
+            elif len(str(value)) > 30:                   # long URLs and the like: a bigger box
+                tk.Button(row, text="Edit...", command=self._open_big_editor).pack(side="left", padx=2)
             w.focus_set()
             w.select_range(0, "end")
         self._editor_widget = w
         self.ed_apply.configure(state="normal")
+
+    def _open_big_editor(self):
+        """A resizable window for long values (URL, Poll, Fill, Rules...): double-click a
+        property, or press Edit... OK applies it like the Apply button."""
+        if self._editor_widget is None or self._editor_prop is None:
+            return None
+        prop, w = self._editor_prop, self._editor_widget
+        if isinstance(w, ttk.Combobox) and str(w.cget("state")) == "readonly":
+            return None                                  # True/False and other fixed choices
+        is_list = isinstance(w, tk.Text)
+        text = w.get("1.0", "end-1c") if is_list else w.get()
+        top = tk.Toplevel(self.root)
+        top.title(f"{self.selected}.{prop}")
+        top.transient(self.root)
+        top.geometry("640x360")
+        top.minsize(320, 160)
+        tk.Label(top, text="One item per line. Ctrl+Enter = OK" if is_list else "One line. Enter = OK (pasted line breaks become spaces)",
+                 fg="gray40", anchor="w").pack(fill="x", padx=8, pady=(6, 0))
+        bar = tk.Frame(top)
+        bar.pack(side="bottom", fill="x", padx=8, pady=6)
+        box = tk.Frame(top)
+        box.pack(fill="both", expand=True, padx=8)
+        t = tk.Text(box, wrap="word", undo=True, font=("Courier", 10))
+        sb = tk.Scrollbar(box, orient="vertical", command=t.yview)
+        t.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        t.pack(side="left", fill="both", expand=True)
+        t.insert("1.0", text)
+        t.focus_set()
+
+        def ok():
+            new = t.get("1.0", "end-1c")
+            if not is_list:
+                new = " ".join(new.split("\n")).strip()
+            if is_list:
+                w.delete("1.0", "end")
+                w.insert("1.0", new)
+            else:
+                w.delete(0, "end")
+                w.insert(0, new)
+            top.destroy()
+            self._apply_editor()
+        tk.Button(bar, text="Cancel", width=8, command=top.destroy).pack(side="right")
+        tk.Button(bar, text="OK", width=8, command=ok).pack(side="right", padx=4)
+        top.bind("<Escape>", lambda e: top.destroy())
+        top.bind("<Control-Return>", lambda e: ok())
+        if not is_list:                                  # one line: Enter means OK, as in the Edit box
+            t.bind("<Return>", lambda e: (ok(), "break")[1])
+        top._text, top._ok = t, ok                   # for tests
+        self._big_editor = top
+        return top
 
     def event_args(self, name, ev):
         """The arguments an event handler receives after f, e.g. "x, y" for a PictureBox Click."""

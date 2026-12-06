@@ -9,6 +9,10 @@
 # (decimal degrees, west and south negative), e.g.  set WEATHER_LAT=44.70
 # No internet? Run the pretend Open-Meteo:  python -m panelworks --simulator weather
 # and set WEATHER_URL=http://127.0.0.1:5023/v1/forecast
+#
+# Two clocks: the chart's time axis is this PC's clock, while "as of", sunrise and
+# sunset are the forecast location's own time (Open-Meteo's timezone=auto). They differ
+# when the PC and the location are in different time zones.
 
 # WMO weather interpretation codes, as Open-Meteo uses them
 CONDITIONS = {

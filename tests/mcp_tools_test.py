@@ -175,5 +175,41 @@ for label, args in (("no form file", ["--mcp", "stdio"]),
     check(f"{label}: a tool call says why there's no panel",
           out.get("error") is True and "No PanelWorks panel is open here" in out.get("text", ""), out)
 
+# ---- 4. the default run is quiet: one "MCP: http://..." line, no Uvicorn INFO log (code, 6 Dec)
+import time  # noqa: E402
+import urllib.request  # noqa: E402
+
+
+def run_http(extra_env):
+    env = dict(os.environ, PYTHONPATH=ROOT + os.pathsep + os.environ.get("PYTHONPATH", ""),
+               PANELWORKS_NO_UPDATE_CHECK="1", **extra_env)
+    env.pop("PANELWORKS_MCP_LOG", None) if "PANELWORKS_MCP_LOG" not in extra_env else None
+    p = subprocess.Popen([sys.executable, "-m", "panelworks", os.path.join(ROOT, "examples", "gauges.json"),
+                          "--port", "8797"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         env=env, cwd=ROOT)
+    up = False
+    for _ in range(60):                         # wait until the server answers, then stop it
+        time.sleep(0.25)
+        try:
+            urllib.request.urlopen("http://127.0.0.1:8797/mcp", timeout=1)
+        except urllib.error.HTTPError:
+            up = True                           # 4xx = the MCP endpoint is there
+            break
+        except OSError:
+            pass
+    time.sleep(0.5)
+    p.terminate()
+    out = p.communicate(timeout=15)[0]
+    return up, out
+
+
+up, out = run_http({})
+check("default run: the MCP server answers", up, out[-300:])
+check("...and the console shows one MCP line and no server INFO log",
+      out.count("MCP: http://127.0.0.1:8797/mcp") == 1 and "Uvicorn running" not in out
+      and "Started server process" not in out and "session manager started" not in out, out[-500:])
+up, out = run_http({"PANELWORKS_MCP_LOG": "info"})
+check("PANELWORKS_MCP_LOG=info brings the server log back", up and "Uvicorn running" in out, out[-300:])
+
 print(f"\n{len(FAILS)} failed" if FAILS else "ALL PASS")
 sys.exit(1 if FAILS else 0)

@@ -11,8 +11,13 @@ then start the panel with WEATHER_URL pointing at it:
 
 It answers /v1/forecast with the same JSON shape as api.open-meteo.com for the
 variables the example asks for, honors temperature_unit / wind_speed_unit /
-precipitation_unit, and drifts: a cold front comes through over a few minutes, the
-wind picks up, and it rains. Every request moves the weather on a little.
+precipitation_unit, and drifts: a cold front comes through every 6 minutes. The wind
+picks up into the gauge's red zone (about 50 mph), gusts set off Gusts, it rains and
+storms, and the cold air behind it drops below freezing (about 29 °F), which sets off
+Freeze. Every request moves the weather on a little.
+
+The panel shows two clocks: the chart's time axis is this PC's clock, while "as of",
+sunrise and sunset are the forecast location's time (timezone=auto).
 """
 import json
 import math
@@ -39,14 +44,14 @@ class Weather:
         """Current conditions: a front passes every 6 minutes."""
         p = ((time.time() - self.t0) / 360.0) % 1.0          # 0..1 through the front
         front = math.exp(-((p - 0.5) ** 2) / 0.02)           # 0 calm .. 1 in the front
-        temp = 9.0 - 7.0 * p + random.uniform(-0.2, 0.2)
-        wind = 8 + 45 * front + random.uniform(-2, 2)
+        temp = 9.0 - 10.5 * p + random.uniform(-0.2, 0.2)     # 9 °C down to -1.5 °C (Freeze)
+        wind = 8 + 72 * front + random.uniform(-2, 2)        # peak 80 km/h, 50 mph (red zone)
         code = 95 if front > 0.85 else 63 if front > 0.5 else 61 if front > 0.25 else 3 if p > 0.2 else 1
         cur = {
             "temperature_2m": round(temp, 1), "apparent_temperature": round(temp - wind / 12, 1),
             "relative_humidity_2m": int(55 + 40 * front), "precipitation": round(4.0 * front, 1),
             "weather_code": code, "wind_speed_10m": round(max(0.0, wind), 1),
-            "wind_direction_10m": int(200 + 120 * p) % 360, "wind_gusts_10m": round(max(0.0, wind * 1.6), 1),
+            "wind_direction_10m": int(200 + 120 * p) % 360, "wind_gusts_10m": round(max(0.0, wind * 1.4), 1),
             "pressure_msl": round(1018 - 14 * front, 1),
         }
         cur.update(self.override)
@@ -80,7 +85,7 @@ def forecast(query):
             v = round(v / 25.4, 2)
         current[name] = v
     today = time.strftime("%Y-%m-%d")
-    daily_all = {"time": [today], "temperature_2m_max": [t(10.4)], "temperature_2m_min": [t(1.2)],
+    daily_all = {"time": [today], "temperature_2m_max": [t(10.4)], "temperature_2m_min": [t(-1.5)],
                  "precipitation_probability_max": [80], "sunrise": [today + "T06:42"],
                  "sunset": [today + "T16:38"], "weather_code": [63]}
     daily = {k: daily_all[k] for k in ["time"] + (q.get("daily") or "").split(",") if k in daily_all}
@@ -99,7 +104,7 @@ def forecast(query):
 def hourly_block(q, t, sp, inch):
     """Open-Meteo's hourly arrays, from this hour on: forecast_hours if given, else
     forecast_days x 24 (the API's default is 7 days). The day follows the daily block:
-    coldest (1.2 °C) about 06:00, warmest (10.4 °C) about 15:00, a shower mid-afternoon."""
+    coldest (-1.5 °C) about 03:00, warmest (10.4 °C) about 15:00, a shower mid-afternoon."""
     names = [n for n in (q.get("hourly") or "").split(",") if n]
     if not names:
         return None
@@ -116,7 +121,7 @@ def hourly_block(q, t, sp, inch):
             hour = time.localtime(start + h * 3600).tm_hour
             day = math.cos((hour - 15) / 24 * 2 * math.pi)       # 1 at 15:00, -1 at 03:00
             shower = math.exp(-((hour - 16) ** 2) / 4.0)          # 0..1, peak 16:00
-            temp = 5.8 + 4.6 * day
+            temp = 4.45 + 5.95 * day
             v = {"temperature_2m": t(round(temp, 1)),
                  "apparent_temperature": t(round(temp - 2.0, 1)),
                  "relative_humidity_2m": int(80 - 20 * day + 15 * shower),

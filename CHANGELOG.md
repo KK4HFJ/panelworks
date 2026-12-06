@@ -4,6 +4,20 @@ All notable changes to PanelWorks. Dates are when the version was tagged.
 
 ## Unreleased
 
+- **Designer: long values are easy to read and edit.** A list property (Poll, Fill, Rules...)
+  shows a scrollbar and its line count, and wraps at word breaks (Rules no longer split
+  mid-word). Double-click any property, or press **Edit...** (shown for lists and long text such
+  as a WebRequest URL), for a resizable editor: Enter or OK applies a one-line value,
+  Ctrl+Enter a list.
+- **Quieter console:** a panel prints one `MCP: http://127.0.0.1:8765/mcp` line, not the MCP
+  server's INFO log (Uvicorn starting, session manager started). `PANELWORKS_MCP_LOG=INFO`
+  brings it back (manual ch 11).
+- **`--simulator weather` shows everything the example is built for:** the cold front's tail
+  drops below freezing (Freeze fires), sustained wind reaches the gauge's red zone (about
+  50 mph), gusts top out around 70 mph. The example notes the panel's two clocks (the PC's on
+  the chart, the location's for "as of" and sunrise/sunset).
+- **Release check:** `publish.yml` also checks `panelworks/__init__.py` and `server.json`
+  against the tag, and runs `twine check --strict` (KK4HFJ release standard).
 - **US English throughout** (docs, manual, UI text, messages, example captions, comments):
   color, gray, center, license, behavior; "check" a box rather than "tick" it; "utility power"
   rather than "mains". The `nut` example now says **Power OK** / **on utility power** (screenshot

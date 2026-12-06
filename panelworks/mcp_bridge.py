@@ -153,9 +153,18 @@ TOOL_HINTS = {
 }
 
 
+def _mcp_log_level():
+    v = (os.environ.get("PANELWORKS_MCP_LOG") or "WARNING").upper()
+    return v if v in ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL") else "WARNING"
+
+
 def build_server(call):
     mcp = _Server(
         name="panelworks",
+        # The CLI prints one "MCP: http://..." line; the server's own INFO log (Uvicorn
+        # starting, session manager started...) only cluttered the console.
+        # PANELWORKS_MCP_LOG=INFO (or DEBUG) brings it back.
+        log_level=_mcp_log_level(),
         instructions=(
             "Controls a live PanelWorks desktop form. Objects are addressed by name "
             "(Label1, Command1...; the window itself is 'Form'). Call describe_form "

@@ -242,10 +242,23 @@ check("simulator: hourly gives 24 times and values per variable",
       and len(hr.get("precipitation_probability", [])) == 24, {k: len(v) for k, v in hr.items()})
 check("...in the asked units, within the daily min..max",
       h.get("hourly_units", {}).get("temperature_2m") == "°F"
-      and 34.1 <= min(hr["temperature_2m"]) and max(hr["temperature_2m"]) <= 50.8,
+      and 29.3 <= min(hr["temperature_2m"]) and max(hr["temperature_2m"]) <= 50.8,
       (min(hr["temperature_2m"]), max(hr["temperature_2m"])))
 check("...7 days when only forecast_days is left at its default",
       len(sim("hourly=temperature_2m")["hourly"]["time"]) == 168)
 check("...and no hourly block unless asked", "hourly" not in sim("current=temperature_2m"))
+# with no overrides, one pass of the front shows everything the panel is built to show
+weather_sim.W.override = {}
+_t0 = weather_sim.W.t0
+temps, winds, gusts = [], [], []
+for i in range(360):                                    # one simulated second at a time
+    weather_sim.W.t0 = time.time() - i
+    c = weather_sim.W.now()
+    temps.append(c["temperature_2m"]); winds.append(c["wind_speed_10m"]); gusts.append(c["wind_gusts_10m"])
+weather_sim.W.t0 = _t0
+check("simulator: the front's cold tail sets off Freeze (< 33 °F)", min(temps) * 9 / 5 + 32 < 33, min(temps))
+check("...the sustained wind reaches the gauge's red zone (45+ mph)", max(winds) * 0.621371 >= 45, max(winds))
+check("...and gusts set off Gusts (> 40 mph) without pinning the 60 mph gauge for long",
+      max(gusts) * 0.621371 > 40 and sum(w * 0.621371 > 60 for w in winds) == 0, (max(gusts), max(winds)))
 print("ALL PASS" if ok else "SOME FAILED")
 sys.exit(0 if ok else 1)

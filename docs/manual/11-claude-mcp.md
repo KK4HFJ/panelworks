@@ -66,6 +66,10 @@ claude mcp add --transport http pumppanel http://127.0.0.1:8765/mcp
 Use `--port` to run several panels at once (`--port 8766`). The server only
 listens on this computer (127.0.0.1) unless you pass `--host`.
 
+That one line is all the server prints. To see its full log (each connection, and
+Uvicorn starting up) while you debug, set `PANELWORKS_MCP_LOG=INFO` (or `DEBUG`)
+before you run the panel.
+
 ## The tools
 
 | Tool | Does | VB equivalent |
