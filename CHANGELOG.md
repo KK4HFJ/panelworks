@@ -2,7 +2,16 @@
 
 All notable changes to PanelWorks. Dates are when the version was tagged.
 
-## Unreleased
+## 1.0.2 (2026-12-08)
+
+- **Label `Alignment` in any case.** `"Alignment": "right"` (lowercase) stopped the form from
+  loading (KeyError in set_Alignment). Any case works now, and an unknown value says
+  "Alignment: Left, Center or Right".
+- **A multi-line Label follows its Alignment on every line.** Alignment moved the text block
+  but each line stayed centered; it now sets Tk's `justify` as well as `anchor`.
+- **MQTT `TLS` from text:** `"0"`, `"false"`, `"off"` and empty now mean off (they read as on,
+  since `bool("0")` is True), in the control and the form's `mqtt` block. `"${VAR:-0}"` is read
+  when it connects. New helper `panelworks.util.as_flag`. Test: `tests/fixes_102_test.py`.
 
 - **Designer: long values are easy to read and edit.** A list property (Poll, Fill, Rules...)
   shows a scrollbar and its line count, and wraps at word breaks (Rules no longer split

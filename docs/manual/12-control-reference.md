@@ -66,7 +66,7 @@ Text the user can't edit: captions, readings, status lines.
 
 | Property | Access | Description |
 |---|---|---|
-| Alignment | read/write | `Left`, `Center` or `Right`. |
+| Alignment | read/write | `Left`, `Center` or `Right` (any case). Each line of a multi-line Caption is aligned the same way. |
 | AutoSize | read/write | True: the label resizes to fit its Caption and font, including captions set later by code or MQTT. Width and Height then follow the text. |
 | BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
 | Caption | read/write | The text shown. |
@@ -823,7 +823,7 @@ Invisible MQTT client for code: subscribe in Form_Load or the Subscriptions prop
 | Password | read/write | Broker password. Use `${VAR}` to keep it out of the file. |
 | Port | read/write | Broker port. 0 means 1883 (8883 with TLS). `${VAR:-8883}` allowed. |
 | Subscriptions | read/write | Topic filters to subscribe to (one per line in the designer). Re-subscribed after every reconnect. |
-| TLS | read/write | True for an encrypted connection. |
+| TLS | read/write | True for an encrypted connection. Text works too: `1`, `true`, `yes`, `on` (any case) mean on, `0`, `false` or empty mean off, and `${VAR:-0}` is read when it connects. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Username | read/write | Broker login. |
 | WatchLink | read/write | True (the default): the form's link banner warns when this control's link is down for 5 s, and Form_LinkDown fires. False leaves it out (an internet API you don't mind losing, say). Chapter 8. |

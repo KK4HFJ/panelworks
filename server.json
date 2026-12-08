@@ -3,7 +3,7 @@
   "name": "io.github.KK4HFJ/panelworks",
   "title": "PanelWorks",
   "description": "VB-style Python control panels; every control live over MCP: read, set, click, watch events.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://github.com/KK4HFJ/panelworks",
   "repository": {
     "url": "https://github.com/KK4HFJ/panelworks",
@@ -14,7 +14,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "panelworks",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

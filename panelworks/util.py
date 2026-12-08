@@ -15,6 +15,15 @@ def expand(value):
     return _ENV.sub(lambda m: os.environ.get(m.group(1), m.group(2) or ""), value)
 
 
+def as_flag(value):
+    """A True/False setting that may arrive as text (from ${VAR}, a JSON string or the designer):
+    "1", "true", "yes", "on" (any case) are True; "0", "false", "", anything else False.
+    bool(str) can't be used: bool("0") and bool("false") are True."""
+    if isinstance(value, bool):
+        return value
+    return str(expand(value)).strip().lower() in ("1", "true", "yes", "on")
+
+
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 _icon_cache = {}
 

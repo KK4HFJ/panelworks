@@ -21,7 +21,7 @@ import paho.mqtt.client as paho
 
 from .linkwatch import Watched
 from .runtime import VBObject, register_control
-from .util import expand, json_default
+from .util import as_flag, expand, json_default
 
 
 def to_payload(v):
@@ -57,7 +57,7 @@ class MqttLink:
         self.form = form
         self.on_error = on_error
         self.last_error = None
-        self.tls = bool(tls)
+        self.tls = as_flag(tls)
         self.broker = expand(broker)
         self.port = int(expand(port) or (8883 if self.tls else 1883))
         self.subs = {}                     # topic filter -> qos
@@ -221,7 +221,8 @@ class MQTTControl(Watched, VBObject):
     def set_Port(self, v):   # a number, 0 for the default, or "${VAR:-8883}"
         object.__setattr__(self, "_port", v if isinstance(v, str) and "${" in v else int(v))
     def get_TLS(self): return self._tls
-    def set_TLS(self, v): object.__setattr__(self, "_tls", bool(v))
+    def set_TLS(self, v):   # True/False, "1"/"0", "true"/"false", or "${VAR:-0}" (read at connect)
+        object.__setattr__(self, "_tls", v if isinstance(v, str) and "${" in v else as_flag(v))
     def get_CAFile(self): return self._ca
     def set_CAFile(self, v): object.__setattr__(self, "_ca", str(v))
     def get_ClientID(self): return self._client_id

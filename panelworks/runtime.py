@@ -462,7 +462,12 @@ class Label(ColorMixin, Control):
     def get_Alignment(self):
         return {"w": "Left", "center": "Center", "e": "Right"}[str(self.widget.cget("anchor"))]
     def set_Alignment(self, v):
-        self.widget.configure(anchor={"Left": "w", "Center": "center", "Right": "e"}[v])
+        # any case ("right", "RIGHT"); justify too, so each line of a multi-line caption follows it
+        a = str(v).strip().title()
+        if a not in ("Left", "Center", "Right"):
+            raise ValueError(f"Alignment: Left, Center or Right, not {v!r}")
+        self.widget.configure(anchor={"Left": "w", "Center": "center", "Right": "e"}[a],
+                              justify=a.lower())
 
 
 class CommandButton(ColorMixin, Control):
