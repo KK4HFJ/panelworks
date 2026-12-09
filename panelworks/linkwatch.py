@@ -21,6 +21,7 @@ A link closed on purpose (Disconnect, Close) isn't watched until it's opened aga
 """
 import time
 import tkinter as tk
+from .util import as_flag
 
 GRACE = 5.0          # seconds down before it counts: covers connecting at start, and blips
 TICK_MS = 1000
@@ -63,7 +64,7 @@ class Watched:
         return getattr(self, "_watch", self.WATCH_DEFAULT)
 
     def set_WatchLink(self, v):
-        object.__setattr__(self, "_watch", bool(v))
+        object.__setattr__(self, "_watch", as_flag(v))
 
     def link_state(self):
         if not self.get_WatchLink() or not self.link_open():
@@ -74,7 +75,7 @@ class Watched:
 class LinkWatch:
     def __init__(self, form, show=True):
         self.form = form
-        self.show = bool(show)
+        self.show = as_flag(show)
         self.down = {}         # name -> {"label", "since", "wall", "said"}
         self.bar = None
         self._after = None

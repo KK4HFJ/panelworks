@@ -35,7 +35,7 @@ import urllib.parse
 import urllib.request
 
 from .runtime import Control, VBObject, register_control
-from .util import expand
+from .util import as_flag, expand
 
 OPS = {">": lambda a, b: a > b, ">=": lambda a, b: a >= b, "<": lambda a, b: a < b,
        "<=": lambda a, b: a <= b, "==": lambda a, b: a == b, "!=": lambda a, b: a != b}
@@ -342,7 +342,7 @@ class Alarms(VBObject):
         self._schedule()
 
     def get_Enabled(self): return self._enabled
-    def set_Enabled(self, v): object.__setattr__(self, "_enabled", bool(v)); self._schedule()
+    def set_Enabled(self, v): object.__setattr__(self, "_enabled", as_flag(v)); self._schedule()
 
     def get_HistoryMax(self): return self._history_max
     def set_HistoryMax(self, v): object.__setattr__(self, "_history_max", max(1, int(v)))

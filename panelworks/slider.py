@@ -13,6 +13,7 @@ gives 0, 1, 2 ... and a SmallChange of 0.5 gives 0.5 steps.
 import tkinter as tk
 
 from .runtime import ColorMixin, Control, register_control
+from .util import as_flag
 
 
 def _num(v):
@@ -97,4 +98,4 @@ class Slider(ColorMixin, Control):
         self.widget.configure(orient=v.lower())
 
     def get_ShowValue(self): return bool(int(self.widget.cget("showvalue")))
-    def set_ShowValue(self, v): self.widget.configure(showvalue=bool(v))
+    def set_ShowValue(self, v): self.widget.configure(showvalue=as_flag(v))

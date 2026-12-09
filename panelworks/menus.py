@@ -20,6 +20,7 @@ import re
 import tkinter as tk
 
 from .runtime import VBObject
+from .util import as_flag
 
 KEYS = ["", "Ctrl+A", "Ctrl+B", "Ctrl+C", "Ctrl+D", "Ctrl+E", "Ctrl+F", "Ctrl+G", "Ctrl+H",
         "Ctrl+N", "Ctrl+O", "Ctrl+P", "Ctrl+Q", "Ctrl+R", "Ctrl+S", "Ctrl+T", "Ctrl+W",
@@ -71,9 +72,9 @@ def tree_to_flat(tree, level=0):
     flat = []
     for it in tree or []:
         flat.append({"level": level, "caption": it.get("caption", ""), "name": it.get("name", ""),
-                     "shortcut": it.get("shortcut", ""), "checked": bool(it.get("checked", False)),
-                     "enabled": bool(it.get("enabled", True)), "visible": bool(it.get("visible", True)),
-                     "phone": bool(it.get("phone", True))})
+                     "shortcut": it.get("shortcut", ""), "checked": as_flag(it.get("checked", False)),
+                     "enabled": as_flag(it.get("enabled", True)), "visible": as_flag(it.get("visible", True)),
+                     "phone": as_flag(it.get("phone", True))})
         flat += tree_to_flat(it.get("items"), level + 1)
     return flat
 
@@ -141,8 +142,8 @@ class MenuItem(VBObject):
     def __init__(self, form, name, spec):
         super().__init__(form, name, {})
         for k, v in dict(_caption=spec.get("caption", name), _shortcut=spec.get("shortcut", ""),
-                         _checked=bool(spec.get("checked", False)), _enabled=bool(spec.get("enabled", True)),
-                         _visible=bool(spec.get("visible", True)), _phone=bool(spec.get("phone", True)),
+                         _checked=as_flag(spec.get("checked", False)), _enabled=as_flag(spec.get("enabled", True)),
+                         _visible=as_flag(spec.get("visible", True)), _phone=as_flag(spec.get("phone", True)),
                          _children=[]).items():
             object.__setattr__(self, k, v)
 
@@ -152,13 +153,13 @@ class MenuItem(VBObject):
     def get_Caption(self): return self._caption
     def set_Caption(self, v): object.__setattr__(self, "_caption", str(v)); self._changed()
     def get_Checked(self): return self._checked
-    def set_Checked(self, v): object.__setattr__(self, "_checked", bool(v)); self._changed()
+    def set_Checked(self, v): object.__setattr__(self, "_checked", as_flag(v)); self._changed()
     def get_Enabled(self): return self._enabled
-    def set_Enabled(self, v): object.__setattr__(self, "_enabled", bool(v)); self._changed()
+    def set_Enabled(self, v): object.__setattr__(self, "_enabled", as_flag(v)); self._changed()
     def get_Visible(self): return self._visible
-    def set_Visible(self, v): object.__setattr__(self, "_visible", bool(v)); self._changed()
+    def set_Visible(self, v): object.__setattr__(self, "_visible", as_flag(v)); self._changed()
     def get_Phone(self): return self._phone
-    def set_Phone(self, v): object.__setattr__(self, "_phone", bool(v))
+    def set_Phone(self, v): object.__setattr__(self, "_phone", as_flag(v))
     def get_Shortcut(self): return self._shortcut
     def set_Shortcut(self, v):
         tk_sequence(v)

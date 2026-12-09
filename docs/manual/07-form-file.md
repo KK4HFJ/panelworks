@@ -74,6 +74,15 @@ need to think about it.
 | Lists | array | `"List": ["Solar", "Grid", "Generator"]` |
 | Colors | string | `"FillColor": "lime green"`, `"BackColor": "#ffcc00"` |
 
+A True/False property also takes text, so it can come from `${VAR}` or a string: `"1"`,
+`"true"`, `"yes"`, `"on"` (any case) are True; `"0"`, `"false"`, `"no"`, `"off"`, an empty string
+or anything else is False. A number is True unless it is 0. This holds in the form file and in
+code (`f.chkPump.Value = "false"` unchecks it), for every control's True/False properties
+(Enabled, Visible, Locked, AutoConnect, AutoOpen, DTR, RTS, GridLines...), menu items'
+`checked`/`enabled`/`visible`/`phone`, the form's `linkBanner`, the `mqtt` block's `mirror`,
+`status`, `tls` and `tlsInsecure`, and the `web` block's `readonly`. Before 1.0.3 only TLS did; elsewhere
+`"false"` and `"0"` read as True.
+
 Color names are the X11/Tk names: `red`, `green`, `lime green`, `dodger blue`,
 `orange`, `gold`, `gray`, `light gray`, `white`, `black` and many more.
 

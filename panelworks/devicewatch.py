@@ -40,6 +40,7 @@ import time
 import tkinter as tk
 
 from .runtime import VBObject, register_control
+from .util import as_flag
 
 STATES = ("WAITING", "OK", "LATE", "LOST")
 TICK_MS = 1000
@@ -178,10 +179,10 @@ class Watchdog(VBObject):
     def set_DefaultInterval(self, v): object.__setattr__(self, "_default_every", max(1.0, float(v)))
     def get_ShowQuiet(self): return self._show_tags
     def set_ShowQuiet(self, v):
-        object.__setattr__(self, "_show_tags", bool(v))
+        object.__setattr__(self, "_show_tags", as_flag(v))
         self._draw_tags()
     def get_Enabled(self): return self._enabled
-    def set_Enabled(self, v): object.__setattr__(self, "_enabled", bool(v))
+    def set_Enabled(self, v): object.__setattr__(self, "_enabled", as_flag(v))
 
     def get_Values(self): return {n: d["state"] for n, d in self._devs.items()}
     def get_Quiet(self): return [n for n, d in self._devs.items() if d["state"] != "OK"]

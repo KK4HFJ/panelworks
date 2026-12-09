@@ -2,6 +2,22 @@
 
 All notable changes to PanelWorks. Dates are when the version was tagged.
 
+## 1.0.3 (2026-12-15)
+
+- **Every True/False property reads text the way TLS does.** `"false"`, `"0"`, `"off"`, `"no"` and
+  empty now mean off, and `"${VAR}"` is read, for MQTT `AutoConnect`; Serial `AutoOpen`,
+  `AutoReconnect`, `DTR`, `RTS`; Modbus, SNMP, NUT and WebRequest `AutoOpen`; `WatchLink` on every
+  connection control; Chart `GridLines`, `AutoScale`; Label and PictureBox `AutoSize`; PictureBox
+  `Stretch`; Gauge `Interactive`; Slider `ShowValue`; SegmentDisplay `LeadingZeros`, `ShowOff`;
+  Watchdog `ShowQuiet`; NUT `HideSerials`; `Enabled`, `Visible`, `FontBold` on every control;
+  TextBox `Locked`; CheckBox and OptionButton `Value`; Timer, Alarms and Watchdog `Enabled`;
+  menu items' `checked`/`enabled`/`visible`/`phone`; the form's `LinkBanner`; the `mqtt` block's
+  `mirror`, `status` and `tlsInsecure`; the `web` block's `readonly`; MQTT `Publish(..., retain=)`. Before, they
+  used `bool(v)`, so the text `"false"` turned the setting on. Real `true`/`false` in JSON and
+  `True`/`False` in code work as before. **`"tlsInsecure": "false"` used to turn certificate
+  checking off**; it now leaves it on. `as_flag` now also takes numbers (0 is off) and None.
+  Manual ch 7 "Values" says so. Test: `tests/fixes_103_test.py`.
+
 ## 1.0.2 (2026-12-08)
 
 - **Label `Alignment` in any case.** `"Alignment": "right"` (lowercase) stopped the form from

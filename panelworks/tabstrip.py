@@ -18,6 +18,7 @@ Setting Tab from code doesn't fire it.
 import tkinter as tk
 
 from .runtime import Container, apply_tabs, register_control
+from .util import as_flag
 
 PAD = 10            # text padding inside a tab
 
@@ -161,7 +162,7 @@ class TabStrip(Container):
         object.__setattr__(self, "_fg", str(v)); self._draw()
 
     def _show_enabled(self, v):
-        object.__setattr__(self, "_enabled", bool(v))
+        object.__setattr__(self, "_enabled", as_flag(v))
         self._draw()
 
     def page_contents(self, page=None):

@@ -42,7 +42,7 @@ from serial.tools import list_ports
 
 from .linkwatch import Watched
 from .runtime import VBObject, register_control
-from .util import expand
+from .util import as_flag, expand
 
 TERMINATORS = {"LF": "\n", "CR": "\r", "CRLF": "\r\n", "None": ""}
 TERMINATOR_CHOICES = list(TERMINATORS) + [";", "\\x03", "\\xC0"]   # offered in the designer
@@ -262,23 +262,23 @@ class SerialControl(Watched, VBObject):
     def _text_codec(self): return "latin-1" if self._binary() else self._encoding
 
     def get_AutoOpen(self): return self._auto_open
-    def set_AutoOpen(self, v): object.__setattr__(self, "_auto_open", bool(v))
+    def set_AutoOpen(self, v): object.__setattr__(self, "_auto_open", as_flag(v))
     def get_AutoReconnect(self): return self._reconnect
-    def set_AutoReconnect(self, v): object.__setattr__(self, "_reconnect", bool(v))
+    def set_AutoReconnect(self, v): object.__setattr__(self, "_reconnect", as_flag(v))
 
     def get_DTR(self): return self._dtr
     def set_DTR(self, v):
-        object.__setattr__(self, "_dtr", bool(v))
+        object.__setattr__(self, "_dtr", as_flag(v))
         object.__setattr__(self, "_dtr_set", True)
         if self._ser is not None and self._ser.is_open:
-            self._ser.dtr = bool(v)
+            self._ser.dtr = as_flag(v)
 
     def get_RTS(self): return self._rts
     def set_RTS(self, v):
-        object.__setattr__(self, "_rts", bool(v))
+        object.__setattr__(self, "_rts", as_flag(v))
         object.__setattr__(self, "_rts_set", True)
         if self._ser is not None and self._ser.is_open:
-            self._ser.rts = bool(v)
+            self._ser.rts = as_flag(v)
 
     def get_Fill(self): return list(self._fill)
     def set_Fill(self, v):

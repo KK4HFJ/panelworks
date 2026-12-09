@@ -26,6 +26,7 @@ STYLES = {
 }
 
 from .runtime import Control, register_control
+from .util import as_flag
 
 # segments: a top, b top right, c bottom right, d bottom, e bottom left, f top left, g middle
 SEGMENTS = {
@@ -267,7 +268,7 @@ class SegmentDisplay(Control):
     def set_Decimals(self, v): object.__setattr__(self, "_dec", int(v)); self._schedule()
 
     def get_LeadingZeros(self): return self._lead
-    def set_LeadingZeros(self, v): object.__setattr__(self, "_lead", bool(v)); self._schedule()
+    def set_LeadingZeros(self, v): object.__setattr__(self, "_lead", as_flag(v)); self._schedule()
 
     def get_Alignment(self): return self._align
     def set_Alignment(self, v):
@@ -288,7 +289,7 @@ class SegmentDisplay(Control):
         self._schedule()
 
     def get_ShowOff(self): return self._show_off
-    def set_ShowOff(self, v): object.__setattr__(self, "_show_off", bool(v)); self._schedule()
+    def set_ShowOff(self, v): object.__setattr__(self, "_show_off", as_flag(v)); self._schedule()
 
     def get_Slant(self): return self._slant
     def set_Slant(self, v):

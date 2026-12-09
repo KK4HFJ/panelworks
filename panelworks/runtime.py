@@ -32,7 +32,7 @@ from concurrent.futures import Future
 from tkinter import messagebox, ttk
 import tkinter.font as tkfont
 
-from .util import jsonable
+from .util import as_flag, jsonable
 
 
 # --------------------------------------------------------------------------
@@ -360,7 +360,7 @@ class Control(VBObject):
 
     def get_Visible(self): return self._visible
     def set_Visible(self, v):
-        object.__setattr__(self, "_visible", bool(v)); self._place()
+        object.__setattr__(self, "_visible", as_flag(v)); self._place()
 
     # TabPage: which page of a TabStrip the control sits on (only matters inside one)
     def get_TabPage(self): return getattr(self, "_tabpage", 0)
@@ -382,14 +382,14 @@ class Control(VBObject):
     def get_Enabled(self):
         return str(self.widget.cget("state")) != "disabled"
     def set_Enabled(self, v):
-        self.widget.configure(state="normal" if v else "disabled")
+        self.widget.configure(state="normal" if as_flag(v) else "disabled")
 
     def get_FontName(self): return self._font["family"]
     def set_FontName(self, v): self._font["family"] = str(v); self._apply_font()
     def get_FontSize(self): return self._font["size"]
     def set_FontSize(self, v): self._font["size"] = int(v); self._apply_font()
     def get_FontBold(self): return self._font["bold"]
-    def set_FontBold(self, v): self._font["bold"] = bool(v); self._apply_font()
+    def set_FontBold(self, v): self._font["bold"] = as_flag(v); self._apply_font()
 
     def m_SetFocus(self):
         self.widget.focus_set()
@@ -434,7 +434,7 @@ class Label(ColorMixin, Control):
     # While it's on, Width and Height follow the text and can't be set by hand.
     def get_AutoSize(self): return getattr(self, "_autosize", False)
     def set_AutoSize(self, v):
-        object.__setattr__(self, "_autosize", bool(v))
+        object.__setattr__(self, "_autosize", as_flag(v))
         self._fit()
 
     def _fit(self):
@@ -510,7 +510,7 @@ class TextBox(ColorMixin, Control):
     def set_Text(self, v): self._var.set(str(v))   # fires Change, as in VB
 
     def get_Locked(self): return str(self.widget.cget("state")) == "readonly"
-    def set_Locked(self, v): self.widget.configure(state="readonly" if v else "normal")
+    def set_Locked(self, v): self.widget.configure(state="readonly" if as_flag(v) else "normal")
 
     def get_PasswordChar(self): return str(self.widget.cget("show"))
     def set_PasswordChar(self, v): self.widget.configure(show=str(v))
@@ -538,7 +538,7 @@ class CheckBox(ColorMixin, Control):
 
     def get_Value(self): return self._var.get()            # 0 / 1, like vbUnchecked/vbChecked
     def set_Value(self, v):
-        v = 1 if v in (1, True, "1", "true", "True") else 0
+        v = 1 if as_flag(v) else 0
         if v != self._var.get():
             self._var.set(v)
             self.fire("Click")                               # VB fires Click on code changes
@@ -579,6 +579,7 @@ class OptionButton(ColorMixin, Control):
 
     def get_Value(self): return self._form._option_group(self._group).get() == self.Name
     def set_Value(self, v):
+        v = as_flag(v)
         if v and not getattr(self._form, "_loaded", True):   # the designer's host has no _loaded
             # while loading, every button is still in "default", so a later one would take this
             # one's selection; auto_option_groups sets it again once each is in its frame's group
@@ -646,7 +647,7 @@ class ComboBox(Control):
         return w
 
     def get_Enabled(self): return not self.widget.instate(["disabled"])
-    def set_Enabled(self, v): self.widget.state(["!disabled"] if v else ["disabled"])
+    def set_Enabled(self, v): self.widget.state(["!disabled"] if as_flag(v) else ["disabled"])
 
     def get_List(self): return list(self.widget.cget("values"))
     def set_List(self, items): self.widget.configure(values=[str(i) for i in items])
@@ -778,7 +779,7 @@ class Container(ColorMixin, Control):
         pass
 
     def set_Enabled(self, v):
-        v = bool(v)
+        v = as_flag(v)
         if v != self.get_Enabled():
             self._show_enabled(v)
         object.__setattr__(self, "_enabled", v)
@@ -908,7 +909,7 @@ class Timer(VBObject):
     def get_Interval(self): return self._interval
     def set_Interval(self, v): object.__setattr__(self, "_interval", int(v)); self._schedule()
     def get_Enabled(self): return self._enabled
-    def set_Enabled(self, v): object.__setattr__(self, "_enabled", bool(v)); self._schedule()
+    def set_Enabled(self, v): object.__setattr__(self, "_enabled", as_flag(v)); self._schedule()
 
 
 CONTROL_TYPES = {cls.TYPE: cls for cls in
@@ -1089,7 +1090,7 @@ class Form:
         self._back_color = str(v)
     def get_LinkBanner(self): return self.linkwatch.show
     def set_LinkBanner(self, v):
-        self.linkwatch.show = bool(v)
+        self.linkwatch.show = as_flag(v)
         self.linkwatch.draw()
     def get_LinksDown(self): return self.linkwatch.links_down()
 

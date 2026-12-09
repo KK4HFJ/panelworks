@@ -18,6 +18,7 @@ import os
 import tkinter as tk
 
 from .runtime import Control, register_control
+from .util import as_flag
 
 MAX_ITEMS = 20000           # oldest drawings are dropped beyond this (PSet in a loop...)
 ANCHORS = ("nw", "n", "ne", "w", "center", "e", "sw", "s", "se")
@@ -193,10 +194,10 @@ class PictureBox(Control):
 
     def get_AutoSize(self): return self._auto
     def set_AutoSize(self, v):
-        object.__setattr__(self, "_auto", bool(v)); self._fit(); self._redraw()
+        object.__setattr__(self, "_auto", as_flag(v)); self._fit(); self._redraw()
 
     def get_Stretch(self): return self._stretch
-    def set_Stretch(self, v): object.__setattr__(self, "_stretch", bool(v)); self._redraw()
+    def set_Stretch(self, v): object.__setattr__(self, "_stretch", as_flag(v)); self._redraw()
 
     def _auto_geom(self):
         if self._auto and self._picture:

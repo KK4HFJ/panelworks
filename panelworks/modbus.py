@@ -26,7 +26,7 @@ import struct
 
 from .polling import PollingControl, apply_modifiers, split_modifiers
 from .runtime import register_control
-from .util import expand, port_number, port_setting
+from .util import as_flag, expand, port_number, port_setting
 from .serialport import parse_settings, port_choices, resolve_port, BAUDS
 
 from pymodbus.client import ModbusSerialClient, ModbusTcpClient
@@ -324,8 +324,7 @@ class ModbusControl(PollingControl):
             self._ensure()
             c = self._client
             if table == "co":
-                on = value if isinstance(value, bool) else str(value).strip().lower() in ("1", "true", "on", "yes")
-                self._request(c.write_coil, addr, bool(on))
+                self._request(c.write_coil, addr, as_flag(value))
             else:
                 regs = encode(undo_modifiers(value, mods), typ, order or self._order)
                 if len(regs) == 1:

@@ -26,7 +26,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
-from .util import json_default
+from .util import as_flag, json_default
 
 HIDDEN_TYPES = {"Timer", "MQTT", "Watchdog", "Serial", "Modbus", "SNMP", "NUT", "WebRequest", "Data", "InfluxDB", "Alarms", "Menu"}
 ACTION_HEADER = "X-PanelWorks-Web"
@@ -397,7 +397,7 @@ class WebView:
         pin = expand(str(cfg.get("pin", "") or "")).strip()
         self.pin_was_generated = not pin
         self.pin = pin or f"{secrets.randbelow(10**6):06d}"
-        self.readonly = bool(cfg.get("readonly", False))
+        self.readonly = as_flag(cfg.get("readonly", False))
         self.sessions = {}                    # token -> expiry
         self.fails = []                       # times of recent wrong PINs
         self.server = None

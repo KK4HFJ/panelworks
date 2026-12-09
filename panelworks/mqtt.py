@@ -72,7 +72,7 @@ class MqttLink:
         if self.tls:
             # ca_file=None -> the operating system's trusted roots (fine for Let's Encrypt)
             self.client.tls_set(ca_certs=expand(ca_file) or None)
-            if tls_insecure:                 # self-signed test brokers only
+            if as_flag(tls_insecure):        # self-signed test brokers only
                 self.client.tls_insecure_set(True)
         if will:
             self.client.will_set(*will)    # (topic, payload, qos, retain)
@@ -169,7 +169,7 @@ class MqttLink:
             self.client.unsubscribe(topic)
 
     def publish(self, topic, payload, retain=False, qos=0):
-        return self.client.publish(topic, to_payload(payload), int(qos), bool(retain)).rc == 0
+        return self.client.publish(topic, to_payload(payload), int(qos), as_flag(retain)).rc == 0
 
 
 # --------------------------------------------------------------------------
@@ -232,7 +232,7 @@ class MQTTControl(Watched, VBObject):
     def get_Password(self): return self._pass
     def set_Password(self, v): object.__setattr__(self, "_pass", str(v))
     def get_AutoConnect(self): return self._auto
-    def set_AutoConnect(self, v): object.__setattr__(self, "_auto", bool(v))
+    def set_AutoConnect(self, v): object.__setattr__(self, "_auto", as_flag(v))
     def get_Connected(self): return bool(self._link and self._link.connected)
     def get_LastError(self): return (self._link.last_error if self._link else None) or ""
 
@@ -289,9 +289,9 @@ class Bus:
     def __init__(self, form, cfg):
         self.form = form
         self.prefix = cfg.get("prefix", f"panelworks/{form.spec_name}").rstrip("/")
-        self.mirror = bool(cfg.get("mirror", False))
+        self.mirror = as_flag(cfg.get("mirror", False))
         self.mirror_ms = int(cfg.get("mirrorInterval", 250))
-        self.status = bool(cfg.get("status", True))   # <prefix>/status online/offline + LWT
+        self.status = as_flag(cfg.get("status", True))   # <prefix>/status online/offline + LWT
         self.binds = {}          # topic -> [(obj_name, prop, cfg)]
         self._source = None      # topic an incoming write came from (echo guard)
         self._last = {}          # mirror: (obj, prop) -> payload last published

@@ -11,6 +11,7 @@ import math
 import tkinter as tk
 
 from .runtime import Control, register_control
+from .util import as_flag
 
 START, SWEEP = 225.0, 270.0          # 0 at bottom left, full scale at bottom right, clockwise
 
@@ -136,7 +137,7 @@ class Gauge(Control):
     # ---- properties -------------------------------------------------------------------
     def get_Enabled(self): return str(self.widget.cget("state")) != "disabled"
     def set_Enabled(self, v):
-        self.widget.configure(state="normal" if v else "disabled")
+        self.widget.configure(state="normal" if as_flag(v) else "disabled")
         self._schedule()
 
     def get_BackColor(self): return str(self.widget.cget("bg"))
@@ -186,7 +187,7 @@ class Gauge(Control):
 
     def get_Interactive(self): return self._interactive
     def set_Interactive(self, v):
-        object.__setattr__(self, "_interactive", bool(v))
+        object.__setattr__(self, "_interactive", as_flag(v))
         self.widget.configure(cursor="hand2" if v else "")
 
     # ---- drawing ----------------------------------------------------------------------

@@ -19,6 +19,7 @@ import threading
 from .linkwatch import Watched
 from .runtime import VBObject
 from .serialport import parse_fill, pick
+from .util import as_flag
 
 _MOD = re.compile(r"^([*/+-])\s*(-?\d+(?:\.\d+)?(?:[eE]-?\d+)?)$")
 
@@ -133,7 +134,7 @@ class PollingControl(Watched, VBObject):
         object.__setattr__(self, "_fill", v.splitlines() if isinstance(v, str) else [str(x) for x in (v or [])])
 
     def get_AutoOpen(self): return self._auto_open
-    def set_AutoOpen(self, v): object.__setattr__(self, "_auto_open", bool(v))
+    def set_AutoOpen(self, v): object.__setattr__(self, "_auto_open", as_flag(v))
 
     def get_Connected(self): return self._connected
     def set_Connected(self, v): self.m_Open() if v else self.m_Close()

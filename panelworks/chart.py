@@ -12,6 +12,7 @@ import time
 import tkinter as tk
 
 from .runtime import Control, register_control
+from .util import as_flag
 
 PALETTE = ["#1f77b4", "#d62728", "#2ca02c", "#ff7f0e"]
 MAX_SERIES = 4
@@ -102,7 +103,7 @@ class Chart(Control):
         self._schedule()
 
     def get_AutoScale(self): return self._auto
-    def set_AutoScale(self, v): object.__setattr__(self, "_auto", bool(v)); self._schedule()
+    def set_AutoScale(self, v): object.__setattr__(self, "_auto", as_flag(v)); self._schedule()
     def get_YMin(self): return self._ymin
     def set_YMin(self, v): object.__setattr__(self, "_ymin", float(v)); self._schedule()
     def get_YMax(self): return self._ymax
@@ -112,7 +113,7 @@ class Chart(Control):
     def set_Decimals(self, v): object.__setattr__(self, "_decimals", int(v)); self._schedule()
 
     def get_GridLines(self): return self._grid
-    def set_GridLines(self, v): object.__setattr__(self, "_grid", bool(v)); self._schedule()
+    def set_GridLines(self, v): object.__setattr__(self, "_grid", as_flag(v)); self._schedule()
     def get_LineWidth(self): return self._lw
     def set_LineWidth(self, v): object.__setattr__(self, "_lw", max(1, int(float(v)))); self._schedule()
 

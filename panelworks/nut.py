@@ -29,7 +29,7 @@ import socket
 
 from .polling import PollingControl, apply_modifiers, split_modifiers
 from .runtime import register_control
-from .util import expand, port_number, port_setting
+from .util import as_flag, expand, port_number, port_setting
 
 DEFAULT_PORT = 3493
 _VAR_NAME = re.compile(r"^[A-Za-z0-9_.\-]+$")
@@ -84,8 +84,7 @@ def hide_private(values):
     return {k: (HIDDEN if is_private(k) else v) for k, v in values.items()}
 
 
-def as_bool(v):
-    return v if isinstance(v, bool) else str(v).strip().lower() in ("true", "1", "yes", "on")
+as_bool = as_flag        # kept for anything importing it; as_flag also reads ${VAR}
 
 
 def status_words(status):
@@ -213,7 +212,7 @@ class NutControl(PollingControl):
     def get_Password(self): return self._password
     def set_Password(self, v): object.__setattr__(self, "_password", str(v))
     def get_HideSerials(self): return self._hide
-    def set_HideSerials(self, v): object.__setattr__(self, "_hide", as_bool(v))
+    def set_HideSerials(self, v): object.__setattr__(self, "_hide", as_flag(v))
     def get_Timeout(self): return self._timeout
     def set_Timeout(self, v): object.__setattr__(self, "_timeout", max(0.5, float(v))); self._restart()
 

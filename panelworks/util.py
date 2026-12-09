@@ -18,9 +18,14 @@ def expand(value):
 def as_flag(value):
     """A True/False setting that may arrive as text (from ${VAR}, a JSON string or the designer):
     "1", "true", "yes", "on" (any case) are True; "0", "false", "", anything else False.
+    A number is True unless it is 0; None is False.
     bool(str) can't be used: bool("0") and bool("false") are True."""
     if isinstance(value, bool):
         return value
+    if value is None:
+        return False
+    if isinstance(value, (int, float)):
+        return value != 0
     return str(expand(value)).strip().lower() in ("1", "true", "yes", "on")
 
 
