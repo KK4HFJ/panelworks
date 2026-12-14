@@ -36,9 +36,13 @@ Nothing here is promised; suggestions and pull requests are welcome (see CONTRIB
 
 ## 1.0.4 (22 Dec 2026): Visual Basic conversion (tools/vb2pw)
 
-**Exception to the feature freeze, agreed 15 Dec 2026:** these ship in the 1.0.4 patch so the
-converter can be released before Christmas. Every item is additive (new properties, new events,
-extra handler arguments), so nothing the book or 1.0.0 panels rely on changes. Built on a
+**Exception to the release schedule, agreed 15 Dec 2026:** the book is published, so the
+feature freeze is over, but features normally wait for the first-Tuesday minor release. These
+ship in the 1.0.4 patch instead so the converter can be released before Christmas. Every item is
+additive and off by default: new properties default to 1.0.3's behaviour (Label WordWrap off;
+vb2pw turns it on), new events are only logged when a handler exists, the designer saves new
+properties only when set, and only an int from KeyPress or exactly True from Unload acts. Book
+panels look and behave exactly as before. Built on a
 branch on 17 Dec, reviewed, released Tuesday 22 Dec as usual. Rounded/hatched Shapes and a
 Line control are left for 1.1.0.
 
