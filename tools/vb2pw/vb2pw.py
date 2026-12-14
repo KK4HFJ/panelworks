@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """vb2pw: convert Visual Basic 6 forms and projects to PanelWorks.
 
-UNDER DEVELOPMENT: it drives the PanelWorks 1.1 work (see ROADMAP.md). Output will improve
+UNDER DEVELOPMENT: it drives the PanelWorks 1.0.4 work (see ROADMAP.md). Output will improve
 as PanelWorks gains the features VB code relies on; check the report and every TODO.
 
     python vb2pw.py Project1.vbp            # every form and module in the project

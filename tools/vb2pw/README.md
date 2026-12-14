@@ -1,6 +1,6 @@
 # vb2pw: Visual Basic to PanelWorks converter
 
-> **Under development.** vb2pw drives the PanelWorks 1.1 work: each feature on the
+> **Under development.** vb2pw drives the PanelWorks 1.0.4 work: each feature on the
 > "Visual Basic conversion" list in [ROADMAP.md](../../ROADMAP.md) removes a workaround here.
 > Use it, read the report and every TODO, and expect the output to improve release by release.
 

@@ -34,7 +34,18 @@ Nothing here is promised; suggestions and pull requests are welcome (see CONTRIB
   academy's Foundation/Practitioner draft rules are all covered by `review` (it parses Python
   syntax and try/except itself). Sample files when academy starts the PanelWorks track.
 
-## 1.1.0 (most likely): Visual Basic conversion (tools/vb2pw)
+## 1.0.4 (22 Dec 2026): Visual Basic conversion (tools/vb2pw)
+
+**Exception to the feature freeze, agreed 15 Dec 2026:** these ship in the 1.0.4 patch so the
+converter can be released before Christmas. Every item is additive (new properties, new events,
+extra handler arguments), so nothing the book or 1.0.0 panels rely on changes. Built on a
+branch on 17 Dec, reviewed, released Tuesday 22 Dec as usual. Rounded/hatched Shapes and a
+Line control are left for 1.1.0.
+
+API decisions (15 Dec): MouseDown/Up/Move pass `(x, y, button, shift)`; KeyPress may return a
+new key code (0 cancels the key); Form_Unload and Form_QueryUnload returning True keep the
+form open. PanelWorks passes only as many arguments as a handler declares, and ignores a
+return value of None, so existing handlers keep working unchanged.
 
 `tools/vb2pw` converts VB3–VB6 projects to PanelWorks (under development). Each item below is
 something VB programs lean on that PanelWorks lacks; today the converter works around it or
@@ -46,16 +57,16 @@ the API isn't settled, so vb2pw needs a matching edit in the same release.
 - TextBox **MultiLine** and **ScrollBars** (multi-line text is flattened to one line). Auto.
 - **KeyDown/KeyUp** events with `(key_code, shift)` on TextBox and the form. Auto.
 - Form **Resize** event (and Activate). Auto.
-- Changing **KeyAscii** in KeyPress to alter or cancel the key (return value?). Converter change.
-- **Cancel** in Form_Unload / QueryUnload (return True to stay open?). Converter change.
-- **MouseDown/Up/Move** with Button and Shift as well as x, y. Converter change (argument order).
+- Changing **KeyAscii** in KeyPress to alter or cancel the key: return the new code, 0 cancels. Converter change.
+- **Cancel** in Form_Unload / QueryUnload: return True to stay open. Converter change.
+- **MouseDown/Up/Move** with Button and Shift after x, y: `(x, y, button, shift)`. Converter change.
 - CommandButton **Default** and **Cancel** (Enter and Esc). Auto.
 - TextBox **MaxLength**, **SelStart**, **SelLength**; ListBox/ComboBox **Sorted**, **NewIndex**,
   ListBox **MultiSelect** and **Selected(i)**. Auto.
 - **ToolTipText** on every visible control. Auto.
 - ListBox **tab stops**: VB expanded tabs in items; Tk shows a glyph. No converter change.
 - Form **Left**, **Top**, **WindowState**, **Enabled**, **MousePointer**. Auto.
-- Shape rounded corners and hatch fills; a **Line** control (diagonal lines). Converter change.
+- Shape rounded corners and hatch fills; a **Line** control (diagonal lines). Converter change. **1.1.0.**
 
 Rule while this is open: a change to any control vb2pw converts to runs `tests/vb2pw_test.py`
 like everything else. Removing or renaming a property it uses fails the test by name.
