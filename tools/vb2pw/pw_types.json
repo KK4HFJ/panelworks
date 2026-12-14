@@ -1,0 +1,893 @@
+{
+ "CheckBox": {
+  "events": [
+   "Click"
+  ],
+  "get": [
+   "BackColor",
+   "Caption",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Index",
+   "Left",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Type",
+   "Value",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "BackColor",
+   "Caption",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Left",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Value",
+   "Visible",
+   "Width"
+  ]
+ },
+ "ComboBox": {
+  "events": [
+   "Click",
+   "Change"
+  ],
+  "get": [
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Index",
+   "Left",
+   "List",
+   "ListCount",
+   "ListIndex",
+   "TabPage",
+   "Tag",
+   "Text",
+   "Top",
+   "Type",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "AddItem",
+   "Clear",
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Left",
+   "List",
+   "ListIndex",
+   "TabPage",
+   "Tag",
+   "Text",
+   "Top",
+   "Visible",
+   "Width"
+  ]
+ },
+ "CommandButton": {
+  "events": [
+   "Click",
+   "GotFocus",
+   "LostFocus"
+  ],
+  "get": [
+   "BackColor",
+   "Caption",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Index",
+   "Left",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Type",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Click",
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "BackColor",
+   "Caption",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Left",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Visible",
+   "Width"
+  ]
+ },
+ "Form": {
+  "events": [
+   "Load",
+   "Unload",
+   "LinkDown",
+   "LinkUp"
+  ],
+  "get": [
+   "AppPath",
+   "BackColor",
+   "Caption",
+   "Forms",
+   "Height",
+   "LinkBanner",
+   "LinksDown",
+   "Main",
+   "Owner",
+   "Type",
+   "Width"
+  ],
+  "methods": [
+   "Hide",
+   "MsgBox",
+   "Show",
+   "Unload"
+  ],
+  "set": [
+   "BackColor",
+   "Caption",
+   "Height",
+   "LinkBanner",
+   "Width"
+  ]
+ },
+ "Frame": {
+  "events": [
+   "Click"
+  ],
+  "get": [
+   "BackColor",
+   "Caption",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Index",
+   "Left",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Type",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "BackColor",
+   "Caption",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Left",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Visible",
+   "Width"
+  ]
+ },
+ "Gauge": {
+  "events": [
+   "Change",
+   "Scroll",
+   "Click"
+  ],
+  "get": [
+   "BackColor",
+   "Decimals",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Index",
+   "Interactive",
+   "Left",
+   "MajorTicks",
+   "Max",
+   "Min",
+   "NeedleColor",
+   "TabPage",
+   "Tag",
+   "Title",
+   "Top",
+   "Type",
+   "Units",
+   "Value",
+   "Visible",
+   "Width",
+   "Zones"
+  ],
+  "methods": [
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "BackColor",
+   "Decimals",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Interactive",
+   "Left",
+   "MajorTicks",
+   "Max",
+   "Min",
+   "NeedleColor",
+   "TabPage",
+   "Tag",
+   "Title",
+   "Top",
+   "Units",
+   "Value",
+   "Visible",
+   "Width",
+   "Zones"
+  ]
+ },
+ "Grid": {
+  "events": [
+   "Click",
+   "DblClick"
+  ],
+  "get": [
+   "Columns",
+   "DataSource",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Index",
+   "Left",
+   "Row",
+   "RowCount",
+   "Rows",
+   "TabPage",
+   "Tag",
+   "Text",
+   "Top",
+   "Type",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "AddRow",
+   "Cell",
+   "Clear",
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "Columns",
+   "DataSource",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Left",
+   "Row",
+   "Rows",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Visible",
+   "Width"
+  ]
+ },
+ "Label": {
+  "events": [
+   "Click",
+   "DblClick"
+  ],
+  "get": [
+   "Alignment",
+   "AutoSize",
+   "BackColor",
+   "Caption",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Index",
+   "Left",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Type",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "Alignment",
+   "AutoSize",
+   "BackColor",
+   "Caption",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Left",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Visible",
+   "Width"
+  ]
+ },
+ "ListBox": {
+  "events": [
+   "Click",
+   "DblClick"
+  ],
+  "get": [
+   "BackColor",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Index",
+   "Left",
+   "List",
+   "ListCount",
+   "ListIndex",
+   "TabPage",
+   "Tag",
+   "Text",
+   "Top",
+   "Type",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "AddItem",
+   "Clear",
+   "Refresh",
+   "RemoveItem",
+   "SetFocus"
+  ],
+  "set": [
+   "BackColor",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Left",
+   "List",
+   "ListIndex",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Visible",
+   "Width"
+  ]
+ },
+ "MenuItem": {
+  "events": [
+   "Click"
+  ],
+  "get": [
+   "Caption",
+   "Checked",
+   "Enabled",
+   "Index",
+   "Phone",
+   "Shortcut",
+   "Tag",
+   "Type",
+   "Visible"
+  ],
+  "methods": [
+   "Click"
+  ],
+  "set": [
+   "Caption",
+   "Checked",
+   "Enabled",
+   "Phone",
+   "Shortcut",
+   "Tag",
+   "Visible"
+  ]
+ },
+ "OptionButton": {
+  "events": [
+   "Click"
+  ],
+  "get": [
+   "BackColor",
+   "Caption",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Group",
+   "Height",
+   "Index",
+   "Left",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Type",
+   "Value",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "BackColor",
+   "Caption",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Group",
+   "Height",
+   "Left",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Value",
+   "Visible",
+   "Width"
+  ]
+ },
+ "PictureBox": {
+  "events": [
+   "Click",
+   "DblClick",
+   "MouseDown",
+   "MouseUp",
+   "MouseMove"
+  ],
+  "get": [
+   "AutoSize",
+   "BackColor",
+   "BorderStyle",
+   "CurrentX",
+   "CurrentY",
+   "DrawCount",
+   "DrawWidth",
+   "Enabled",
+   "FillColor",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Index",
+   "Left",
+   "Picture",
+   "ScaleHeight",
+   "ScaleLeft",
+   "ScaleTop",
+   "ScaleWidth",
+   "Stretch",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Type",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Circle",
+   "Cls",
+   "Line",
+   "LineTo",
+   "PSet",
+   "PaintPicture",
+   "Polygon",
+   "Print",
+   "Refresh",
+   "Scale",
+   "SetFocus"
+  ],
+  "set": [
+   "AutoSize",
+   "BackColor",
+   "BorderStyle",
+   "CurrentX",
+   "CurrentY",
+   "DrawWidth",
+   "Enabled",
+   "FillColor",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Left",
+   "Picture",
+   "ScaleHeight",
+   "ScaleLeft",
+   "ScaleTop",
+   "ScaleWidth",
+   "Stretch",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Visible",
+   "Width"
+  ]
+ },
+ "ProgressBar": {
+  "events": [],
+  "get": [
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Index",
+   "Left",
+   "Max",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Type",
+   "Value",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Left",
+   "Max",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Value",
+   "Visible",
+   "Width"
+  ]
+ },
+ "Serial": {
+  "events": [
+   "DataArrival",
+   "Connected",
+   "Disconnected",
+   "Error"
+  ],
+  "get": [
+   "AutoOpen",
+   "AutoReconnect",
+   "DTR",
+   "DeviceName",
+   "Encoding",
+   "Fill",
+   "InBufferCount",
+   "Index",
+   "Input",
+   "LastError",
+   "Line",
+   "Output",
+   "Port",
+   "PortOpen",
+   "RTS",
+   "Settings",
+   "Tag",
+   "Terminator",
+   "Type",
+   "WatchLink"
+  ],
+  "methods": [
+   "ClearInput",
+   "Close",
+   "ListPorts",
+   "Open",
+   "SendLine",
+   "Write"
+  ],
+  "set": [
+   "AutoOpen",
+   "AutoReconnect",
+   "DTR",
+   "Encoding",
+   "Fill",
+   "Output",
+   "Port",
+   "PortOpen",
+   "RTS",
+   "Settings",
+   "Tag",
+   "Terminator",
+   "WatchLink"
+  ]
+ },
+ "Shape": {
+  "events": [
+   "Click"
+  ],
+  "get": [
+   "BorderColor",
+   "Enabled",
+   "FillColor",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Index",
+   "Left",
+   "Shape",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Type",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "BorderColor",
+   "Enabled",
+   "FillColor",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Left",
+   "Shape",
+   "TabPage",
+   "Tag",
+   "Top",
+   "Visible",
+   "Width"
+  ]
+ },
+ "Slider": {
+  "events": [
+   "Change",
+   "Scroll"
+  ],
+  "get": [
+   "BackColor",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Index",
+   "LargeChange",
+   "Left",
+   "Max",
+   "Min",
+   "Orientation",
+   "ShowValue",
+   "SmallChange",
+   "TabPage",
+   "Tag",
+   "TickFrequency",
+   "Top",
+   "Type",
+   "Value",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "BackColor",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "LargeChange",
+   "Left",
+   "Max",
+   "Min",
+   "Orientation",
+   "ShowValue",
+   "SmallChange",
+   "TabPage",
+   "Tag",
+   "TickFrequency",
+   "Top",
+   "Value",
+   "Visible",
+   "Width"
+  ]
+ },
+ "TabStrip": {
+  "events": [
+   "Click"
+  ],
+  "get": [
+   "BackColor",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Index",
+   "Left",
+   "Tab",
+   "TabCount",
+   "TabPage",
+   "Tabs",
+   "Tag",
+   "Top",
+   "Type",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "BackColor",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Left",
+   "Tab",
+   "TabPage",
+   "Tabs",
+   "Tag",
+   "Top",
+   "Visible",
+   "Width"
+  ]
+ },
+ "TextBox": {
+  "events": [
+   "Change",
+   "KeyPress",
+   "GotFocus",
+   "LostFocus"
+  ],
+  "get": [
+   "BackColor",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Index",
+   "Left",
+   "Locked",
+   "PasswordChar",
+   "SelText",
+   "TabPage",
+   "Tag",
+   "Text",
+   "Top",
+   "Type",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Clear",
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "BackColor",
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "ForeColor",
+   "Height",
+   "Left",
+   "Locked",
+   "PasswordChar",
+   "TabPage",
+   "Tag",
+   "Text",
+   "Top",
+   "Visible",
+   "Width"
+  ]
+ },
+ "Timer": {
+  "events": [
+   "Timer"
+  ],
+  "get": [
+   "Enabled",
+   "Index",
+   "Interval",
+   "Tag",
+   "Type"
+  ],
+  "methods": [],
+  "set": [
+   "Enabled",
+   "Interval",
+   "Tag"
+  ]
+ }
+}

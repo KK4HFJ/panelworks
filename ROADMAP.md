@@ -34,6 +34,32 @@ Nothing here is promised; suggestions and pull requests are welcome (see CONTRIB
   academy's Foundation/Practitioner draft rules are all covered by `review` (it parses Python
   syntax and try/except itself). Sample files when academy starts the PanelWorks track.
 
+## 1.1.0 (most likely): Visual Basic conversion (tools/vb2pw)
+
+`tools/vb2pw` converts VB3–VB6 projects to PanelWorks (under development). Each item below is
+something VB programs lean on that PanelWorks lacks; today the converter works around it or
+leaves a TODO. **Auto** = vb2pw starts using it as soon as it's in `tools/vb2pw/pw_types.json`
+(`python tools/vb2pw/make_pw_types.py`), as long as the name matches VB's. **Converter change** =
+the API isn't settled, so vb2pw needs a matching edit in the same release.
+
+- Label **WordWrap** (VB Labels wrap inside their box; vb2pw pre-wraps captions). Auto.
+- TextBox **MultiLine** and **ScrollBars** (multi-line text is flattened to one line). Auto.
+- **KeyDown/KeyUp** events with `(key_code, shift)` on TextBox and the form. Auto.
+- Form **Resize** event (and Activate). Auto.
+- Changing **KeyAscii** in KeyPress to alter or cancel the key (return value?). Converter change.
+- **Cancel** in Form_Unload / QueryUnload (return True to stay open?). Converter change.
+- **MouseDown/Up/Move** with Button and Shift as well as x, y. Converter change (argument order).
+- CommandButton **Default** and **Cancel** (Enter and Esc). Auto.
+- TextBox **MaxLength**, **SelStart**, **SelLength**; ListBox/ComboBox **Sorted**, **NewIndex**,
+  ListBox **MultiSelect** and **Selected(i)**. Auto.
+- **ToolTipText** on every visible control. Auto.
+- ListBox **tab stops**: VB expanded tabs in items; Tk shows a glyph. No converter change.
+- Form **Left**, **Top**, **WindowState**, **Enabled**, **MousePointer**. Auto.
+- Shape rounded corners and hatch fills; a **Line** control (diagonal lines). Converter change.
+
+Rule while this is open: a change to any control vb2pw converts to runs `tests/vb2pw_test.py`
+like everything else. Removing or renaming a property it uses fails the test by name.
+
 ## Firmata: direct ESP32 I/O from a panel (a teaching tool)
 
 Flash the board once with ConfigurableFirmata; from then on the panel drives the pins, with no
