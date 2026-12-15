@@ -47,6 +47,13 @@ vbKey0, vbKey9, vbKeyA, vbKeyZ = 48, 57, 65, 90
 
 vbBinaryCompare, vbTextCompare = 0, 1
 
+vbDefault, vbArrow, vbCrosshair, vbIbeam = 0, 1, 2, 3            # MousePointer
+vbHourglass, vbArrowHourglass, vbArrowQuestion, vbSizeAll = 11, 13, 14, 15
+vbNormal, vbMinimized, vbMaximized = 0, 1, 2                      # WindowState
+vbKeyLeft, vbKeyUp, vbKeyRight, vbKeyDown, vbKeyF1 = 37, 38, 39, 40, 112
+vbShiftMask, vbCtrlMask, vbAltMask = 1, 2, 4                      # Shift argument
+vbLeftButton, vbRightButton, vbMiddleButton = 1, 2, 4             # Button argument
+
 
 # ---------------------------------------------------------------- conversion
 def Val(s):

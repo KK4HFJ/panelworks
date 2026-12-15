@@ -1,6 +1,6 @@
 import os
 
-DURATION_MS = 4500
+DURATION_MS = 5500
 
 
 def test(f, ok, step, boxes):
@@ -60,6 +60,49 @@ def test(f, ok, step, boxes):
         ok("Static counter in timer advanced", (code.tmrPoll_Timer_ticks or 0) >= 2,
            code.tmrPoll_Timer_ticks)
 
+    def type_into(name, text):
+        w = f.objects[name].widget
+        w.focus_force()
+        f.root.update()
+        for ch in text:
+            ks = {"\n": "Return", "\x1b": "Escape"}.get(ch, ch)
+            w.event_generate("<KeyPress>", keysym=ks)
+            w.event_generate("<KeyRelease>", keysym=ks)
+        f.root.update()
+
+    def vb_104():
+        """PanelWorks 1.0.4 features the converter now maps (skipped on older PanelWorks)."""
+        if not hasattr(type(f.txtNotes), "get_MultiLine"):
+            print("SKIP  1.0.4 checks: this PanelWorks is older than 1.0.4")
+            return
+        ok("Form_Resize ran with twips turned into pixels (weight display spans the form)",
+           f.lblWeight.Width == f.Width - 32 and f.lblWeight.Width > 200, f.lblWeight.Width)
+        ok("MultiLine TextBox with a vertical scroll bar",
+           f.txtNotes.widget.winfo_class() == "Text" and f.txtNotes.Text == "Driver notes"
+           and f.txtNotes.ScrollBars == 2)
+        ok("ToolTipText carried over", f.txtNotes.ToolTipText.startswith("Anything"))
+        ok("Label wraps like VB's (WordWrap)", int(f.lblNote.widget.cget("wraplength")) > 0)
+        f.txtPlate.Text = ""
+        type_into("txtPlate", "abc")
+        ok("KeyPress upper-cases the key (return KeyAscii)", f.txtPlate.Text == "ABC", f.txtPlate.Text)
+        type_into("txtPlate", "\x1b")
+        ok("KeyDown: Escape clears the plate", f.txtPlate.Text == "", f.txtPlate.Text)
+        type_into("txtPlate", "abcdefghijkl")
+        ok("MaxLength 10 from the .frm", f.txtPlate.Text == "ABCDEFGHIJ", f.txtPlate.Text)
+        n0 = f.lstTickets.ListCount
+        type_into("txtPlate", "\n")
+        ok("Enter presses the Default button (Weigh)", f.lstTickets.ListCount == n0 + 1,
+           (n0, f.lstTickets.ListCount))
+        ok("Screen.MousePointer is back to the default after weighing", f.MousePointer == 0)
+        import tkinter.messagebox as mb
+        keep = mb.askyesno
+        mb.askyesno = lambda *a, **k: False              # answer "No" to "Quit?"
+        try:
+            f.m_Unload()
+        finally:
+            mb.askyesno = keep
+        ok("Form_Unload with Cancel = 1 keeps the form open", not f._closing and f.root.winfo_exists())
+
     step(300, loaded)
     step(600, weight)
     step(900, weigh)
@@ -68,3 +111,4 @@ def test(f, ok, step, boxes):
     step(1800, option_click)
     step(2100, clear)
     step(4000, timer)
+    step(4300, vb_104)

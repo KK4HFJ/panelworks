@@ -140,6 +140,26 @@ Begin VB.Form frmScale
       Y1              =   960
       Y2              =   960
    End
+   Begin VB.TextBox txtNotes 
+      Height          =   615
+      Left            =   240
+      MultiLine       =   -1  'True
+      ScrollBars      =   2  'Vertical
+      TabIndex        =   12
+      Text            =   "Driver notes"
+      ToolTipText     =   "Anything the driver says about the load"
+      Top             =   4560
+      Width           =   2655
+   End
+   Begin VB.Label lblNote 
+      BackStyle       =   0  'Transparent
+      Caption         =   "Weigh trucks in and out; the scale must read stable before a ticket prints."
+      Height          =   615
+      Left            =   3120
+      TabIndex        =   13
+      Top             =   4560
+      Width           =   2175
+   End
    Begin VB.Label lblPlate 
       BackStyle       =   0  'Transparent
       Caption         =   "Plate:"
@@ -258,6 +278,7 @@ Private Sub cmdWeigh_Click()
             Exit Sub
         End If
     End If
+    Screen.MousePointer = vbHourglass
     mat = MaterialName()
     Select Case mat
         Case "Steel"
@@ -272,6 +293,7 @@ Private Sub cmdWeigh_Click()
     TicketCount = TicketCount + 1
     If chkLog.Value = vbChecked Then WriteLog msg
     txtPlate = ""
+    Screen.MousePointer = vbDefault
     Exit Sub
 WeighErr:
     MsgBox "Couldn't record the ticket: " & Err.Description, vbCritical

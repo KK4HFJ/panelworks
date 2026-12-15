@@ -28,7 +28,7 @@ import shutil
 import struct
 import sys
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.2.0.dev0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 TODO = "TODO(vb2pw)"
 
@@ -53,6 +53,10 @@ def pw_member(ptype, name):
     if ptype not in PWL:
         return None
     return PWL[ptype]["member"].get(name.lower())
+
+
+# PanelWorks 1.0.4 and later: extra mouse arguments, KeyPress and Unload return values
+PW_104 = "queryunload" in PWL.get("Form", {}).get("events", {})
 
 
 def pw_has(ptype, prop):
@@ -985,7 +989,10 @@ VB_CONSTS = {n.lower(): n for n in (
     "vbSystemModal vbOK vbCancel vbAbort vbRetry vbIgnore vbYes vbNo vbModal vbModeless vbUnchecked "
     "vbChecked vbGrayed vbBlack vbRed vbGreen vbYellow vbBlue vbMagenta vbCyan vbWhite vbKeyBack "
     "vbKeyTab vbKeyReturn vbKeyEscape vbKeySpace vbKeyDelete vbKey0 vbKey9 vbKeyA vbKeyZ "
-    "vbBinaryCompare vbTextCompare").split()}
+    "vbBinaryCompare vbTextCompare vbDefault vbArrow vbCrosshair vbIbeam vbHourglass "
+    "vbArrowHourglass vbArrowQuestion vbSizeAll vbNormal vbMinimized vbMaximized "
+    "vbKeyLeft vbKeyUp vbKeyRight vbKeyDown vbKeyF1 vbShiftMask vbCtrlMask vbAltMask "
+    "vbLeftButton vbRightButton vbMiddleButton").split()}
 STRING_CONSTS = {"vbcrlf", "vbcr", "vblf", "vbnewline", "vbtab", "vbnullstring", "vbnullchar"}
 COLOR_CONSTS = {"vbblack", "vbred", "vbgreen", "vbyellow", "vbblue", "vbmagenta", "vbcyan", "vbwhite"}
 TYPE_DEFAULTS = {"integer": "0", "long": "0", "byte": "0", "single": "0.0", "double": "0.0",
@@ -1392,20 +1399,37 @@ class Translator:
             self.todo(f"Property {p.kind.split()[1].title()} {p.name}: became the function "
                       f"{pname}(); callers using {p.name} as a property need changing")
         vb_params = list(p.params)
+        self.ret_expr = None                 # what a Sub returns to PanelWorks (1.0.4 events)
+        new_api = PW_104
         if is_event and event and event.lower() in self.EVENT_PARAM_FIX:
-            # VB (Button, Shift, X, Y) -> PanelWorks (x, y)
-            keep = [q for q in vb_params if q["name"].lower() in ("index", "x", "y")]
-            for q in vb_params:
-                if q["name"].lower() in ("button", "shift"):
-                    pre.append(f"{safe(q['name'])} = {'1' if q['name'].lower() == 'button' else '0'}"
-                               f"  # {TODO}: PanelWorks passes only x, y")
-                    self.locals[q["name"].lower()] = safe(q["name"])
-            vb_params = keep
+            if new_api:
+                # VB (Button, Shift, X, Y) -> PanelWorks 1.0.4 (x, y, button, shift), VB's names
+                order = {"index": 0, "x": 1, "y": 2, "button": 3, "shift": 4}
+                vb_params = sorted((q for q in vb_params if q["name"].lower() in order),
+                                   key=lambda q: order[q["name"].lower()])
+            else:
+                # PanelWorks 1.0.3 passes only (x, y)
+                keep = [q for q in vb_params if q["name"].lower() in ("index", "x", "y")]
+                for q in vb_params:
+                    if q["name"].lower() in ("button", "shift"):
+                        pre.append(f"{safe(q['name'])} = {'1' if q['name'].lower() == 'button' else '0'}"
+                                   f"  # {TODO}: PanelWorks passes only x, y")
+                        self.locals[q["name"].lower()] = safe(q["name"])
+                vb_params = keep
         if is_event and ctl is None and event and event.lower() in ("unload", "queryunload"):
+            sets_cancel = any(re.match(r"(?:.*\bthen\s+)?\s*cancel\s*=", ln, re.I) for ln in p.lines)
             for q in vb_params:
-                pre.append(f"{safe(q['name'])} = 0  # {TODO}: setting {q['name']} doesn't "
-                           f"cancel the close in PanelWorks")
-                self.locals[q["name"].lower()] = safe(q["name"])
+                low = q["name"].lower()
+                if new_api and low == "cancel":
+                    pre.append(f"{safe(q['name'])} = 0  # True when returned keeps the form open")
+                    if sets_cancel:
+                        self.ret_expr = f"bool({safe(q['name'])})"
+                elif new_api and low == "unloadmode":
+                    pre.append(f"{safe(q['name'])} = 0  # vbFormControlMenu: PanelWorks doesn't say why")
+                else:
+                    pre.append(f"{safe(q['name'])} = 0  # {TODO}: setting {q['name']} doesn't "
+                               f"cancel the close in PanelWorks")
+                self.locals[low] = safe(q["name"])
             vb_params = []
         if is_event is True and isinstance(ctl, ControlInfo) and ctl.ptype == "Serial" \
                 and event == "DataArrival":
@@ -1414,10 +1438,14 @@ class Translator:
             pre.append(f"# {TODO}: was {ctl.name}_OnComm. This runs once per received line, "
                        f"which is in Line; CommEvent checks below no longer apply")
         if is_event and event == "KeyPress" and any(
-                re.match(r"\s*keyascii\s*=", ln, re.I) for ln in p.lines):
-            pre.append(f"# {TODO}: changing KeyAscii doesn't change or cancel the key in "
-                       f"PanelWorks; set the TextBox's Text in Change instead")
-            self.todos.append("KeyPress changes KeyAscii")
+                re.match(r"(?:.*\bthen\s+)?\s*keyascii\s*=", ln, re.I) for ln in p.lines):
+            if new_api:
+                ka = next((q["name"] for q in vb_params if q["name"].lower() == "keyascii"), "KeyAscii")
+                self.ret_expr = safe(ka)           # PanelWorks 1.0.4: the returned code is typed
+            else:
+                pre.append(f"# {TODO}: changing KeyAscii doesn't change or cancel the key in "
+                           f"PanelWorks; set the TextBox's Text in Change instead")
+                self.todos.append("KeyPress changes KeyAscii")
         for q in vb_params:
             py = safe(q["name"])
             self.locals[q["name"].lower()] = py
@@ -1447,6 +1475,8 @@ class Translator:
             em.emit("Form_Activate(f)  # VB ran this when the form first appeared")
         if p.kind in ("function", "property get"):
             em.emit("return _result")
+        elif self.ret_expr:
+            em.emit(f"return {self.ret_expr}")
         body = em.lines
         defname = pname
         if is_event is True and isinstance(ctl, ControlInfo):
@@ -1749,7 +1779,7 @@ class Translator:
         if k0 == "exit":
             what = t[1].low if n > 1 else ""
             if what in ("sub", "property"):
-                em.emit("return")
+                em.emit(f"return {self.ret_expr}" if getattr(self, "ret_expr", None) else "return")
             elif what == "function":
                 em.emit("return _result")
             elif what in ("for", "do"):
@@ -2060,7 +2090,19 @@ class Translator:
                 self.locals[low] = safe(lhs_t[0].text)     # implicit local (no Option Explicit)
                 lhs = Expr(safe(lhs_t[0].text))
         commport = self.commport
-        rhs = self.expr(rhs_t)
+        # Positions and sizes set in code were twips in VB. Numbers added or subtracted in such
+        # an assignment (Me.ScaleWidth - 480) become pixels (/15); factors (/ 2) stay as they are.
+        geom = bool(re.search(r"\.(?:Left|Top|Width|Height)$", lhs.text)) and \
+            lhs.text.startswith("f") and self.form is not None and self.form.scalemode != 3
+        self.twips_converted = 0
+        self.twips_mode = geom
+        try:
+            rhs = self.expr(rhs_t)
+        finally:
+            self.twips_mode = False
+        if geom and re.fullmatch(r"-?\d+", rhs.text):        # Text1.Width = 1215
+            rhs = Expr(str(int(round(int(rhs.text) / 15))), rhs.prec)
+            self.twips_converted += 1
         text = rhs.text
         if commport and lhs.text.endswith(".Port"):
             text = f'"COM" + CStr({text})'                      # MSComm1.CommPort = 3
@@ -2076,9 +2118,11 @@ class Translator:
         if m2 and not lhs.text.startswith("f."):
             self.todo(f"{m2.group(1)} isn't declared; treated as an array")
             lhs = Expr(f"{m2.group(1)}[{m2.group(2)}]")
-        if re.search(r"\.(?:Left|Top|Width|Height)$", lhs.text) and lhs.text.startswith("f") \
-                and self.form is not None and self.form.scalemode != 3 \
-                and not re.fullmatch(r"f\.\w+(?:\(\w+\))?\.(?:Left|Top|Width|Height)", rhs.text):
+        if geom and self.twips_converted:
+            self.twips_notes = getattr(self, "twips_notes", 0) + 1
+            em.emit(f"{lhs.text} = {text}  # twips numbers converted to pixels (/15)")
+            return
+        if geom and not re.fullmatch(r"f\.\w+(?:\(\w+\))?\.(?:Left|Top|Width|Height)", rhs.text):
             self.todo("VB measured this in twips; PanelWorks uses pixels (divide by 15)")
         em.emit(f"{lhs.text} = {text}")
 
@@ -2354,6 +2398,16 @@ class ExprParser:
             if op is None:
                 return left
             right = self.p_mod()
+            if getattr(self.tr, "twips_mode", False):             # twips -> pixels, see st_assign
+                for side in ("left", "right"):
+                    e = left if side == "left" else right
+                    if re.fullmatch(r"\d+", e.text) and int(e.text) >= 15:
+                        e = Expr(str(int(round(int(e.text) / 15))), e.prec)
+                        self.tr.twips_converted += 1
+                        if side == "left":
+                            left = e
+                        else:
+                            right = e
             both_str = left.is_str and right.is_str
             left = Expr(f"{wrap(left, 9)} {op} {wrap(right, 10)}", 9, is_str=both_str and op == "+")
 
@@ -2596,6 +2650,11 @@ class ExprParser:
                 raise Unsure("App")
             elif low == "err":
                 raise Unsure("Err used outside an On Error GoTo handler")
+            elif low == "screen" and tr.has_f and pw_member("Form", "MousePointer") and \
+                    self.peek() is not None and self.peek().text == "." and \
+                    self.peek(1) is not None and self.peek(1).low == "mousepointer":
+                self.i += 2                              # Screen.MousePointer -> the form's
+                return Expr("f.MousePointer", 14)
             elif low in ("screen", "printer", "clipboard", "forms"):
                 raise Unsure(f"{name} object isn't converted")
             elif low == "doevents":
@@ -2870,6 +2929,10 @@ def convert(paths, outdir, annotate=False, title=None, startup=None, native_font
                      + (f", {len(spec.get('menu', []))} menus" if spec.get("menu") else ""))
         items += [f"Not converted: {s}" for s in lc.skipped_items]
         items += lc.notes
+        if tr is not None and getattr(tr, "twips_notes", 0):
+            items.append(f"{tr.twips_notes} position/size line{'s' if tr.twips_notes != 1 else ''} "
+                         f"in code had their twips numbers divided by 15 (marked in {name}.py); "
+                         f"check they look right")
         todos = tr.todos if tr else ["code not converted"]
         if todos:
             items.append(f"{len(todos)} code line{'s' if len(todos) != 1 else ''} marked {TODO} "
