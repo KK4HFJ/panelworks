@@ -6,15 +6,25 @@
   "code": "main.py",
   "objects": {
     "VScroll1": {
-      "type": "Slider",
+      "type": "VScrollBar",
       "Left": 296,
       "Top": 112,
       "Width": 17,
       "Height": 233,
       "FontName": "Times New Roman",
+      "FontSize": 9
+    },
+    "StatusBar": {
+      "type": "StatusBar",
+      "Left": 0,
+      "Top": 346,
+      "Width": 314,
+      "Height": 17,
+      "FontName": "Times New Roman",
       "FontSize": 9,
-      "Orientation": "Vertical",
-      "Max": 32767
+      "Panels": [
+        ""
+      ]
     },
     "refreshbt": {
       "type": "CommandButton",

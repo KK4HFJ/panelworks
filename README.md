@@ -314,10 +314,10 @@ a traceback and logs the error in the event log; the app keeps running.
 | Type | Key properties | Methods | Events |
 |---|---|---|---|
 | Label | Caption, Alignment, AutoSize, WordWrap | | Click, DblClick |
-| CommandButton | Caption, Default, Cancel | Click (press it) | Click, GotFocus, LostFocus |
+| CommandButton | Caption, Default, Cancel, Picture | Click (press it) | Click, GotFocus, LostFocus |
 | TextBox | Text, Locked, PasswordChar, SelText, SelStart, SelLength, MaxLength, MultiLine, ScrollBars | Clear | Change, KeyPress, KeyDown, KeyUp, GotFocus, LostFocus |
-| CheckBox | Caption, Value (0/1) | | Click |
-| OptionButton | Caption, Value, Group | | Click |
+| CheckBox | Caption, Value (0/1), Picture | | Click |
+| OptionButton | Caption, Value, Group, Picture | | Click |
 | ListBox | List, ListIndex, ListCount, Text, Sorted, NewIndex, MultiSelect, Selected | AddItem, RemoveItem, Clear | Click, DblClick |
 | ComboBox | List, ListIndex, ListCount, Text, Sorted, NewIndex | AddItem, Clear | Click, Change |
 | Frame | Caption; contents move, hide and disable with it; its OptionButtons form their own group | | Click |
@@ -325,6 +325,8 @@ a traceback and logs the error in the event log; the app keeps running.
 | Shape | Shape (Oval/Rectangle), FillColor, BorderColor | | Click |
 | ProgressBar | Value, Max | | |
 | Slider | Min, Max, Value, SmallChange, LargeChange, TickFrequency, Orientation | | Change, Scroll |
+| HScrollBar, VScrollBar | Min, Max, Value, SmallChange, LargeChange | | Change, Scroll, GotFocus, LostFocus |
+| StatusBar | Panels (text, or [Time] [Date] [Caps] [Num]), Text; docks along the bottom | SetPanel, Panel | PanelClick(index), PanelDblClick(index) |
 | Gauge | Min, Max, Value, Units, Title, Decimals, Zones, Interactive | | Change, Scroll, Click |
 | SegmentDisplay | Value, Text, Digits, Decimals, Style (LED/LCD/LCD Reverse), OnColor, OffColor, LeadingZeros, Alignment, Slant | | Click |
 | PictureBox | Picture, AutoSize, Stretch, ScaleLeft/Top/Width/Height, ForeColor, FillColor, DrawWidth, CurrentX/Y | Cls, Line, LineTo, Circle, PSet, Polygon, Print, PaintPicture, Scale | Click, DblClick, MouseDown, MouseUp, MouseMove (all with x, y; optionally button, shift) |

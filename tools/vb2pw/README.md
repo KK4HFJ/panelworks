@@ -38,7 +38,10 @@ written: `pw_types.json` is exported from PanelWorks itself (`make_pw_types.py` 
 | Label, CommandButton, TextBox, CheckBox, OptionButton, ListBox, ComboBox, Frame, Timer, PictureBox, Shape | same |
 | Image | PictureBox, no border |
 | Line | thin Shape (horizontal/vertical) |
-| HScrollBar, VScrollBar, Slider | Slider |
+| HScrollBar, VScrollBar | HScrollBar, VScrollBar (a Slider before PanelWorks 1.0.4) |
+| Slider | Slider |
+| StatusBar (COMCTL32/MSCOMCTL), its panels; `Panels(i).Text`, `SimpleText` | StatusBar (1.0.4); `SetPanel(i, ...)`, `Panel(i)`, `Text` |
+| Graphical CommandButton, CheckBox, OptionButton (Style 1, Picture) | Picture (1.0.4), the image saved beside the form |
 | ProgressBar | ProgressBar |
 | MSComm | Serial (DataArrival per line instead of OnComm) |
 | SSTab, TabStrip | TabStrip |
@@ -75,6 +78,9 @@ on. It reads which version it's converting for from `pw_types.json`. On 1.0.4:
 - `Cancel = 1` in Form_Unload/QueryUnload works: the procedure ends `return bool(Cancel)`.
 - MouseDown/Up/Move keep VB's Button and Shift, as `(x, y, Button, Shift)`.
 - `Screen.MousePointer = vbHourglass` sets the form's pointer.
+
+In a form's code, `Caption = "..."` and the like (VB's implicit `Me.`) set the form's own
+Caption, BackColor, MousePointer, WindowState or Enabled.
 
 ## What needs a person
 

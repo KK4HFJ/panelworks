@@ -17,7 +17,7 @@ def test(f, ok, step, boxes):
     def scroll():
         f.hsbDamping.Value = 60
         f.fire("hsbDamping", "Change")
-        ok("HScrollBar -> Slider Change", f.lblDamping.Caption == "Damping: 60", f.lblDamping.Caption)
+        ok("HScrollBar -> HScrollBar, Change", f.hsbDamping.Type == "HScrollBar" and f.lblDamping.Caption == "Damping: 60", f.lblDamping.Caption)
 
     def tab():
         f.tabMain.Tab = 1

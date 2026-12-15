@@ -44,12 +44,14 @@ except ImportError:
 GRID = 10           # dot spacing
 SNAP = 5            # move/resize snap
 VISUAL_ORDER = ["Label", "CommandButton", "TextBox", "CheckBox", "OptionButton",
-                "ListBox", "ComboBox", "Frame", "TabStrip", "Shape", "ProgressBar", "Slider", "Gauge", "SegmentDisplay", "PictureBox", "Chart", "Grid", "AlarmPanel"]
+                "ListBox", "ComboBox", "Frame", "TabStrip", "Shape", "ProgressBar", "Slider", "Gauge", "SegmentDisplay", "PictureBox", "Chart", "Grid", "AlarmPanel",
+                "HScrollBar", "VScrollBar", "StatusBar"]          # 1.0.4: last, so the book's toolbox is unchanged above them
 NONVISUAL_ORDER = ["Timer", "MQTT", "Watchdog", "Serial", "Modbus", "SNMP", "NUT", "WebRequest", "Data", "InfluxDB", "Alarms"]
 PREFIX = {"Label": "Label", "CommandButton": "Command", "TextBox": "Text", "CheckBox": "Check",
           "OptionButton": "Option", "ListBox": "List", "ComboBox": "Combo", "Shape": "Shape",
           "ProgressBar": "Progress", "Slider": "Slider", "Gauge": "Gauge", "PictureBox": "Picture", "Chart": "Chart", "Frame": "Frame", "Grid": "Grid", "Data": "Data", "Timer": "Timer", "MQTT": "MQTT",
-          "Serial": "Serial", "Modbus": "Modbus", "SNMP": "SNMP", "Alarms": "Alarms", "AlarmPanel": "AlarmPanel", "SegmentDisplay": "seg", "WebRequest": "web", "TabStrip": "tab", "InfluxDB": "Influx", "NUT": "nut", "Watchdog": "wd"}
+          "Serial": "Serial", "Modbus": "Modbus", "SNMP": "SNMP", "Alarms": "Alarms", "AlarmPanel": "AlarmPanel", "SegmentDisplay": "seg", "WebRequest": "web", "TabStrip": "tab", "InfluxDB": "Influx", "NUT": "nut", "Watchdog": "wd",
+          "HScrollBar": "HScroll", "VScrollBar": "VScroll", "StatusBar": "StatusBar"}
 ENUMS = {"Alignment": ["Left", "Center", "Right"], "Shape": ["Oval", "Rectangle"],
          "Orientation": ["Horizontal", "Vertical"], "Style": ["LED", "LCD", "LCD Reverse"],
          "Method": ["GET", "POST", "PUT"]}
@@ -59,7 +61,8 @@ EVENT_ARGS = {"KeyPress": "key_ascii", "MessageArrived": "topic, payload, retain
               "WebhookResponse": "data", "WebhookError": "message", "Error": "message",
               "MqttError": "message", "DataArrival": "line", "Logged": "row",
               "LinkDown": "name, label", "LinkUp": "name, label, seconds_down",
-              "KeyDown": "key_code, shift", "KeyUp": "key_code, shift"}
+              "KeyDown": "key_code, shift", "KeyUp": "key_code, shift",
+              "PanelClick": "index", "PanelDblClick": "index"}
 EVENT_HELP = {"Scroll": "is being moved (dragged)",
               "MouseDown": "is pressed (x, y in its Scale units)",
               "MouseUp": "is released", "MouseMove": "is dragged (mouse button held)",
@@ -75,7 +78,9 @@ EVENT_HELP = {"Scroll": "is being moved (dragged)",
               "LinkDown": "loses a link (MQTT, Modbus, Serial...) for 5 s", "LinkUp": "gets a lost link back",
               "KeyDown": "has a key pressed (VB key code, shift: 1 Shift 2 Ctrl 4 Alt)",
               "KeyUp": "has a key released", "Resize": "changes size",
-              "QueryUnload": "is about to close (return True to stay open)"}
+              "QueryUnload": "is about to close (return True to stay open)",
+              "PanelClick": "has a panel clicked (index: 1 is the first)",
+              "PanelDblClick": "has a panel double-clicked (index: 1 is the first)"}
 
 
 def rename_in_code(text, old, new, events):

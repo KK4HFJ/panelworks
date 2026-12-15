@@ -10,9 +10,8 @@ Run it:  `python -m panelworks main.json`  (or open it in the designer: `python 
 
 ## Form main  (main.json, main.py)
 
-- 5 controls converted
+- 6 controls converted
 - Not converted: `Post1` (MFW.Post): no PanelWorks equivalent
-- Not converted: `StatusBar` (ComctlLib.StatusBar): no PanelWorks equivalent
 - 13 code lines marked TODO(vb2pw) in main.py:
   - calls the Windows API function InternetOpen (Declare in modWinInet)
   - calls the Windows API function InternetConnect (Declare in modWinInet)
@@ -24,14 +23,12 @@ Run it:  `python -m panelworks main.json`  (or open it in the designer: `python 
   - calls the Windows API function InternetCloseHandle (Declare in modWinInet)
   - Controls.Add/Remove (controls made at run time) isn't converted
   - Post1 wasn't converted (MFW.Post: no PanelWorks equivalent)
-  - StatusBar wasn't converted (ComctlLib.StatusBar: no PanelWorks equivalent)
+  - StatusBar Panels: only .Panels(i).Text converts (SetPanel(i, text) / Panel(i))
   - Screen object isn't converted
 
 ## Form newToot  (newToot.json, newToot.py)
 
 - 4 controls converted
-- `SendToot`: MouseIcon (a custom mouse pointer image) isn't carried over
-- `SendToot`: Picture (an image on a button or check box) isn't carried over
 - 8 code lines marked TODO(vb2pw) in newToot.py:
   - calls the Windows API function InternetOpen (Declare in modWinInet)
   - calls the Windows API function InternetConnect (Declare in modWinInet)

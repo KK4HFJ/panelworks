@@ -602,9 +602,53 @@ class Label(ColorMixin, Control):
                               justify=a.lower())
 
 
-class CommandButton(ColorMixin, Control):
+def load_picture(form, path, name="picture"):
+    """A PhotoImage for an image file; a relative path is beside the form file. Pillow reads
+    any format and is used when installed; without it PNG and GIF work."""
+    full = path
+    if not os.path.isabs(path):
+        fp = getattr(form, "path", None)
+        full = os.path.join(os.path.dirname(os.path.abspath(fp)) if fp else os.getcwd(), path)
+    if not os.path.isfile(full):
+        raise FileNotFoundError(f"{name}: no picture file {path!r}")
+    try:
+        from PIL import Image, ImageTk
+        return ImageTk.PhotoImage(Image.open(full), master=form.root)
+    except ImportError:
+        pass
+    except Exception:                                    # a broken Pillow: plain Tk below
+        pass
+    try:
+        return tk.PhotoImage(master=form.root, file=full)
+    except tk.TclError:
+        raise ValueError(f"{name}: can't read {os.path.basename(full)}. Without the Pillow library "
+                         "only PNG and GIF work; for JPEG and other formats install it with: "
+                         + install_command("pillow", "pictures")) from None
+
+
+class PictureMixin:
+    """Picture on a CommandButton, CheckBox or OptionButton (VB's graphical buttons): an
+    image file shown with the caption, above it on a button, left of it otherwise. A
+    relative path is beside the form. "" (the default) shows none, exactly as before 1.0.4."""
+    PICTURE_SIDE = "left"
+
+    def get_Picture(self): return getattr(self, "_picture", "")
+    def set_Picture(self, v):
+        v = str(v or "").strip()
+        object.__setattr__(self, "_picture", v)          # kept even if the file is missing
+        if not v:
+            object.__setattr__(self, "_photo", None)
+            self.widget.configure(image="", compound="none")
+            return
+        photo = load_picture(self._form, v, self.Name)
+        object.__setattr__(self, "_photo", photo)        # Tk shows nothing if it's collected
+        self.widget.configure(image=photo, compound=self.PICTURE_SIDE)
+
+
+class CommandButton(PictureMixin, ColorMixin, Control):
     TYPE = "CommandButton"
     EVENTS = ("Click", "GotFocus", "LostFocus")
+    PICTURE_SIDE = "top"                                 # as VB drew a graphical button
 
     def create(self, parent):
         return tk.Button(parent, text=self.Name, command=lambda: self.fire("Click"))
@@ -946,7 +990,7 @@ class TextBox(ColorMixin, Control):
     def m_Clear(self): self.set_Text("") if self.get_MultiLine() else self._var.set("")
 
 
-class CheckBox(ColorMixin, Control):
+class CheckBox(PictureMixin, ColorMixin, Control):
     TYPE = "CheckBox"
     EVENTS = ("Click",)
 
@@ -966,7 +1010,7 @@ class CheckBox(ColorMixin, Control):
             self.fire("Click")                               # VB fires Click on code changes
 
 
-class OptionButton(ColorMixin, Control):
+class OptionButton(PictureMixin, ColorMixin, Control):
     """Radio button. Buttons sharing a Group are mutually exclusive."""
     TYPE = "OptionButton"
     EVENTS = ("Click",)
@@ -2179,6 +2223,7 @@ _optional(["MQTT"], "paho-mqtt", "mqtt", _load_mqtt)      # MQTT control + JSON 
 from . import chart as _chart  # noqa: F401,E402  (Chart control)
 from . import picture as _picture  # noqa: F401,E402  (PictureBox control)
 from . import slider as _slider  # noqa: F401,E402  (Slider control)
+from . import vbcontrols as _vbcontrols  # noqa: F401,E402  (HScrollBar, VScrollBar, StatusBar)
 from . import gauge as _gauge  # noqa: F401,E402  (Gauge control)
 from . import alarms as _alarms  # noqa: F401,E402  (Alarms + AlarmPanel)
 from . import segdisplay as _segdisplay  # noqa: F401,E402  (SegmentDisplay)

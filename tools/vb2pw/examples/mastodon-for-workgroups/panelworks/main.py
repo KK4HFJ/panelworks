@@ -19,10 +19,10 @@ TITLE = "Mastodon 3.11 for Workgroups"
 
 
 def SetStatus(f, status):
-    # HAND-FIXED: VB wrote to a StatusBar panel; PanelWorks has no StatusBar, so a Label
-    # along the bottom of the form takes its place. update_idletasks repaints it while the
-    # request below keeps the form busy, as the StatusBar did in VB.
-    f.StatusLabel.Caption = status
+    # HAND-FIXED: VB kept the Panel that StatusBar.Panels.Add() returned and set its Text.
+    # PanelWorks' StatusBar has no Panels collection; its first panel is its Text.
+    # update_idletasks repaints it while the request below keeps the form busy.
+    f.StatusBar.Text = status
     f.root.update_idletasks()
 
 
@@ -61,8 +61,8 @@ def loadTimeline(f):
     SetStatus(f, "Rendering...")
 
     # HAND-FIXED: VB made one Post UserControl per toot at run time (Controls.Add) and moved
-    # them all with its own scroll bar. PanelWorks has neither UserControls nor Controls.Add,
-    # so every toot goes into one read-only, scrolling TextBox instead.
+    # them all with VScroll1. PanelWorks has neither UserControls nor Controls.Add, so every
+    # toot goes into one read-only, scrolling TextBox instead, and VScroll1 went.
     # JsonBag's JB.Item(counter).Item("account").Item("acct") is posts[i]["account"]["acct"].
     lines = []
     for post in posts[:20]:
@@ -100,8 +100,8 @@ def refreshbt_Click(f):
 
 
 def Form_Load(f):
-    # HAND-FIXED: the Post1 demo control, the StatusBar panel and the scroll bar set-up
-    # are gone with the controls they set up.
+    # HAND-FIXED: the Post1 demo control and the scroll bar set-up are gone with the
+    # controls they set up; the StatusBar converted with one panel, so it needs no set-up.
     SetStatus(f, "Press Refresh to read your home timeline")
 
 

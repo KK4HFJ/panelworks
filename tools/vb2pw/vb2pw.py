@@ -274,7 +274,8 @@ CONTROL_MAP = {
     "vb.checkbox": "CheckBox", "vb.optionbutton": "OptionButton", "vb.listbox": "ListBox",
     "vb.combobox": "ComboBox", "vb.frame": "Frame", "vb.shape": "Shape", "vb.line": "Shape",
     "vb.timer": "Timer", "vb.picturebox": "PictureBox", "vb.image": "PictureBox",
-    "vb.hscrollbar": "Slider", "vb.vscrollbar": "Slider",
+    "vb.hscrollbar": "HScrollBar", "vb.vscrollbar": "VScrollBar",      # Slider before 1.0.4
+    "mscomctllib.statusbar": "StatusBar", "comctllib.statusbar": "StatusBar",
     "mscomctllib.progressbar": "ProgressBar", "comctllib.progressbar": "ProgressBar",
     "mscomctllib.slider": "Slider", "comctllib.slider": "Slider",
     "mscommlib.mscomm": "Serial",
@@ -292,8 +293,8 @@ UNSUPPORTED = {
     "vb.drivelistbox": "use tkinter.filedialog", "vb.dirlistbox": "use tkinter.filedialog",
     "vb.filelistbox": "use tkinter.filedialog",
     "vb.ole": "no equivalent", "mscomctllib.imagelist": "no equivalent (pictures are files)",
-    "mscomctllib.toolbar": "use CommandButtons or the menu", "mscomctllib.statusbar":
-    "use a Label along the bottom", "mscomctllib.treeview": "no equivalent yet",
+    "mscomctllib.toolbar": "use CommandButtons or the menu",
+    "mscomctllib.treeview": "no equivalent yet",
     "mscomctllib.listview": "use the Grid control", "mscomct2.dtpicker": "use a TextBox",
     "mscomct2.updown": "use a Slider or two CommandButtons", "mscomct2.animation": "no equivalent",
     "vb.spinbutton": "use a Slider or two CommandButtons", "vb.mciwnd": "no media player control",
@@ -580,6 +581,10 @@ class LayoutConverter:
         idx = node.get("Index")
         key = f"{node.name}({idx})" if idx is not None else node.name
         ptype = CONTROL_MAP.get(cls)
+        if ptype in ("HScrollBar", "VScrollBar") and PW and ptype not in PW:
+            ptype = "Slider"                       # PanelWorks before 1.0.4
+        if ptype == "StatusBar" and PW and ptype not in PW:
+            ptype = None                           # before 1.0.4: reported, use a Label
         lname = node.name.lower()
         if ptype is None:
             reason = UNSUPPORTED.get(cls, "no PanelWorks equivalent")
@@ -640,10 +645,18 @@ class LayoutConverter:
             proper = {p.lower(): p for p in PW.get(ptype, {}).get("set", [])}.get(k)
             if k in PICTURE_PROPS and (proper or ptype == "PictureBox"):
                 continue                              # the type's handler dealt with it
+            if k == "mouseicon" and node.get("MousePointer", 0) != 99:
+                continue                              # VB used it only with MousePointer 99
+            if k == "picture" and ptype in ("CommandButton", "CheckBox", "OptionButton") and \
+                    node.get("Style", 0) != 1:
+                continue                              # VB showed it only with Style 1 (Graphical)
             if proper:                                # PanelWorks has it: carry it over
                 if k not in o:
                     o[proper] = flag(val) if k in FLAG_PROPS else val
                 continue
+            if k == "style" and val == 1 and ptype in ("CommandButton", "CheckBox", "OptionButton") \
+                    and pw_has(ptype, "Picture"):
+                continue                              # Graphical: its Picture carries the look
             if (k == "style" and val == 0) or (k == "scrollbars" and val == 0) or \
                     (k in FLAG_PROPS and not flag(val)) or (k == "multiselect" and val == 0):
                 continue
@@ -711,6 +724,7 @@ class LayoutConverter:
         self.note(f"`{n.name}` was a RichTextBox; it's now a plain TextBox (no formatting)")
 
     def c_checkbox(self, n, o, u, origin):
+        self._graphical(n, o)
         v = n.get("Value", 0)
         if v == 2:
             self.note(f"`{n.name}` was grayed (Value 2); PanelWorks CheckBoxes are 0 or 1")
@@ -718,6 +732,7 @@ class LayoutConverter:
             o["Value"] = 1
 
     def c_optionbutton(self, n, o, u, origin):
+        self._graphical(n, o)
         if n.has("Value") and flag(n.get("Value")):
             o["Value"] = True
 
@@ -827,11 +842,66 @@ class LayoutConverter:
         if "Max" not in o:
             o["Max"] = 32767 if n.cls.lower().endswith("scrollbar") else 10
 
+    def _scrollbar(self, n, o, vertical):
+        if not pw_has("VScrollBar", "Value"):          # PanelWorks before 1.0.4: a Slider
+            return self._slider(n, o, vertical)
+        for k in ("Min", "Max", "Value", "SmallChange", "LargeChange"):
+            if n.has(k):
+                o[k] = n.get(k)
+
     def c_hscrollbar(self, n, o, u, origin):
-        self._slider(n, o, False)
+        self._scrollbar(n, o, False)
 
     def c_vscrollbar(self, n, o, u, origin):
-        self._slider(n, o, True)
+        self._scrollbar(n, o, True)
+
+    def c_statusbar(self, n, o, u, origin):
+        """COMCTL32's StatusBar: panels from its Panels block. Styles: 0 text, 1 Caps, 2 Num,
+        5 Time, 6 Date; 3 Ins, 4 Scroll and 7 Kana have no PanelWorks panel."""
+        if n.get("Style", 0) == 1:                       # sbrSimple: one panel, SimpleText
+            o["Panels"] = [str(n.get("SimpleText", "") or "")]
+            return
+        grp = n.groups.get("panels", {})
+        auto = {1: "[Caps]", 2: "[Num]", 5: "[Time]", 6: "[Date]"}
+        panels = []
+        for i in range(1, int(grp.get("numpanels", 1) or 1) + 1):
+            p = grp.get(f"panel{i}", {})
+            style = int(p.get("style", 0) or 0)
+            if style in auto:
+                panels.append(auto[style])
+            else:
+                if style:
+                    self.note(f"`{n.name}` panel {i}: style {style} (Ins, Scroll or Kana) "
+                              f"isn't a PanelWorks panel; it's plain text")
+                panels.append(str(p.get("text", "") or ""))
+        o["Panels"] = panels or [""]
+        if n.has("Align") and n.get("Align") not in (2,):
+            self.note(f"`{n.name}`: a StatusBar always sits along the bottom in PanelWorks")
+
+    def _graphical(self, n, o):
+        """VB shows a CommandButton's, CheckBox's or OptionButton's Picture only when its
+        Style is 1 (Graphical); with Style 0 VB ignored it, so it's left out here too."""
+        pic = n.get("Picture")
+        if not isinstance(pic, FrxRef) or n.get("Style", 0) != 1:
+            return
+        if not pw_has(CONTROL_MAP.get(n.cls.lower(), ""), "Picture"):
+            self.note(f"`{n.name}`: its picture isn't carried over (PanelWorks 1.0.4 shows them)")
+            return
+        got = self.frx.picture(pic)
+        if not got:
+            self.note(f"`{n.name}`: its picture couldn't be read from {pic.file}; set Picture by hand")
+            return
+        ext, data = got
+        fname = f"{n.name}.{ext}"
+        self.pictures[fname] = data
+        o["Picture"] = fname
+        if ext in ("bmp", "jpg", "ico", "wmf"):
+            self.note(f"`{n.name}`: picture saved as {fname}. PanelWorks shows {ext.upper()} "
+                      f"with Pillow installed (pip install pillow)"
+                      + ("; WMF needs converting to PNG" if ext == "wmf" else ""))
+
+    def c_commandbutton(self, n, o, u, origin):
+        self._graphical(n, o)
 
     def c_slider(self, n, o, u, origin):
         self._slider(n, o, n.get("Orientation", 0) == 1)
@@ -2109,7 +2179,8 @@ class Translator:
             low = lhs_t[0].low
             if low not in self.locals and low not in self.module_vars and low not in self.consts \
                     and (self.proc_key(), low) not in self.statics \
-                    and not self.is_control(low) and not self.module_sym(low):
+                    and not self.is_control(low) and not self.module_sym(low) \
+                    and not self.form_member(low):
                 self.locals[low] = safe(lhs_t[0].text)     # implicit local (no Option Explicit)
                 lhs = Expr(safe(lhs_t[0].text))
         commport = self.commport
@@ -2131,6 +2202,12 @@ class Translator:
             text = f'"COM" + CStr({text})'                      # MSComm1.CommPort = 3
         if re.search(r"\.(?:Fill|Back|Fore|Border|Needle|On|Off)Color$", lhs.text) and not rhs.color_ok:
             text = f"VBColor({text})"
+        m = re.fullmatch(r"f\.(\w+)\.Panel\((.+)\)", lhs.text)
+        if m and self.form is not None and getattr(
+                self.form.controls.get(m.group(1).lower()), "ptype", None) == "StatusBar":
+            # StatusBar1.Panels(2).Text = "..."
+            em.emit(f"f.{m.group(1)}.SetPanel({m.group(2)}, {text})")
+            return
         m = re.fullmatch(r"(.+)\.Value", lhs.text)
         if m and self.last_ctype == "CommandButton":
             em.emit(f"{m.group(1)}.Click()  # was .Value = {rhs.text}")
@@ -2297,6 +2374,17 @@ class Translator:
             if mname != self.name and low in tr.declares:
                 return mname
         return None
+
+    # VB code in a form can leave out "Me.": Caption = "x" sets the form's caption.
+    IMPLICIT_FORM = ("caption", "backcolor", "mousepointer", "windowstate", "enabled")
+
+    def form_member(self, low):
+        """The form property a bare name means in a form's code (Caption -> f.Caption), or None.
+        Only names VB programs use this way, and only when nothing local has that name."""
+        if not self.has_f or low not in self.IMPLICIT_FORM or low in self.locals or \
+                low in self.module_vars:
+            return None
+        return pw_member("Form", low)
 
     def module_sym(self, low):
         for mname, tr in self.project.module_tr.items():
@@ -2630,6 +2718,8 @@ class ExprParser:
             elif low in tr.locals:
                 text = tr.locals[low]
                 kind = "array" if low in tr.local_arrays else "value"
+            elif tr.form_member(low) and not (self.peek() is not None and self.peek().text == "("):
+                text, kind = f"f.{tr.form_member(low)}", "value"     # Caption = ... (Me. left out)
             elif low == "err" and "err" in tr.locals:
                 text, kind = "Err", "value"
             elif low in tr.module_vars:
@@ -2791,6 +2881,22 @@ class ExprParser:
                 text += ".objects"
                 kind = "value"
                 continue
+            if ctype == "StatusBar" and mlow == "simpletext":     # VB's one-panel text
+                text += ".Text"
+                kind = "value"
+                continue
+            if ctype == "StatusBar" and mlow == "panels":          # .Panels(i).Text
+                a = self.take_call()
+                nxt, nxt2 = self.peek(), self.peek(1)
+                if a and len(a) == 1 and nxt is not None and nxt.text == "." and \
+                        nxt2 is not None and nxt2.low == "text":
+                    self.i += 2
+                    text += f".Panel({a[0].text})"
+                    kind = "value"
+                    tr.last_ctype = "StatusBar"
+                    continue
+                raise Unsure("StatusBar Panels: only .Panels(i).Text converts "
+                             "(SetPanel(i, text) / Panel(i))")
             if kind == "ctlarray" and mlow in ("count", "ubound", "lbound"):
                 text += "." + {"count": "Count", "ubound": "UBound", "lbound": "LBound"}[mlow]
                 kind = "value"

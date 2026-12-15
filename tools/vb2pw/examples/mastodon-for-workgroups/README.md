@@ -47,7 +47,8 @@ modern HTTPS. This one talks to the server directly.
 ## What converted by itself
 
 - All three forms' layouts: positions, sizes, fonts, frames, the multi-line text box, the
-  Default button on the sign-in form, the Toot! button's tooltip, the combo box.
+  Default button on the sign-in form, the Toot! button's tooltip, the combo box, and (with
+  PanelWorks 1.0.4) the StatusBar and the VScrollBar.
 - All the event code that didn't touch Windows: the 500-character counter that turns red
   and disables Toot!, the visibility list, the hourglass pointer, showing and unloading
   forms, the sign-in form's Save and Cancel. `loginform.py` needed no changes except its
@@ -62,10 +63,9 @@ modern HTTPS. This one talks to the server directly.
 | `modURLUtils.bas`: `UrlEscape` from shlwapi.dll | Windows API | Not needed: the toot goes as JSON |
 | `JsonBag.cls`: 1,191-line JSON class | Class modules aren't converted | Python's `json`, which WebRequest already uses: `JB.Item(1).Item("account").Item("acct")` is `posts[0]["account"]["acct"]` |
 | `modConfig.bas`: `GetPrivateProfileString` | Windows API | Python's `configparser`, same `mastodon.ini` |
-| `Post.ctl` UserControl, one per toot, made at run time with `Controls.Add`, moved by a VScrollBar | PanelWorks has no UserControls or `Controls.Add` | One read-only, scrolling multi-line TextBox |
-| `ComctlLib.StatusBar` | PanelWorks has no StatusBar | A Label along the bottom |
+| `Post.ctl` UserControl, one per toot, made at run time with `Controls.Add`, moved by a VScrollBar | PanelWorks has no UserControls or `Controls.Add` | One read-only, scrolling multi-line TextBox; the (converted) VScrollBar removed |
+| `StatusBar.Panels.Clear` / `Panels.Add()`, then the Panel's `.Text` | The StatusBar converts (1.0.4), but not its `Panels` collection | `f.StatusBar.Text = status` |
 | HTTP Debug button | Its form (`HTTP.Frm`) was a Microsoft sample outside the repository | Removed |
-| Picture and MouseIcon on the Toot! button | PanelWorks buttons have no pictures | Dropped (the report says so) |
 
 ## Fixed while we were in there
 
@@ -94,19 +94,23 @@ The example's job was to find these. Fixed now in vb2pw:
 - A missing `Caption` (VB leaves empty captions out of the .frm) showed the control's name:
   "buttonframe" on the frame, "loginform" on the window.
 - `vbWindowText` and VB's other system colours weren't defined.
-- The Toot! button's lost picture wasn't in the report.
+- The Toot! button has a Picture and a MouseIcon in the .frm, but its Style is 0 and its
+  MousePointer isn't 99, so VB never showed either. vb2pw now leaves them out quietly, as VB
+  did, and carries pictures over for graphical (Style 1) buttons.
 - A control named like one of the form's own attributes (`code`, `path`, `main`, `web`...)
   would have been unreachable as `f.name`; the converter writes `f["name"]` for those.
 - The report showed a missing file by its full path on the converting computer.
 
-Found in PanelWorks (see ROADMAP.md):
+Found in PanelWorks (see ROADMAP.md). Most went into **1.0.4**:
 
-- **No scroll bar control.** VB's HScrollBar and VScrollBar become a Slider, and a vertical
-  Slider 17 pixels wide (a scroll bar's width) shows only its number, no trough.
-- **No StatusBar**, one of the most-used VB common controls.
+- **No scroll bar control.** VB's HScrollBar and VScrollBar became a Slider, and a vertical
+  Slider 17 pixels wide (a scroll bar's width) shows only its number, no trough. 1.0.4 added
+  HScrollBar and VScrollBar, and vb2pw converts to them.
+- **No StatusBar**, one of the most-used VB common controls. 1.0.4 added it, and vb2pw
+  converts it with its panels. Its `Panels` collection (`Panels.Add()`) is still a hand fix.
+- **No pictures on buttons.** 1.0.4 added Picture to CommandButton, CheckBox and OptionButton.
 - **No UserControls, and no `Controls.Add`** for controls made at run time (control arrays'
-  `Load` does work).
-- **No pictures on buttons.**
+  `Load` does work). Still open: bigger design work, for 1.1 or later.
 - **A WebRequest `Body` fills in `${NAME}` from the environment**, even text set from code.
   A toot that said `${HOME}` would have gone out with a folder name in it. Fixed in
   PanelWorks 1.0.4, additively so the book's examples keep working: `Fetch(url, body)` sends

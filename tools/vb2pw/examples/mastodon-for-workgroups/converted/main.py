@@ -127,10 +127,9 @@ def Form_Load(f):
     global statusPanel
     # TODO(vb2pw): Post1 wasn't converted (MFW.Post: no PanelWorks equivalent)  VB: Post1.Visible = False ' post1 is used to demo in the form editor
     f.Post1.Visible = False  # post1 is used to demo in the form editor
-    # TODO(vb2pw): StatusBar wasn't converted (ComctlLib.StatusBar: no PanelWorks equivalent)  VB: StatusBar.Panels.Clear ' clear default panels
-    f.StatusBar.Panels.Clear()  # clear default panels
-    # TODO(vb2pw): StatusBar wasn't converted (ComctlLib.StatusBar: no PanelWorks equivalent)  VB: Set statusPanel = StatusBar.Panels.Add()
-    statusPanel = f.StatusBar.Panels.Add
+    # TODO(vb2pw): StatusBar Panels: only .Panels(i).Text converts (SetPanel(i, text) / Panel(i))  VB: StatusBar.Panels.Clear ' clear default panels
+    # clear default panels
+    # TODO(vb2pw): StatusBar Panels: only .Panels(i).Text converts (SetPanel(i, text) / Panel(i))  VB: Set statusPanel = StatusBar.Panels.Add()
 
     # set up scrollbad TODO: make math better
     f.VScroll1.Min = 0

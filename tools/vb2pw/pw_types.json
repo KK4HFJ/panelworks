@@ -14,6 +14,7 @@
    "Height",
    "Index",
    "Left",
+   "Picture",
    "TabPage",
    "Tag",
    "ToolTipText",
@@ -37,6 +38,7 @@
    "ForeColor",
    "Height",
    "Left",
+   "Picture",
    "TabPage",
    "Tag",
    "ToolTipText",
@@ -117,6 +119,7 @@
    "Height",
    "Index",
    "Left",
+   "Picture",
    "TabPage",
    "Tag",
    "ToolTipText",
@@ -142,6 +145,7 @@
    "ForeColor",
    "Height",
    "Left",
+   "Picture",
    "TabPage",
    "Tag",
    "ToolTipText",
@@ -404,6 +408,58 @@
    "Width"
   ]
  },
+ "HScrollBar": {
+  "events": [
+   "Change",
+   "Scroll",
+   "GotFocus",
+   "LostFocus"
+  ],
+  "get": [
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Index",
+   "LargeChange",
+   "Left",
+   "Max",
+   "Min",
+   "SmallChange",
+   "TabPage",
+   "Tag",
+   "ToolTipText",
+   "Top",
+   "Type",
+   "Value",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "LargeChange",
+   "Left",
+   "Max",
+   "Min",
+   "SmallChange",
+   "TabPage",
+   "Tag",
+   "ToolTipText",
+   "Top",
+   "Value",
+   "Visible",
+   "Width"
+  ]
+ },
  "Label": {
   "events": [
    "Click",
@@ -560,6 +616,7 @@
    "Height",
    "Index",
    "Left",
+   "Picture",
    "TabPage",
    "Tag",
    "ToolTipText",
@@ -584,6 +641,7 @@
    "Group",
    "Height",
    "Left",
+   "Picture",
    "TabPage",
    "Tag",
    "ToolTipText",
@@ -873,6 +931,52 @@
    "Width"
   ]
  },
+ "StatusBar": {
+  "events": [
+   "PanelClick",
+   "PanelDblClick"
+  ],
+  "get": [
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Index",
+   "Left",
+   "Panels",
+   "TabPage",
+   "Tag",
+   "Text",
+   "ToolTipText",
+   "Top",
+   "Type",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Panel",
+   "Refresh",
+   "SetFocus",
+   "SetPanel"
+  ],
+  "set": [
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Left",
+   "Panels",
+   "TabPage",
+   "Tag",
+   "Text",
+   "ToolTipText",
+   "Top",
+   "Visible",
+   "Width"
+  ]
+ },
  "TabStrip": {
   "events": [
    "Click"
@@ -1003,6 +1107,58 @@
    "Enabled",
    "Interval",
    "Tag"
+  ]
+ },
+ "VScrollBar": {
+  "events": [
+   "Change",
+   "Scroll",
+   "GotFocus",
+   "LostFocus"
+  ],
+  "get": [
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "Index",
+   "LargeChange",
+   "Left",
+   "Max",
+   "Min",
+   "SmallChange",
+   "TabPage",
+   "Tag",
+   "ToolTipText",
+   "Top",
+   "Type",
+   "Value",
+   "Visible",
+   "Width"
+  ],
+  "methods": [
+   "Refresh",
+   "SetFocus"
+  ],
+  "set": [
+   "Enabled",
+   "FontBold",
+   "FontName",
+   "FontSize",
+   "Height",
+   "LargeChange",
+   "Left",
+   "Max",
+   "Min",
+   "SmallChange",
+   "TabPage",
+   "Tag",
+   "ToolTipText",
+   "Top",
+   "Value",
+   "Visible",
+   "Width"
   ]
  }
 }

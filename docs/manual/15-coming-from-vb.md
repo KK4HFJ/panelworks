@@ -99,6 +99,9 @@ until you use it, so panels built for 1.0 behave exactly as before.
 | Tabs in ListBox items line up in columns | The same |
 | ToolTipText | The same, on every visible control |
 | Form Left, Top, WindowState, Enabled, MousePointer; `Screen.MousePointer = vbHourglass` | The same on the form: `f.MousePointer = 11` |
+| HScrollBar, VScrollBar | **HScrollBar**, **VScrollBar**: VB's own, with Min, Max, Value, SmallChange, LargeChange, Change and Scroll (the Slider is still there for setpoints) |
+| StatusBar (Common Controls), `StatusBar1.Panels(2).Text = "..."` | **StatusBar**, docked along the bottom: `f.StatusBar1.SetPanel(2, "...")`, `f.StatusBar1.Text` for the first panel; `[Time]`, `[Date]`, `[Caps]`, `[Num]` panels |
+| Graphical CommandButton, CheckBox, OptionButton (Style = 1, Picture) | **Picture** on all three |
 
 ## Converting a VB project: vb2pw (under development)
 
@@ -134,7 +137,7 @@ python tools/vb2pw/vb2pw.py vb6/msw.fbp.vbp -o converted
 ```
 note: class JsonBag; JsonBag.cls isn't converted
 note: usercontrol Post.ctl isn't converted
-  main: 5 controls, 2 not converted, 13 TODO
+  main: 6 controls, 1 not converted, 13 TODO
   newToot: 4 controls, 8 TODO
   loginform: 8 controls, no TODOs
   modWinInet: 9 TODO
@@ -142,7 +145,7 @@ note: usercontrol Post.ctl isn't converted
   Module1: 9 TODO
 ```
 
-**What converted by itself.** Every layout. The sign-in form, code and all, needed only
+**What converted by itself.** Every layout, including the StatusBar and the scroll bar. The sign-in form, code and all, needed only
 its imports changed. In New Toot, the 500-character counter that turns red and disables
 the button, the visibility list, the hourglass pointer and closing the form all ran as
 converted.
@@ -174,23 +177,25 @@ posts = f.Inet1.Fetch(modConfig.ServerUrl("/api/v1/timelines/home"))
 `GetPrivateProfileString` calls became Python's `configparser`, writing the same
 `mastodon.ini`.
 
-The rest of the hand work was controls PanelWorks doesn't have. The VB program made one
-`Post` UserControl per toot at run time (`Controls.Add`) and moved them with its own
-VScrollBar; here every toot goes into one read-only, scrolling, multi-line TextBox. A
-Label stands in for the StatusBar.
+The rest of the hand work was the `Post` UserControl. The VB program made one per toot at
+run time (`Controls.Add`) and moved them all with a VScrollBar; PanelWorks has no
+UserControls, so every toot goes into one read-only, scrolling, multi-line TextBox and the
+scroll bar went. The StatusBar converted with its panel; only VB's `Panels.Add()` code
+became `f.StatusBar.Text = status` by hand.
 
 ![vb2pw's main form as converted (left) and after the hand fixes](img/vb2pw-mastodon-before-after.png)
 
-**The warts.** Before the hand fixes (left), the converted form has no status bar, nowhere
-to show toots, and a VB scroll bar that became a Slider too narrow to draw. The example
-also turned up ten converter bugs, fixed in vb2pw since: calls to Windows API functions
-declared in another module went unflagged, `ByVal` in a call stopped a line converting,
-empty captions showed the control's name, `vbWindowText` was undefined, and more. Still
-open in PanelWorks: no HScrollBar/VScrollBar, StatusBar or UserControl, no `Controls.Add`,
-and no pictures on buttons. And one PanelWorks fix came straight out of it: a WebRequest's
-**Body** fills in `${NAME}` from the environment, so a toot a user typed could have picked up
-a setting's value. 1.0.4 added `Fetch(url, body)`, which sends the body exactly as given; New
-Toot uses it (chapter 19, "In code"). The example's README lists all of it.
+**The warts.** Converted (left), the form has its buttons, scroll bar and status bar, and
+nowhere to show toots. Working through it found ten converter bugs, fixed in vb2pw since:
+calls to Windows API functions declared in another module went unflagged, `ByVal` in a call
+stopped a line converting, empty captions showed the control's name, `vbWindowText` was
+undefined, and more. It also found what PanelWorks lacked, and 1.0.4 added most of it:
+**HScrollBar** and **VScrollBar** (vb2pw had made them Sliders, too narrow to draw),
+**StatusBar**, **Picture** on buttons, and `Fetch(url, body)`. That last one matters: a
+WebRequest's **Body** fills in `${NAME}` from the environment, so a toot a user typed could
+have picked up a setting's value. `Fetch(url, body)` sends the body exactly as given; New
+Toot uses it (chapter 19, "In code"). Still missing: UserControls and `Controls.Add`. The
+example's README lists all of it.
 
 ![New Toot, converted](img/vb2pw-mastodon-toot.png)
 

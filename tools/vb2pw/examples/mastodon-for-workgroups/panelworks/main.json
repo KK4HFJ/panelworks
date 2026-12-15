@@ -40,27 +40,29 @@
       "Left": 8,
       "Top": 88,
       "Width": 297,
-      "Height": 249,
+      "Height": 253,
       "FontName": "Times New Roman",
       "FontSize": 9,
       "MultiLine": true,
       "ScrollBars": 2,
       "Locked": true
     },
-    "StatusLabel": {
-      "type": "Label",
-      "Left": 0,
-      "Top": 343,
-      "Width": 314,
-      "Height": 20,
-      "Caption": "",
-      "FontName": "Times New Roman",
-      "FontSize": 9
-    },
     "Inet1": {
       "type": "WebRequest",
       "AutoOpen": false,
       "Timeout": 20
+    },
+    "StatusBar": {
+      "type": "StatusBar",
+      "Left": 0,
+      "Top": 346,
+      "Width": 314,
+      "Height": 17,
+      "FontName": "Times New Roman",
+      "FontSize": 9,
+      "Panels": [
+        ""
+      ]
     }
   }
 }

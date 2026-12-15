@@ -70,6 +70,10 @@ the API isn't settled, so vb2pw needs a matching edit in the same release.
 - ✅ **ToolTipText** on every visible control. Auto.
 - ✅ ListBox **tab stops**: VB expanded tabs in items; Tk shows a glyph. No converter change.
 - ✅ Form **Left**, **Top**, **WindowState**, **Enabled**, **MousePointer**. Auto (and vb2pw maps `Screen.MousePointer`).
+- ✅ **HScrollBar** and **VScrollBar** (vb2pw mapped them to a Slider, which can't be drawn at a
+  scroll bar's width), **StatusBar** with panels, and **Picture** on CommandButton, CheckBox and
+  OptionButton. Added 15 Dec at Steve's call after the Mastodon example: new controls last in the
+  toolbox and in chapter 12, Picture off by default. Converter change (map to them).
 - ✅ WebRequest **`Fetch(url, body)`**: sends body as given, no `${VAR}` filled in (Body still
   fills it in, as the book says). Added 15 Dec after the Mastodon example showed typed text
   picking up environment values. Additive.
@@ -81,18 +85,16 @@ like everything else. Removing or renaming a property it uses fails the test by 
 ### Found converting the Mastodon for Workgroups example (15 Dec 2026)
 
 `tools/vb2pw/examples/mastodon-for-workgroups`, a real VB6 program, worked through by hand.
-Converter bugs it found are fixed in vb2pw (its README lists them). These are PanelWorks gaps;
-none is needed for 1.0.4, and each needs a decision before it's built:
+Converter bugs it found are fixed in vb2pw (its README lists them). These are the PanelWorks gaps
+it found; the ✅ ones went into 1.0.4 on 15 Dec at Steve's call (see the 1.0.4 list above):
 
-- **HScrollBar / VScrollBar control.** vb2pw maps them to a Slider, and a vertical Slider at a
-  scroll bar's width (17 px) shows only its number, no trough. VB programs use scroll bars both
-  to scroll and as number inputs. Min, Max, Value, SmallChange, LargeChange; Change and Scroll
-  events. Converter change (map to it). **1.1.0 candidate.**
-- **StatusBar** with panels (COMCTL32's, in most VB6 programs). `Panels(i).Text`, Style
-  (text, time, date, Caps/Num Lock). Converter change. **1.1.0 candidate.**
-- ✅ **WebRequest Body and typed text**: done in 1.0.4 as `Fetch(url, body)` (above).
-- **Pictures on CommandButton, CheckBox and OptionButton** (VB's Style = Graphical). Auto once
-  the property is named Picture. 1.1.0 or later.
+- ✅ **HScrollBar / VScrollBar** (vb2pw had mapped them to a Slider, which shows no trough at a
+  scroll bar's 17 px).
+- ✅ **StatusBar** with panels (COMCTL32's, in most VB6 programs).
+- ✅ **WebRequest Body and typed text**: `Fetch(url, body)`.
+- ✅ **Pictures on CommandButton, CheckBox and OptionButton** (VB's Style = Graphical).
+- **StatusBar `Panels` collection** (`Panels.Add()`, `Panels.Clear`, a Panel object with
+  `.Text`): VB code that builds panels at run time still needs a hand fix. 1.1.0 candidate.
 - **UserControls** (a form used as a control) **and `Controls.Add`** (controls made at run time).
   Bigger design work; control arrays' Load covers part of it. Later.
 - **A control named like the form's own attributes** (`web`, `code`, `path`...) is only reported

@@ -65,8 +65,8 @@ def test(f, ok, step, boxes):
 
     def loaded():
         ok("starts with no settings file", not os.path.exists(ini))
-        ok("status label replaces the StatusBar", "Refresh" in f.StatusLabel.Caption,
-           f.StatusLabel.Caption)
+        ok("the converted StatusBar shows the status", f.StatusBar.Type == "StatusBar" and "Refresh" in f.StatusBar.Text,
+           f.StatusBar.Text)
         f.fire("refreshbt", "Click")                 # no instance yet -> the sign-in form
         ok("Refresh with no settings opens the sign-in form", "loginform" in f.Forms)
 
@@ -93,8 +93,8 @@ def test(f, ok, step, boxes):
            "Tom & Jerry\nsecond line" in text and "<" not in text and "#paragraph" in text, text)
         ok("a boost shows who boosted and the boosted toot",
            "@kk4hfj boosted @gargron\nBoosted toot" in text, text)
-        ok("status ends as in VB", f.StatusLabel.Caption == "Cuddle a Blahaj",
-           f.StatusLabel.Caption)
+        ok("status ends as in VB", f.StatusBar.Text == "Cuddle a Blahaj",
+           f.StatusBar.Text)
         ok("timeline is read-only", f.timeline.Locked)
 
     def compose():
@@ -140,8 +140,8 @@ def test(f, ok, step, boxes):
         f.fire("refreshbt", "Click")
         ok("bad token: message box explains the 401",
            len(boxes) == n + 1 and "401" in str(boxes[-1]), boxes[-1:])
-        ok("bad token: status says so", "Couldn't" in f.StatusLabel.Caption,
-           f.StatusLabel.Caption)
+        ok("bad token: status says so", "Couldn't" in f.StatusBar.Text,
+           f.StatusBar.Text)
         server.shutdown()
 
     step(300, loaded)

@@ -129,6 +129,7 @@ A push button.
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
+| Picture | read/write | An image file shown above the caption, as VB drew graphical buttons. A relative path is beside the form; "" for none. PNG and GIF always, other formats with Pillow. 1.0.4. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
@@ -222,6 +223,7 @@ An on/off box with a caption.
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
+| Picture | read/write | An image file shown left of the caption. A relative path is beside the form; "" for none. 1.0.4. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
@@ -262,6 +264,7 @@ A radio button. Buttons with the same Group are mutually exclusive.
 | Height | read/write | Height in pixels. |
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
+| Picture | read/write | An image file shown left of the caption. A relative path is beside the form; "" for none. 1.0.4. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
@@ -1355,6 +1358,132 @@ The alarm list of an Alarms control: priority color, time, name, message and val
 | Event procedure | Fires when |
 |---|---|
 | `Name_Click(f, name)` | A row (name = that alarm) or the header (name = "") was clicked; the alarm(s) are acknowledged first. |
+
+## HScrollBar
+
+VB's horizontal scroll bar (1.0.4): scroll something too big for its space, or pick a whole number by dragging. VScrollBar is the same, upright.
+
+**Properties**
+
+| Property | Access | Description |
+|---|---|---|
+| Enabled | read/write | False: the bar ignores the mouse. |
+| FontBold | read/write | True for bold. |
+| FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
+| FontSize | read/write | Font size in points. |
+| Height | read/write | Height in pixels. |
+| Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
+| LargeChange | read/write | How far a click in the trough moves it (default 1). It also sizes the box: a bigger step, a bigger box. |
+| Left | read/write | Distance from the form's left edge, in pixels. |
+| Max | read/write | The value at the right end (default 32767, as in VB). |
+| Min | read/write | The value at the left end (default 0). It may be more than Max: the bar then runs backwards. |
+| SmallChange | read/write | How far an arrow click moves it (default 1). |
+| TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
+| Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
+| Top | read/write | Distance from the form's top edge, in pixels. |
+| Value | read/write | Where the box is, Min to Max. Setting it fires Change, as in VB. |
+| Visible | read/write | False hides the control (it keeps its place and properties). |
+| Width | read/write | Width in pixels. |
+
+**Methods**
+
+| Method | Description |
+|---|---|
+| Refresh | Redraw now, inside a long-running procedure. |
+| SetFocus | Move the keyboard focus to this control. |
+
+**Events**
+
+| Event procedure | Fires when |
+|---|---|
+| `Name_Change(f)` | Value changed: an arrow or trough click, the end of a drag, or code set Value. |
+| `Name_Scroll(f)` | The box is being dragged (fires as it moves). Good for a live readout. |
+| `Name_GotFocus(f)` | The bar receives the keyboard focus. |
+| `Name_LostFocus(f)` | The bar loses the keyboard focus. |
+
+## VScrollBar
+
+VB's vertical scroll bar (1.0.4). As HScrollBar, upright: Min at the top.
+
+**Properties**
+
+| Property | Access | Description |
+|---|---|---|
+| Enabled | read/write | False: the bar ignores the mouse. |
+| FontBold | read/write | True for bold. |
+| FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
+| FontSize | read/write | Font size in points. |
+| Height | read/write | Height in pixels. |
+| Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
+| LargeChange | read/write | How far a click in the trough moves it (default 1). It also sizes the box. |
+| Left | read/write | Distance from the form's left edge, in pixels. |
+| Max | read/write | The value at the bottom (default 32767, as in VB). |
+| Min | read/write | The value at the top (default 0). It may be more than Max: the bar then runs backwards. |
+| SmallChange | read/write | How far an arrow click moves it (default 1). |
+| TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
+| Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
+| Top | read/write | Distance from the form's top edge, in pixels. |
+| Value | read/write | Where the box is, Min to Max. Setting it fires Change, as in VB. |
+| Visible | read/write | False hides the control (it keeps its place and properties). |
+| Width | read/write | Width in pixels. |
+
+**Methods**
+
+| Method | Description |
+|---|---|
+| Refresh | Redraw now, inside a long-running procedure. |
+| SetFocus | Move the keyboard focus to this control. |
+
+**Events**
+
+| Event procedure | Fires when |
+|---|---|
+| `Name_Change(f)` | Value changed: an arrow or trough click, the end of a drag, or code set Value. |
+| `Name_Scroll(f)` | The box is being dragged (fires as it moves). |
+| `Name_GotFocus(f)` | The bar receives the keyboard focus. |
+| `Name_LostFocus(f)` | The bar loses the keyboard focus. |
+
+## StatusBar
+
+VB's status bar (1.0.4): a strip of panels along the bottom of the form, always the form's full width, whatever Left, Top and Width say. Height sets its height.
+
+**Properties**
+
+| Property | Access | Description |
+|---|---|---|
+| Enabled | read/write | Always True: a status bar only shows. |
+| FontBold | read/write | True for bold. |
+| FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
+| FontSize | read/write | Font size in points. |
+| Height | read/write | Height in pixels. |
+| Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
+| Left | read/write | Distance from the form's left edge, in pixels. |
+| Panels | read/write | One line per panel: its text, or `[Time]`, `[Date]`, `[Caps]` or `[Num]` for a panel that keeps itself up to date. The first panel takes the spare width. |
+| TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
+| Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| Text | run time | The first panel's text (VB's SimpleText). Set it while the panel runs: `f.StatusBar1.Text = "Saving..."`. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
+| Top | read/write | Distance from the form's top edge, in pixels. |
+| Visible | read/write | False hides the control (it keeps its place and properties). |
+| Width | read/write | Width in pixels. |
+
+**Methods**
+
+| Method | Description |
+|---|---|
+| Panel | `Panel(index)`: a panel's text. |
+| Refresh | Redraw now, inside a long-running procedure. |
+| SetFocus | Move the keyboard focus to this control. |
+| SetPanel | `SetPanel(index, text)`: set a panel's text. Panels count from 1, as in VB's `Panels(1).Text`. |
+
+**Events**
+
+| Event procedure | Fires when |
+|---|---|
+| `Name_PanelClick(f, index)` | A panel was clicked; `index` says which (1 is the first). |
+| `Name_PanelDblClick(f, index)` | A panel was double-clicked; `index` says which. |
 
 ## Menu items
 
