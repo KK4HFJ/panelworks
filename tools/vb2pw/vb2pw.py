@@ -28,7 +28,7 @@ import shutil
 import struct
 import sys
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.2.0.dev0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 TODO = "TODO(vb2pw)"
 
@@ -41,8 +41,15 @@ try:
         PW = json.load(_fh)
 except FileNotFoundError:                     # make_pw_types.py is about to write it
     PW = {}
-PWL = {t: {k: {x.lower(): x for x in v} for k, v in d.items() if k != "events"}
+PWL = {t: {k: {x.lower(): x for x in v} for k, v in d.items() if k not in ("events", "reserved")}
        for t, d in PW.items()}
+# A control named like one of the form's own attributes (code, path, main, root...) can't be
+# reached as f.name in PanelWorks; the converted code uses f["name"] for those.
+RESERVED = set(PW.get("Form", {}).get("reserved", ()))
+
+
+def ctl_ref(name):
+    return f'f["{name}"]' if name in RESERVED else f"f.{name}"
 for _t, _d in PW.items():
     PWL[_t]["events"] = {e.lower(): e for e in _d["events"]}
     PWL[_t]["member"] = {**PWL[_t]["get"], **PWL[_t]["set"], **PWL[_t]["methods"]}
@@ -53,6 +60,10 @@ def pw_member(ptype, name):
     if ptype not in PWL:
         return None
     return PWL[ptype]["member"].get(name.lower())
+
+
+# PanelWorks 1.0.4 and later: extra mouse arguments, KeyPress and Unload return values
+PW_104 = "queryunload" in PWL.get("Form", {}).get("events", {})
 
 
 def pw_has(ptype, prop):
@@ -263,7 +274,8 @@ CONTROL_MAP = {
     "vb.checkbox": "CheckBox", "vb.optionbutton": "OptionButton", "vb.listbox": "ListBox",
     "vb.combobox": "ComboBox", "vb.frame": "Frame", "vb.shape": "Shape", "vb.line": "Shape",
     "vb.timer": "Timer", "vb.picturebox": "PictureBox", "vb.image": "PictureBox",
-    "vb.hscrollbar": "Slider", "vb.vscrollbar": "Slider",
+    "vb.hscrollbar": "HScrollBar", "vb.vscrollbar": "VScrollBar",      # Slider before 1.0.4
+    "mscomctllib.statusbar": "StatusBar", "comctllib.statusbar": "StatusBar",
     "mscomctllib.progressbar": "ProgressBar", "comctllib.progressbar": "ProgressBar",
     "mscomctllib.slider": "Slider", "comctllib.slider": "Slider",
     "mscommlib.mscomm": "Serial",
@@ -281,8 +293,8 @@ UNSUPPORTED = {
     "vb.drivelistbox": "use tkinter.filedialog", "vb.dirlistbox": "use tkinter.filedialog",
     "vb.filelistbox": "use tkinter.filedialog",
     "vb.ole": "no equivalent", "mscomctllib.imagelist": "no equivalent (pictures are files)",
-    "mscomctllib.toolbar": "use CommandButtons or the menu", "mscomctllib.statusbar":
-    "use a Label along the bottom", "mscomctllib.treeview": "no equivalent yet",
+    "mscomctllib.toolbar": "use CommandButtons or the menu",
+    "mscomctllib.treeview": "no equivalent yet",
     "mscomctllib.listview": "use the Grid control", "mscomct2.dtpicker": "use a TextBox",
     "mscomct2.updown": "use a Slider or two CommandButtons", "mscomct2.animation": "no equivalent",
     "vb.spinbutton": "use a Slider or two CommandButtons", "vb.mciwnd": "no media player control",
@@ -304,7 +316,10 @@ NOTABLE_DROPS = {"multiline": "TextBox MultiLine (PanelWorks TextBox is one line
                  "multiselect": "MultiSelect", "tooltiptext": "ToolTipText",
                  "maxlength": "MaxLength (check it in KeyPress)", "datasource": "DataSource",
                  "datafield": "DataField", "default": "Default (Enter key)",
-                 "cancel": "Cancel (Esc key)", "style": "Style"}
+                 "cancel": "Cancel (Esc key)", "style": "Style",
+                 "picture": "Picture (an image on a button or check box)",
+                 "mouseicon": "MouseIcon (a custom mouse pointer image)"}
+PICTURE_PROPS = {"picture", "mouseicon"}       # PictureBox/Image read their own; others: report
 FLAG_PROPS = {"multiline", "sorted", "default", "cancel"}
 DEFAULT_FONTS = {"ms sans serif", "ms shell dlg", "ms shell dlg 2", "system", "tahoma"}
 TWIPS_PER = {1: 1.0, 2: 20.0, 5: 1440.0, 6: 56.7, 7: 567.0}   # ScaleMode -> twips per unit
@@ -460,7 +475,9 @@ class LayoutConverter:
         self.info = FormInfo(form_name)
         spec = {"name": form_name}
         cap = r.get("Caption")
-        spec["caption"] = self.frx_value(r, "Caption", cap) if cap is not None else form_name
+        # VB leaves Caption out of the .frm when it's empty (a new form's "Form1" is written
+        # out); PanelWorks would show the form's name, so say "" outright
+        spec["caption"] = self.frx_value(r, "Caption", cap) if cap is not None else ""
         units = Units(int(r.get("ScaleMode", 1)) if isinstance(r.get("ScaleMode", 1), int) else 1,
                       self.tpp)
         w = r.get("ClientWidth", r.get("Width", 4800))
@@ -564,6 +581,10 @@ class LayoutConverter:
         idx = node.get("Index")
         key = f"{node.name}({idx})" if idx is not None else node.name
         ptype = CONTROL_MAP.get(cls)
+        if ptype in ("HScrollBar", "VScrollBar") and PW and ptype not in PW:
+            ptype = "Slider"                       # PanelWorks before 1.0.4
+        if ptype == "StatusBar" and PW and ptype not in PW:
+            ptype = None                           # before 1.0.4: reported, use a Label
         lname = node.name.lower()
         if ptype is None:
             reason = UNSUPPORTED.get(cls, "no PanelWorks equivalent")
@@ -588,6 +609,8 @@ class LayoutConverter:
             o["Width"] = units.px(node.get("Width"))
         if node.has("Height"):
             o["Height"] = units.px(node.get("Height"))
+        if not node.has("Caption") and pw_member(ptype, "Caption") == "Caption":
+            o["Caption"] = ""        # empty in VB (left out of the .frm); PanelWorks shows the name
         for k in ("Caption", "Text"):
             if node.has(k):
                 v = self.frx_value(node, k, node.get(k))
@@ -620,10 +643,20 @@ class LayoutConverter:
             if k not in NOTABLE_DROPS:
                 continue
             proper = {p.lower(): p for p in PW.get(ptype, {}).get("set", [])}.get(k)
+            if k in PICTURE_PROPS and (proper or ptype == "PictureBox"):
+                continue                              # the type's handler dealt with it
+            if k == "mouseicon" and node.get("MousePointer", 0) != 99:
+                continue                              # VB used it only with MousePointer 99
+            if k == "picture" and ptype in ("CommandButton", "CheckBox", "OptionButton") and \
+                    node.get("Style", 0) != 1:
+                continue                              # VB showed it only with Style 1 (Graphical)
             if proper:                                # PanelWorks has it: carry it over
                 if k not in o:
                     o[proper] = flag(val) if k in FLAG_PROPS else val
                 continue
+            if k == "style" and val == 1 and ptype in ("CommandButton", "CheckBox", "OptionButton") \
+                    and pw_has(ptype, "Picture"):
+                continue                              # Graphical: its Picture carries the look
             if (k == "style" and val == 0) or (k == "scrollbars" and val == 0) or \
                     (k in FLAG_PROPS and not flag(val)) or (k == "multiselect" and val == 0):
                 continue
@@ -691,6 +724,7 @@ class LayoutConverter:
         self.note(f"`{n.name}` was a RichTextBox; it's now a plain TextBox (no formatting)")
 
     def c_checkbox(self, n, o, u, origin):
+        self._graphical(n, o)
         v = n.get("Value", 0)
         if v == 2:
             self.note(f"`{n.name}` was grayed (Value 2); PanelWorks CheckBoxes are 0 or 1")
@@ -698,6 +732,7 @@ class LayoutConverter:
             o["Value"] = 1
 
     def c_optionbutton(self, n, o, u, origin):
+        self._graphical(n, o)
         if n.has("Value") and flag(n.get("Value")):
             o["Value"] = True
 
@@ -807,11 +842,66 @@ class LayoutConverter:
         if "Max" not in o:
             o["Max"] = 32767 if n.cls.lower().endswith("scrollbar") else 10
 
+    def _scrollbar(self, n, o, vertical):
+        if not pw_has("VScrollBar", "Value"):          # PanelWorks before 1.0.4: a Slider
+            return self._slider(n, o, vertical)
+        for k in ("Min", "Max", "Value", "SmallChange", "LargeChange"):
+            if n.has(k):
+                o[k] = n.get(k)
+
     def c_hscrollbar(self, n, o, u, origin):
-        self._slider(n, o, False)
+        self._scrollbar(n, o, False)
 
     def c_vscrollbar(self, n, o, u, origin):
-        self._slider(n, o, True)
+        self._scrollbar(n, o, True)
+
+    def c_statusbar(self, n, o, u, origin):
+        """COMCTL32's StatusBar: panels from its Panels block. Styles: 0 text, 1 Caps, 2 Num,
+        5 Time, 6 Date; 3 Ins, 4 Scroll and 7 Kana have no PanelWorks panel."""
+        if n.get("Style", 0) == 1:                       # sbrSimple: one panel, SimpleText
+            o["Panels"] = [str(n.get("SimpleText", "") or "")]
+            return
+        grp = n.groups.get("panels", {})
+        auto = {1: "[Caps]", 2: "[Num]", 5: "[Time]", 6: "[Date]"}
+        panels = []
+        for i in range(1, int(grp.get("numpanels", 1) or 1) + 1):
+            p = grp.get(f"panel{i}", {})
+            style = int(p.get("style", 0) or 0)
+            if style in auto:
+                panels.append(auto[style])
+            else:
+                if style:
+                    self.note(f"`{n.name}` panel {i}: style {style} (Ins, Scroll or Kana) "
+                              f"isn't a PanelWorks panel; it's plain text")
+                panels.append(str(p.get("text", "") or ""))
+        o["Panels"] = panels or [""]
+        if n.has("Align") and n.get("Align") not in (2,):
+            self.note(f"`{n.name}`: a StatusBar always sits along the bottom in PanelWorks")
+
+    def _graphical(self, n, o):
+        """VB shows a CommandButton's, CheckBox's or OptionButton's Picture only when its
+        Style is 1 (Graphical); with Style 0 VB ignored it, so it's left out here too."""
+        pic = n.get("Picture")
+        if not isinstance(pic, FrxRef) or n.get("Style", 0) != 1:
+            return
+        if not pw_has(CONTROL_MAP.get(n.cls.lower(), ""), "Picture"):
+            self.note(f"`{n.name}`: its picture isn't carried over (PanelWorks 1.0.4 shows them)")
+            return
+        got = self.frx.picture(pic)
+        if not got:
+            self.note(f"`{n.name}`: its picture couldn't be read from {pic.file}; set Picture by hand")
+            return
+        ext, data = got
+        fname = f"{n.name}.{ext}"
+        self.pictures[fname] = data
+        o["Picture"] = fname
+        if ext in ("bmp", "jpg", "ico", "wmf"):
+            self.note(f"`{n.name}`: picture saved as {fname}. PanelWorks shows {ext.upper()} "
+                      f"with Pillow installed (pip install pillow)"
+                      + ("; WMF needs converting to PNG" if ext == "wmf" else ""))
+
+    def c_commandbutton(self, n, o, u, origin):
+        self._graphical(n, o)
 
     def c_slider(self, n, o, u, origin):
         self._slider(n, o, n.get("Orientation", 0) == 1)
@@ -978,6 +1068,12 @@ ZERO_ARG = {"now", "date", "time", "timer", "rnd", "freefile", "command", "rando
 STRING_FUNCS = {"cstr", "str", "left", "right", "mid", "ucase", "lcase", "trim", "ltrim", "rtrim",
                 "space", "string", "chr", "chrw", "hex", "oct", "format", "replace", "join",
                 "strreverse", "inputbox", "dir", "environ"}
+SYS_COLOR_NAMES = ("vbScrollBars vbDesktop vbActiveTitleBar vbInactiveTitleBar vbMenuBar "
+                   "vbWindowBackground vbWindowFrame vbMenuText vbWindowText vbTitleBarText "
+                   "vbActiveBorder vbInactiveBorder vbApplicationWorkspace vbHighlight "
+                   "vbHighlightText vbButtonFace vbButtonShadow vbGrayText vbButtonText "
+                   "vbInactiveCaptionText vb3DHighlight vb3DDKShadow vb3DLight vbInfoText "
+                   "vbInfoBackground")
 VB_CONSTS = {n.lower(): n for n in (
     "vbCrLf vbCr vbLf vbNewLine vbTab vbBack vbNullString vbNullChar vbOKOnly vbOKCancel "
     "vbAbortRetryIgnore vbYesNoCancel vbYesNo vbRetryCancel vbCritical vbQuestion vbExclamation "
@@ -985,9 +1081,13 @@ VB_CONSTS = {n.lower(): n for n in (
     "vbSystemModal vbOK vbCancel vbAbort vbRetry vbIgnore vbYes vbNo vbModal vbModeless vbUnchecked "
     "vbChecked vbGrayed vbBlack vbRed vbGreen vbYellow vbBlue vbMagenta vbCyan vbWhite vbKeyBack "
     "vbKeyTab vbKeyReturn vbKeyEscape vbKeySpace vbKeyDelete vbKey0 vbKey9 vbKeyA vbKeyZ "
-    "vbBinaryCompare vbTextCompare").split()}
+    "vbBinaryCompare vbTextCompare vbDefault vbArrow vbCrosshair vbIbeam vbHourglass "
+    "vbArrowHourglass vbArrowQuestion vbSizeAll vbNormal vbMinimized vbMaximized "
+    "vbKeyLeft vbKeyUp vbKeyRight vbKeyDown vbKeyF1 vbShiftMask vbCtrlMask vbAltMask "
+    "vbLeftButton vbRightButton vbMiddleButton " + SYS_COLOR_NAMES).split()}
 STRING_CONSTS = {"vbcrlf", "vbcr", "vblf", "vbnewline", "vbtab", "vbnullstring", "vbnullchar"}
-COLOR_CONSTS = {"vbblack", "vbred", "vbgreen", "vbyellow", "vbblue", "vbmagenta", "vbcyan", "vbwhite"}
+COLOR_CONSTS = {"vbblack", "vbred", "vbgreen", "vbyellow", "vbblue", "vbmagenta", "vbcyan",
+                "vbwhite"}      # already "#rrggbb"; the system colours are VB numbers -> VBColor()
 TYPE_DEFAULTS = {"integer": "0", "long": "0", "byte": "0", "single": "0.0", "double": "0.0",
                  "currency": "0.0", "decimal": "0.0", "string": '""', "boolean": "False",
                  "variant": "None", "object": "None", "date": "None"}
@@ -1392,20 +1492,37 @@ class Translator:
             self.todo(f"Property {p.kind.split()[1].title()} {p.name}: became the function "
                       f"{pname}(); callers using {p.name} as a property need changing")
         vb_params = list(p.params)
+        self.ret_expr = None                 # what a Sub returns to PanelWorks (1.0.4 events)
+        new_api = PW_104
         if is_event and event and event.lower() in self.EVENT_PARAM_FIX:
-            # VB (Button, Shift, X, Y) -> PanelWorks (x, y)
-            keep = [q for q in vb_params if q["name"].lower() in ("index", "x", "y")]
-            for q in vb_params:
-                if q["name"].lower() in ("button", "shift"):
-                    pre.append(f"{safe(q['name'])} = {'1' if q['name'].lower() == 'button' else '0'}"
-                               f"  # {TODO}: PanelWorks passes only x, y")
-                    self.locals[q["name"].lower()] = safe(q["name"])
-            vb_params = keep
+            if new_api:
+                # VB (Button, Shift, X, Y) -> PanelWorks 1.0.4 (x, y, button, shift), VB's names
+                order = {"index": 0, "x": 1, "y": 2, "button": 3, "shift": 4}
+                vb_params = sorted((q for q in vb_params if q["name"].lower() in order),
+                                   key=lambda q: order[q["name"].lower()])
+            else:
+                # PanelWorks 1.0.3 passes only (x, y)
+                keep = [q for q in vb_params if q["name"].lower() in ("index", "x", "y")]
+                for q in vb_params:
+                    if q["name"].lower() in ("button", "shift"):
+                        pre.append(f"{safe(q['name'])} = {'1' if q['name'].lower() == 'button' else '0'}"
+                                   f"  # {TODO}: PanelWorks passes only x, y")
+                        self.locals[q["name"].lower()] = safe(q["name"])
+                vb_params = keep
         if is_event and ctl is None and event and event.lower() in ("unload", "queryunload"):
+            sets_cancel = any(re.match(r"(?:.*\bthen\s+)?\s*cancel\s*=", ln, re.I) for ln in p.lines)
             for q in vb_params:
-                pre.append(f"{safe(q['name'])} = 0  # {TODO}: setting {q['name']} doesn't "
-                           f"cancel the close in PanelWorks")
-                self.locals[q["name"].lower()] = safe(q["name"])
+                low = q["name"].lower()
+                if new_api and low == "cancel":
+                    pre.append(f"{safe(q['name'])} = 0  # True when returned keeps the form open")
+                    if sets_cancel:
+                        self.ret_expr = f"bool({safe(q['name'])})"
+                elif new_api and low == "unloadmode":
+                    pre.append(f"{safe(q['name'])} = 0  # vbFormControlMenu: PanelWorks doesn't say why")
+                else:
+                    pre.append(f"{safe(q['name'])} = 0  # {TODO}: setting {q['name']} doesn't "
+                               f"cancel the close in PanelWorks")
+                self.locals[low] = safe(q["name"])
             vb_params = []
         if is_event is True and isinstance(ctl, ControlInfo) and ctl.ptype == "Serial" \
                 and event == "DataArrival":
@@ -1414,10 +1531,14 @@ class Translator:
             pre.append(f"# {TODO}: was {ctl.name}_OnComm. This runs once per received line, "
                        f"which is in Line; CommEvent checks below no longer apply")
         if is_event and event == "KeyPress" and any(
-                re.match(r"\s*keyascii\s*=", ln, re.I) for ln in p.lines):
-            pre.append(f"# {TODO}: changing KeyAscii doesn't change or cancel the key in "
-                       f"PanelWorks; set the TextBox's Text in Change instead")
-            self.todos.append("KeyPress changes KeyAscii")
+                re.match(r"(?:.*\bthen\s+)?\s*keyascii\s*=", ln, re.I) for ln in p.lines):
+            if new_api:
+                ka = next((q["name"] for q in vb_params if q["name"].lower() == "keyascii"), "KeyAscii")
+                self.ret_expr = safe(ka)           # PanelWorks 1.0.4: the returned code is typed
+            else:
+                pre.append(f"# {TODO}: changing KeyAscii doesn't change or cancel the key in "
+                           f"PanelWorks; set the TextBox's Text in Change instead")
+                self.todos.append("KeyPress changes KeyAscii")
         for q in vb_params:
             py = safe(q["name"])
             self.locals[q["name"].lower()] = py
@@ -1447,6 +1568,8 @@ class Translator:
             em.emit("Form_Activate(f)  # VB ran this when the form first appeared")
         if p.kind in ("function", "property get"):
             em.emit("return _result")
+        elif self.ret_expr:
+            em.emit(f"return {self.ret_expr}")
         body = em.lines
         defname = pname
         if is_event is True and isinstance(ctl, ControlInfo):
@@ -1749,7 +1872,7 @@ class Translator:
         if k0 == "exit":
             what = t[1].low if n > 1 else ""
             if what in ("sub", "property"):
-                em.emit("return")
+                em.emit(f"return {self.ret_expr}" if getattr(self, "ret_expr", None) else "return")
             elif what == "function":
                 em.emit("return _result")
             elif what in ("for", "do"):
@@ -2056,16 +2179,35 @@ class Translator:
             low = lhs_t[0].low
             if low not in self.locals and low not in self.module_vars and low not in self.consts \
                     and (self.proc_key(), low) not in self.statics \
-                    and not self.is_control(low) and not self.module_sym(low):
+                    and not self.is_control(low) and not self.module_sym(low) \
+                    and not self.form_member(low):
                 self.locals[low] = safe(lhs_t[0].text)     # implicit local (no Option Explicit)
                 lhs = Expr(safe(lhs_t[0].text))
         commport = self.commport
-        rhs = self.expr(rhs_t)
+        # Positions and sizes set in code were twips in VB. Numbers added or subtracted in such
+        # an assignment (Me.ScaleWidth - 480) become pixels (/15); factors (/ 2) stay as they are.
+        geom = bool(re.search(r"\.(?:Left|Top|Width|Height)$", lhs.text)) and \
+            lhs.text.startswith("f") and self.form is not None and self.form.scalemode != 3
+        self.twips_converted = 0
+        self.twips_mode = geom
+        try:
+            rhs = self.expr(rhs_t)
+        finally:
+            self.twips_mode = False
+        if geom and re.fullmatch(r"-?\d+", rhs.text):        # Text1.Width = 1215
+            rhs = Expr(str(int(round(int(rhs.text) / 15))), rhs.prec)
+            self.twips_converted += 1
         text = rhs.text
         if commport and lhs.text.endswith(".Port"):
             text = f'"COM" + CStr({text})'                      # MSComm1.CommPort = 3
         if re.search(r"\.(?:Fill|Back|Fore|Border|Needle|On|Off)Color$", lhs.text) and not rhs.color_ok:
             text = f"VBColor({text})"
+        m = re.fullmatch(r"f\.(\w+)\.Panel\((.+)\)", lhs.text)
+        if m and self.form is not None and getattr(
+                self.form.controls.get(m.group(1).lower()), "ptype", None) == "StatusBar":
+            # StatusBar1.Panels(2).Text = "..."
+            em.emit(f"f.{m.group(1)}.SetPanel({m.group(2)}, {text})")
+            return
         m = re.fullmatch(r"(.+)\.Value", lhs.text)
         if m and self.last_ctype == "CommandButton":
             em.emit(f"{m.group(1)}.Click()  # was .Value = {rhs.text}")
@@ -2076,9 +2218,11 @@ class Translator:
         if m2 and not lhs.text.startswith("f."):
             self.todo(f"{m2.group(1)} isn't declared; treated as an array")
             lhs = Expr(f"{m2.group(1)}[{m2.group(2)}]")
-        if re.search(r"\.(?:Left|Top|Width|Height)$", lhs.text) and lhs.text.startswith("f") \
-                and self.form is not None and self.form.scalemode != 3 \
-                and not re.fullmatch(r"f\.\w+(?:\(\w+\))?\.(?:Left|Top|Width|Height)", rhs.text):
+        if geom and self.twips_converted:
+            self.twips_notes = getattr(self, "twips_notes", 0) + 1
+            em.emit(f"{lhs.text} = {text}  # twips numbers converted to pixels (/15)")
+            return
+        if geom and not re.fullmatch(r"f\.\w+(?:\(\w+\))?\.(?:Left|Top|Width|Height)", rhs.text):
             self.todo("VB measured this in twips; PanelWorks uses pixels (divide by 15)")
         em.emit(f"{lhs.text} = {text}")
 
@@ -2110,6 +2254,8 @@ class Translator:
             return
         # split the callee from VB's unparenthesised arguments
         callee, args = self.split_call(t)
+        if args:
+            args = [q[1:] if len(q) > 1 and q[0].low in ("byval", "byref") else q for q in args]
         c = self.chain(callee, mode="call", extra_args=args)
         em.emit(c.text)
 
@@ -2222,6 +2368,24 @@ class Translator:
     def is_control(self, low):
         return self.has_f and (low in self.form.controls or low in self.form.skipped)
 
+    def project_declare(self, low):
+        """Name of the module whose Declare statement defines this API function."""
+        for mname, tr in self.project.module_tr.items():
+            if mname != self.name and low in tr.declares:
+                return mname
+        return None
+
+    # VB code in a form can leave out "Me.": Caption = "x" sets the form's caption.
+    IMPLICIT_FORM = ("caption", "backcolor", "mousepointer", "windowstate", "enabled")
+
+    def form_member(self, low):
+        """The form property a bare name means in a form's code (Caption -> f.Caption), or None.
+        Only names VB programs use this way, and only when nothing local has that name."""
+        if not self.has_f or low not in self.IMPLICIT_FORM or low in self.locals or \
+                low in self.module_vars:
+            return None
+        return pw_member("Form", low)
+
     def module_sym(self, low):
         for mname, tr in self.project.module_tr.items():
             if mname == self.name:
@@ -2312,6 +2476,18 @@ class ExprParser:
         if self.accept_kw("not"):
             e = self.p_not()
             return Expr(f"not {wrap(e, 3)}", 3)
+        if self.accept_kw("typeof"):                      # TypeOf x Is TextBox
+            obj = self.chain(mode="object")
+            if not self.accept_kw("is"):
+                raise Unsure("TypeOf without Is")
+            name = self.peek()
+            if name is None or name.kind != "id":
+                raise Unsure("TypeOf ... Is needs a type name")
+            self.i += 1
+            if self.accept_op("."):                       # TypeOf x Is VB.TextBox
+                name = self.peek()
+                self.i += 1
+            return Expr(f"TypeOf({obj.text}, {py_str(name.text)})", 14)
         return self.p_cmp()
 
     def p_cmp(self):
@@ -2354,6 +2530,16 @@ class ExprParser:
             if op is None:
                 return left
             right = self.p_mod()
+            if getattr(self.tr, "twips_mode", False):             # twips -> pixels, see st_assign
+                for side in ("left", "right"):
+                    e = left if side == "left" else right
+                    if re.fullmatch(r"\d+", e.text) and int(e.text) >= 15:
+                        e = Expr(str(int(round(int(e.text) / 15))), e.prec)
+                        self.tr.twips_converted += 1
+                        if side == "left":
+                            left = e
+                        else:
+                            right = e
             both_str = left.is_str and right.is_str
             left = Expr(f"{wrap(left, 9)} {op} {wrap(right, 10)}", 9, is_str=both_str and op == "+")
 
@@ -2425,6 +2611,9 @@ class ExprParser:
             self.i += 1
             if cls.low == "collection":
                 return Expr("Collection()", 14)
+            if cls.low not in self.tr.project.forms:
+                self.tr.todo(f"New {cls.text}: class modules aren't converted; "
+                             f"write a Python class or use a library")
             return Expr(f"{cls.text}()", 14)
         if x.kind == "id" or (x.kind == "op" and x.text == "."):
             return self.chain()
@@ -2441,6 +2630,10 @@ class ExprParser:
             return out
         while True:
             x = self.peek()
+            if x is not None and x.kind == "id" and x.low in ("byval", "byref") and \
+                    self.peek(1) is not None and self.peek(1).text not in (",", ")"):
+                self.i += 1                              # ByVal in a call: VB-only, drop it
+                x = self.peek()
             if x is not None and x.kind == "op" and x.text in (",", ")"):
                 out.append(None)
             else:
@@ -2501,7 +2694,7 @@ class ExprParser:
                 text, ctype, kind = "f", "Form", "form"
             elif tr.has_f and low in form.controls:
                 c = form.controls[low]
-                text, ctype, vbcls = f"f.{c.name}", c.ptype, c.vbclass
+                text, ctype, vbcls = ctl_ref(c.name), c.ptype, c.vbclass
                 kind = "ctlarray" if c.array else "control"
                 if c.array:
                     a = self.take_call()
@@ -2510,7 +2703,7 @@ class ExprParser:
                         kind = "control"
             elif tr.has_f and low in form.skipped:
                 tr.todo(f"{name} wasn't converted ({form.skipped[low]})")
-                text, kind = f"f.{name}", "value"
+                text, kind = ctl_ref(name), "value"
             elif low in tr.project.forms and low != (form.name.lower() if form else ""):
                 fi = tr.project.forms[low]
                 text, ctype, kind, form = (f'f.Forms["{fi.name}"]' if tr.has_f else
@@ -2525,6 +2718,8 @@ class ExprParser:
             elif low in tr.locals:
                 text = tr.locals[low]
                 kind = "array" if low in tr.local_arrays else "value"
+            elif tr.form_member(low) and not (self.peek() is not None and self.peek().text == "("):
+                text, kind = f"f.{tr.form_member(low)}", "value"     # Caption = ... (Me. left out)
             elif low == "err" and "err" in tr.locals:
                 text, kind = "Err", "value"
             elif low in tr.module_vars:
@@ -2553,8 +2748,10 @@ class ExprParser:
                     sym = mtr.module_vars.get(low) or mtr.consts.get(low) or mtr.types.get(low)
                     text = f"{mname}.{sym}"
                     kind = "array" if low in mtr.module_arrays else "value"
-            elif low in tr.declares:
-                tr.todo("calls a Windows API function")
+            elif low in tr.declares or tr.project_declare(low):
+                where = tr.project_declare(low) if low not in tr.declares else None
+                tr.todo(f"calls the Windows API function {name}"
+                        + (f" (Declare in {where})" if where else ""))
                 a = self.take_call() or ([tr.expr(q) if q else None for q in extra_args]
                                          if extra_args else [])
                 extra_args = None
@@ -2588,7 +2785,7 @@ class ExprParser:
                     member = self.peek().low
                     self.i += 1
                     if member == "path":
-                        return Expr("f.AppPath" if tr.has_f else "os.getcwd()", 14, is_str=True)
+                        return Expr("f.AppPath" if tr.has_f else "App_Path()", 14, is_str=True)
                     if member in ("title", "exename", "productname"):
                         tr.todo(f"App.{member}")
                         return Expr(py_str(tr.project.title), 14, is_str=True)
@@ -2596,6 +2793,14 @@ class ExprParser:
                 raise Unsure("App")
             elif low == "err":
                 raise Unsure("Err used outside an On Error GoTo handler")
+            elif low == "screen" and tr.has_f and pw_member("Form", "MousePointer") and \
+                    self.peek() is not None and self.peek().text == "." and \
+                    self.peek(1) is not None and self.peek(1).low == "mousepointer":
+                self.i += 2                              # Screen.MousePointer -> the form's
+                return Expr("f.MousePointer", 14)
+            elif low == "controls" and self.peek() is not None and self.peek().text == "." and \
+                    self.peek(1) is not None and self.peek(1).low in ("add", "remove"):
+                raise Unsure("Controls.Add/Remove (controls made at run time) isn't converted")
             elif low in ("screen", "printer", "clipboard", "forms"):
                 raise Unsure(f"{name} object isn't converted")
             elif low == "doevents":
@@ -2676,6 +2881,22 @@ class ExprParser:
                 text += ".objects"
                 kind = "value"
                 continue
+            if ctype == "StatusBar" and mlow == "simpletext":     # VB's one-panel text
+                text += ".Text"
+                kind = "value"
+                continue
+            if ctype == "StatusBar" and mlow == "panels":          # .Panels(i).Text
+                a = self.take_call()
+                nxt, nxt2 = self.peek(), self.peek(1)
+                if a and len(a) == 1 and nxt is not None and nxt.text == "." and \
+                        nxt2 is not None and nxt2.low == "text":
+                    self.i += 2
+                    text += f".Panel({a[0].text})"
+                    kind = "value"
+                    tr.last_ctype = "StatusBar"
+                    continue
+                raise Unsure("StatusBar Panels: only .Panels(i).Text converts "
+                             "(SetPanel(i, text) / Panel(i))")
             if kind == "ctlarray" and mlow in ("count", "ubound", "lbound"):
                 text += "." + {"count": "Count", "ubound": "UBound", "lbound": "LBound"}[mlow]
                 kind = "value"
@@ -2788,9 +3009,12 @@ def convert(paths, outdir, annotate=False, title=None, startup=None, native_font
     rep = Report()
     parsed_forms = []
     problems = rep.section("Files not converted")
+    found = [os.path.dirname(os.path.abspath(p)) for p in paths if os.path.exists(p)]
+    base = os.path.commonpath(found) if found else os.getcwd()
     for path in paths:
         if not os.path.exists(path):
-            problems.append(f"`{path}`: listed in the project but not found")
+            shown = os.path.relpath(os.path.abspath(path), base)   # as the project names it
+            problems.append(f"`{shown}`: listed in the project but not found")
             continue
         text = read_text(path)
         ext = os.path.splitext(path)[1].lower()
@@ -2870,6 +3094,10 @@ def convert(paths, outdir, annotate=False, title=None, startup=None, native_font
                      + (f", {len(spec.get('menu', []))} menus" if spec.get("menu") else ""))
         items += [f"Not converted: {s}" for s in lc.skipped_items]
         items += lc.notes
+        if tr is not None and getattr(tr, "twips_notes", 0):
+            items.append(f"{tr.twips_notes} position/size line{'s' if tr.twips_notes != 1 else ''} "
+                         f"in code had their twips numbers divided by 15 (marked in {name}.py); "
+                         f"check they look right")
         todos = tr.todos if tr else ["code not converted"]
         if todos:
             items.append(f"{len(todos)} code line{'s' if len(todos) != 1 else ''} marked {TODO} "

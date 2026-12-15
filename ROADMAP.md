@@ -44,7 +44,7 @@ vb2pw turns it on), new events are only logged when a handler exists, the design
 properties only when set, and only an int from KeyPress or exactly True from Unload acts. Book
 panels look and behave exactly as before. Built on a
 branch on 17 Dec, reviewed, released Tuesday 22 Dec as usual. Rounded/hatched Shapes and a
-Line control are left for 1.1.0.
+Line control are left for 1.1.0. **Done** (✅ below): built 15 Dec, PR for review.
 
 API decisions (15 Dec): MouseDown/Up/Move pass `(x, y, button, shift)`; KeyPress may return a
 new key code (0 cancels the key); Form_Unload and Form_QueryUnload returning True keep the
@@ -57,23 +57,49 @@ leaves a TODO. **Auto** = vb2pw starts using it as soon as it's in `tools/vb2pw/
 (`python tools/vb2pw/make_pw_types.py`), as long as the name matches VB's. **Converter change** =
 the API isn't settled, so vb2pw needs a matching edit in the same release.
 
-- Label **WordWrap** (VB Labels wrap inside their box; vb2pw pre-wraps captions). Auto.
-- TextBox **MultiLine** and **ScrollBars** (multi-line text is flattened to one line). Auto.
-- **KeyDown/KeyUp** events with `(key_code, shift)` on TextBox and the form. Auto.
-- Form **Resize** event (and Activate). Auto.
-- Changing **KeyAscii** in KeyPress to alter or cancel the key: return the new code, 0 cancels. Converter change.
-- **Cancel** in Form_Unload / QueryUnload: return True to stay open. Converter change.
-- **MouseDown/Up/Move** with Button and Shift after x, y: `(x, y, button, shift)`. Converter change.
-- CommandButton **Default** and **Cancel** (Enter and Esc). Auto.
-- TextBox **MaxLength**, **SelStart**, **SelLength**; ListBox/ComboBox **Sorted**, **NewIndex**,
-  ListBox **MultiSelect** and **Selected(i)**. Auto.
-- **ToolTipText** on every visible control. Auto.
-- ListBox **tab stops**: VB expanded tabs in items; Tk shows a glyph. No converter change.
-- Form **Left**, **Top**, **WindowState**, **Enabled**, **MousePointer**. Auto.
+- ✅ Label **WordWrap** (VB Labels wrap inside their box; vb2pw pre-wraps captions). Auto.
+- ✅ TextBox **MultiLine** and **ScrollBars** (multi-line text is flattened to one line). Auto.
+- ✅ **KeyDown/KeyUp** events with `(key_code, shift)` on TextBox and the form. Auto.
+- ✅ Form **Resize** event. Auto. Activate moves to 1.1.0: Tk has no activate event that works the same on Windows, macOS and Linux (vb2pw calls Form_Activate from Form_Load meanwhile).
+- ✅ Changing **KeyAscii** in KeyPress to alter or cancel the key: return the new code, 0 cancels. Converter change.
+- ✅ **Cancel** in Form_Unload / QueryUnload: return True to stay open. Converter change.
+- ✅ **MouseDown/Up/Move** (PictureBox) with Button and Shift after x, y: `(x, y, button, shift)`. Converter change.
+- ✅ CommandButton **Default** and **Cancel** (Enter and Esc). Auto.
+- ✅ TextBox **MaxLength**, **SelStart**, **SelLength**; ListBox/ComboBox **Sorted**, **NewIndex**,
+  ListBox **MultiSelect** and **Selected(i)** (as `Selected[i]`, plus SelCount). Auto.
+- ✅ **ToolTipText** on every visible control. Auto.
+- ✅ ListBox **tab stops**: VB expanded tabs in items; Tk shows a glyph. No converter change.
+- ✅ Form **Left**, **Top**, **WindowState**, **Enabled**, **MousePointer**. Auto (and vb2pw maps `Screen.MousePointer`).
+- ✅ **HScrollBar** and **VScrollBar** (vb2pw mapped them to a Slider, which can't be drawn at a
+  scroll bar's width), **StatusBar** with panels, and **Picture** on CommandButton, CheckBox and
+  OptionButton. Added 15 Dec at Steve's call after the Mastodon example: new controls last in the
+  toolbox and in chapter 12, Picture off by default. Converter change (map to them).
+- ✅ WebRequest **`Fetch(url, body)`**: sends body as given, no `${VAR}` filled in (Body still
+  fills it in, as the book says). Added 15 Dec after the Mastodon example showed typed text
+  picking up environment values. Additive.
 - Shape rounded corners and hatch fills; a **Line** control (diagonal lines). Converter change. **1.1.0.**
 
 Rule while this is open: a change to any control vb2pw converts to runs `tests/vb2pw_test.py`
 like everything else. Removing or renaming a property it uses fails the test by name.
+
+### Found converting the Mastodon for Workgroups example (15 Dec 2026)
+
+`tools/vb2pw/examples/mastodon-for-workgroups`, a real VB6 program, worked through by hand.
+Converter bugs it found are fixed in vb2pw (its README lists them). These are the PanelWorks gaps
+it found; the ✅ ones went into 1.0.4 on 15 Dec at Steve's call (see the 1.0.4 list above):
+
+- ✅ **HScrollBar / VScrollBar** (vb2pw had mapped them to a Slider, which shows no trough at a
+  scroll bar's 17 px).
+- ✅ **StatusBar** with panels (COMCTL32's, in most VB6 programs).
+- ✅ **WebRequest Body and typed text**: `Fetch(url, body)`.
+- ✅ **Pictures on CommandButton, CheckBox and OptionButton** (VB's Style = Graphical).
+- **StatusBar `Panels` collection** (`Panels.Add()`, `Panels.Clear`, a Panel object with
+  `.Text`): VB code that builds panels at run time still needs a hand fix. 1.1.0 candidate.
+- **UserControls** (a form used as a control) **and `Controls.Add`** (controls made at run time).
+  Bigger design work; control arrays' Load covers part of it. Later.
+- **A control named like the form's own attributes** (`web`, `code`, `path`...) is only reported
+  on the console. The designer refuses such names; a hand-edited or converted form should get the
+  same message where the user sees it (vb2pw now writes `f["name"]` for them). Small.
 
 ## Firmata: direct ESP32 I/O from a panel (a teaching tool)
 

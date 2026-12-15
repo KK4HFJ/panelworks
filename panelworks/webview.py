@@ -276,6 +276,14 @@ def snapshot(form):
         elif t == "Slider":
             d["value"] = g("Value"); d["min"] = g("Min"); d["max"] = g("Max"); d["step"] = g("SmallChange")
             d["vertical"] = g("Orientation") == "Vertical"
+        elif t in ("HScrollBar", "VScrollBar"):         # 1.0.4: the phone's slider does the job
+            d["type"] = "Slider"
+            d["value"] = g("Value"); d["min"] = min(g("Min"), g("Max")); d["max"] = max(g("Min"), g("Max"))
+            d["step"] = g("SmallChange"); d["vertical"] = False
+        elif t == "StatusBar":                          # 1.0.4: one line of text, panels joined
+            d["type"] = "Label"
+            d["caption"] = "  |  ".join(p for p in o.panel_texts() if p)
+            d["size"] = g("FontSize"); d["bold"] = False; d["fg"] = None; d["align"] = "Left"
         elif t == "SegmentDisplay":
             d["svg"] = gauge_svg(form, o); d["interactive"] = False; d["text"] = g("Text")
             d["bg"] = _hex(form, g("BackColor")) or "#000000"
@@ -340,7 +348,7 @@ def act(form, req):
     if o.TYPE != "Menu" and (not o.get_Visible() or not o.get_Enabled() or getattr(o, "_tab_hidden", False)):
         raise ValueError(f"{name} is disabled")
     t = o.TYPE
-    if what == "set" and t == "Slider":
+    if what == "set" and t in ("Slider", "HScrollBar", "VScrollBar"):
         o.set("Value", float(req.get("value", 0)))
     elif what == "click" and t == "Gauge":
         px, py = (float(v) for v in (req.get("value") or [0, 0])[:2])

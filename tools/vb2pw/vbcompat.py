@@ -47,6 +47,13 @@ vbKey0, vbKey9, vbKeyA, vbKeyZ = 48, 57, 65, 90
 
 vbBinaryCompare, vbTextCompare = 0, 1
 
+vbDefault, vbArrow, vbCrosshair, vbIbeam = 0, 1, 2, 3            # MousePointer
+vbHourglass, vbArrowHourglass, vbArrowQuestion, vbSizeAll = 11, 13, 14, 15
+vbNormal, vbMinimized, vbMaximized = 0, 1, 2                      # WindowState
+vbKeyLeft, vbKeyUp, vbKeyRight, vbKeyDown, vbKeyF1 = 37, 38, 39, 40, 112
+vbShiftMask, vbCtrlMask, vbAltMask = 1, 2, 4                      # Shift argument
+vbLeftButton, vbRightButton, vbMiddleButton = 1, 2, 4             # Button argument
+
 
 # ---------------------------------------------------------------- conversion
 def Val(s):
@@ -179,6 +186,24 @@ def IsDate(x):
 
 
 def IIf(cond, a, b): return a if cond else b
+
+
+_VB_TYPES = {"hscrollbar": "Slider", "vscrollbar": "Slider", "image": "PictureBox",
+             "line": "Shape", "mscomm": "Serial", "sstab": "TabStrip", "msflexgrid": "Grid",
+             "richtextbox": "TextBox"}
+
+
+def TypeOf(obj, type_name):
+    """VB's TypeOf obj Is TypeName, for PanelWorks controls (and Collection, Form...).
+    'Control' and 'Object' match any control."""
+    t = str(type_name).lower()
+    if t in ("object", "variant"):
+        return obj is not None
+    kind = getattr(obj, "TYPE", None) or type(obj).__name__
+    if t == "control":
+        return getattr(obj, "TYPE", None) not in (None, "Form")
+    want = _VB_TYPES.get(t, type_name)
+    return str(kind).lower() == str(want).lower()
 
 
 def Choose(index, *choices):
@@ -506,9 +531,18 @@ def QBColor(n):
             "#ffffff"][int(n) & 15]
 
 
-_SYSCOLORS = {0x8000000F: "#f0f0f0", 0x80000005: "#ffffff", 0x80000008: "#000000",
-              0x80000012: "#000000", 0x8000000D: "#0078d7", 0x8000000E: "#ffffff",
-              0x80000010: "#a0a0a0", 0x80000011: "#6d6d6d", 0x80000014: "#ffffff"}
+# VB's system colours, in the order of Windows' GetSysColor (0x80000000 + index), and the
+# classic Windows colour each one draws as here.
+(vbScrollBars, vbDesktop, vbActiveTitleBar, vbInactiveTitleBar, vbMenuBar, vbWindowBackground,
+ vbWindowFrame, vbMenuText, vbWindowText, vbTitleBarText, vbActiveBorder, vbInactiveBorder,
+ vbApplicationWorkspace, vbHighlight, vbHighlightText, vbButtonFace, vbButtonShadow,
+ vbGrayText, vbButtonText, vbInactiveCaptionText, vb3DHighlight, vb3DDKShadow, vb3DLight,
+ vbInfoText, vbInfoBackground) = range(0x80000000, 0x80000000 + 25)
+_SYSCOLORS = dict(zip(range(0x80000000, 0x80000000 + 25), (
+    "#c8c8c8", "#000000", "#99b4d1", "#bfcddb", "#f0f0f0", "#ffffff", "#646464", "#000000",
+    "#000000", "#000000", "#b4b4b4", "#f4f7fc", "#ababab", "#0078d7", "#ffffff", "#f0f0f0",
+    "#a0a0a0", "#6d6d6d", "#000000", "#000000", "#ffffff", "#696969", "#e3e3e3", "#000000",
+    "#ffffe1")))
 
 
 def VBColor(c):
@@ -688,7 +722,14 @@ def FileLen(path):
 
 
 def App_Path(f=None):
-    return getattr(f, "AppPath", _os.getcwd())
+    """VB's App.Path. With a form, the form's AppPath; from a module, the folder the
+    converted program lives in (this file sits beside it), or the .exe's folder when built."""
+    if f is not None and hasattr(f, "AppPath"):
+        return f.AppPath
+    import sys as _sys
+    if getattr(_sys, "frozen", False):
+        return _os.path.dirname(_os.path.abspath(_sys.executable))
+    return _os.path.dirname(_os.path.abspath(__file__))
 
 
 __all__ = [n for n in dir() if not n.startswith("_")]

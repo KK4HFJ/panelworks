@@ -49,6 +49,35 @@ def Form_Unload(f):
 Properties set in the designer are applied **before** any events fire, so
 building the form never triggers your procedures. Events start with `Form_Load`.
 
+### Keys, closing and resizing (1.0.4)
+
+Three things VB programs lean on arrived in 1.0.4. None of them changes a panel that
+doesn't use them.
+
+```python
+def txtPlate_KeyPress(f, key_ascii):
+    return ord(chr(key_ascii).upper())      # type this key instead (VB: KeyAscii = ...)
+                                            # return 0 to cancel the key; nothing: leave it
+
+def txtPlate_KeyDown(f, key_code, shift):   # every key, arrows and F keys too
+    if key_code == 27:                      # Esc (VB's vbKeyEscape)
+        f.txtPlate.Text = ""
+
+def Form_QueryUnload(f):                    # before anything closes
+    return not messagebox.askyesno("Quit", "Close the panel?", parent=f.root)
+
+def Form_Unload(f):
+    return False                            # True keeps the form open (VB: Cancel = 1)
+
+def Form_Resize(f):                         # the window changed size (and once after Load)
+    f.lblReading.Width = f.Width - 30
+```
+
+`shift` is VB's: 1 Shift, 2 Ctrl, 4 Alt, added together. `Form_KeyDown` and `Form_KeyUp`
+hear keys pressed anywhere in the form. A PictureBox's MouseDown, MouseUp and MouseMove
+procedures can take `button, shift` after `x, y` (Button 1 left, 2 right, 4 middle); one that
+does also hears the right and middle buttons, and MouseMove with no button held.
+
 ## Properties: reading and setting
 
 Everything is done with properties. Read one by naming it; set it with `=`.

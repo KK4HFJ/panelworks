@@ -38,7 +38,10 @@ written: `pw_types.json` is exported from PanelWorks itself (`make_pw_types.py` 
 | Label, CommandButton, TextBox, CheckBox, OptionButton, ListBox, ComboBox, Frame, Timer, PictureBox, Shape | same |
 | Image | PictureBox, no border |
 | Line | thin Shape (horizontal/vertical) |
-| HScrollBar, VScrollBar, Slider | Slider |
+| HScrollBar, VScrollBar | HScrollBar, VScrollBar (a Slider before PanelWorks 1.0.4) |
+| Slider | Slider |
+| StatusBar (COMCTL32/MSCOMCTL), its panels; `Panels(i).Text`, `SimpleText` | StatusBar (1.0.4); `SetPanel(i, ...)`, `Panel(i)`, `Text` |
+| Graphical CommandButton, CheckBox, OptionButton (Style 1, Picture) | Picture (1.0.4), the image saved beside the form |
 | ProgressBar | ProgressBar |
 | MSComm | Serial (DataArrival per line instead of OnComm) |
 | SSTab, TabStrip | TabStrip |
@@ -63,17 +66,41 @@ Converted code keeps VB's names and VB's rules: `Mid` is 1-based, `Val("12abc")`
 it's written; anything that still won't compile becomes a marked `pass` keeping the
 original line, so a converted panel always loads.
 
+## PanelWorks 1.0.4 and the converter
+
+vb2pw works with PanelWorks 1.0.3 and gets better on 1.0.4, which added what VB programs lean
+on. It reads which version it's converting for from `pw_types.json`. On 1.0.4:
+
+- Labels wrap (`WordWrap`), multi-line TextBoxes keep their lines and scroll bars, and
+  `Default`/`Cancel` buttons, `MaxLength`, `ToolTipText`, `Sorted` and `MultiSelect` carry over.
+- KeyDown, KeyUp, Form_Resize and Form_QueryUnload procedures run.
+- `KeyAscii = ...` in KeyPress works: the procedure ends `return KeyAscii` (0 cancels the key).
+- `Cancel = 1` in Form_Unload/QueryUnload works: the procedure ends `return bool(Cancel)`.
+- MouseDown/Up/Move keep VB's Button and Shift, as `(x, y, Button, Shift)`.
+- `Screen.MousePointer = vbHourglass` sets the form's pointer.
+
+In a form's code, `Caption = "..."` and the like (VB's implicit `Me.`) set the form's own
+Caption, BackColor, MousePointer, WindowState or Enabled.
+
 ## What needs a person
 
 The report and the TODO markers cover these:
 
 - **GoTo/GoSub/Resume**, `On Error Resume Next`: restructure by hand.
 - **Windows API `Declare`s**: no equivalent off Windows VB.
-- **Events PanelWorks doesn't raise**: KeyDown/KeyUp, Form_Resize, QueryUnload,
-  `Cancel` in Form_Unload, changing `KeyAscii`, MouseDown's Button/Shift arguments.
-- **Positions set in code** are still in twips: divide by 15 (each one is flagged).
+- **Positions set in code**: numbers added or subtracted in a Left/Top/Width/Height assignment
+  are converted from twips to pixels (/15) and marked; others are flagged. Check them.
 - **MSComm**: CommEvent checks; the received line arrives as the handler's argument.
-- **Properties PanelWorks lacks** (SelStart, WindowState, MultiLine...): flagged by name.
+- **Properties PanelWorks lacks** (ItemData, a ComboBox's Style...): flagged by name.
+- **On PanelWorks 1.0.3**: the events and properties in the section above are flagged instead.
+- **Class modules (.cls) and UserControls (.ctl)**: not converted; `New` on a class and
+  `Controls.Add` are flagged. Write a Python class, or use a PanelWorks control or Python
+  library that does the same job (JsonBag -> `json`).
+- **Controls PanelWorks lacks** (StatusBar, UserControls; scroll bars become Sliders): the
+  report lists each.
+
+For a real project worked all the way through, with what converted, what needed a person and
+the warts it found, see `examples/mastodon-for-workgroups` and chapter 15 of the manual.
 
 ## Staying in step with PanelWorks
 
@@ -91,11 +118,11 @@ writes nothing outside it and flags code that uses anything outside it.
   TextBox `MultiLine` keeps line breaks, and new events (KeyDown, Form Resize) get their
   handlers wired instead of marked "never runs".
 - **Behaviour**: the sample project is converted and run in PanelWorks, driven like a user
-  would (29 checks), and a stress module runs against VB6's own answers (9 checks).
+  would (39 checks), and a stress module runs against VB6's own answers (9 checks).
 
 ## How it was tested
 
-- The sample project above, run in PanelWorks: 29/29.
+- The sample project above, run in PanelWorks: 39 checks (29 on the main form, 10 on Settings).
 - `samples/Torture`, a VB syntax stress module, against VB6's results.
 - Three public GitHub projects (VB3 and VB6, 48 forms, about 10,000 lines): every generated
   `.py` compiles and every layout loads in PanelWorks.
@@ -114,7 +141,9 @@ xvfb-run python tools/vb2pw/tests/layout_only.py out/*.json     # layouts only, 
 | `pw_types.json` | PanelWorks' controls, properties, methods, events |
 | `make_pw_types.py` | regenerates `pw_types.json` from this checkout's PanelWorks |
 | `samples/` | VB test projects |
+| `examples/mastodon-for-workgroups/` | a real VB6 program converted and finished by hand (Apache-2.0, see its NOTICE) |
 | `tests/` | run-a-form harness, checks, screenshot and layout-only loaders |
 | `../../tests/vb2pw_test.py` | the sync test in the main suite |
 
-MIT license, part of PanelWorks.
+MIT license, part of PanelWorks, except `examples/mastodon-for-workgroups`, which keeps its
+author's Apache License 2.0.

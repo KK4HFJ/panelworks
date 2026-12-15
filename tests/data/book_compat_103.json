@@ -1,0 +1,3317 @@
+{
+ "arduino_bench.json": {
+  "run": {
+   "(events)": [
+    "Form.Load"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "cmdOff": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "cmdOn": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "lblL": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLast": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLink": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblT": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTemp": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "pbLight": {
+    "class": "TProgressbar",
+    "cursor": ""
+   },
+   "shpLink": {
+    "class": "Canvas",
+    "cursor": ""
+   }
+  },
+  "saved": {
+   "caption": "Arduino Bench (USB serial)",
+   "code": "arduino_bench.py",
+   "height": 250,
+   "name": "ArduinoBench",
+   "objects": {
+    "Serial1": {
+     "Fill": [
+      "temp -> lblTemp.Caption",
+      "light -> pbLight.Value"
+     ],
+     "Settings": "115200,n,8,1",
+     "type": "Serial"
+    },
+    "cmdOff": {
+     "Caption": "LED Off",
+     "Height": 32,
+     "Left": 125,
+     "Top": 140,
+     "Width": 100,
+     "type": "CommandButton"
+    },
+    "cmdOn": {
+     "Caption": "LED On",
+     "Height": 32,
+     "Left": 15,
+     "Top": 140,
+     "Width": 100,
+     "type": "CommandButton"
+    },
+    "lblL": {
+     "Caption": "Light",
+     "Height": 22,
+     "Left": 15,
+     "Top": 95,
+     "Width": 110,
+     "type": "Label"
+    },
+    "lblLast": {
+     "Caption": "",
+     "ForeColor": "#555555",
+     "Height": 22,
+     "Left": 15,
+     "Top": 190,
+     "Width": 350,
+     "type": "Label"
+    },
+    "lblLink": {
+     "Caption": "looking for the Arduino...",
+     "Height": 22,
+     "Left": 35,
+     "Top": 14,
+     "Width": 330,
+     "type": "Label"
+    },
+    "lblT": {
+     "Caption": "Temperature",
+     "Height": 22,
+     "Left": 15,
+     "Top": 50,
+     "Width": 110,
+     "type": "Label"
+    },
+    "lblTemp": {
+     "Caption": "--",
+     "FontBold": true,
+     "FontSize": 20,
+     "Height": 34,
+     "Left": 130,
+     "Top": 44,
+     "Width": 120,
+     "type": "Label"
+    },
+    "pbLight": {
+     "Height": 22,
+     "Left": 130,
+     "Max": 1023.0,
+     "Top": 95,
+     "Width": 230,
+     "type": "ProgressBar"
+    },
+    "shpLink": {
+     "FillColor": "red",
+     "Height": 14,
+     "Left": 15,
+     "Top": 18,
+     "Width": 14,
+     "type": "Shape"
+    }
+   },
+   "width": 380
+  }
+ },
+ "cistern_mqtt.json": {
+  "run": {
+   "(events)": [
+    "Form.Load",
+    "Form.MqttError",
+    "txtSetpoint.GotFocus",
+    "txtSetpoint.KeyPress"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "barLevel": {
+    "class": "TProgressbar",
+    "cursor": ""
+   },
+   "chkAuto": {
+    "class": "Checkbutton",
+    "cursor": ""
+   },
+   "cmdStart": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "cmdStop": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "lblLevel": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblNode": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblPump": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblSet": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTemp": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTitle": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lstLog": {
+    "class": "Listbox",
+    "cursor": ""
+   },
+   "shpNode": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpPump": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "txtSetpoint": {
+    "class": "Entry",
+    "cursor": "xterm"
+   }
+  },
+  "saved": {
+   "caption": "Cistern (MQTT)",
+   "code": "cistern_mqtt.py",
+   "height": 330,
+   "mqtt": {
+    "broker": "localhost",
+    "mirror": true,
+    "port": 1883,
+    "prefix": "panelworks/cistern"
+   },
+   "name": "CisternMQTT",
+   "objects": {
+    "barLevel": {
+     "Height": 22,
+     "Left": 15,
+     "Top": 38,
+     "Width": 260,
+     "subscribe": {
+      "Value": {
+       "json": "level",
+       "topic": "homestead/cistern/level"
+      }
+     },
+     "type": "ProgressBar"
+    },
+    "chkAuto": {
+     "Caption": "Auto (node decides)",
+     "Height": 24,
+     "Left": 160,
+     "Top": 98,
+     "Width": 180,
+     "subscribe": {
+      "Value": {
+       "topic": "homestead/pump/auto",
+       "twoWay": true
+      }
+     },
+     "type": "CheckBox"
+    },
+    "cmdStart": {
+     "Caption": "Start",
+     "Height": 30,
+     "Left": 15,
+     "Top": 132,
+     "Width": 90,
+     "publish": {
+      "Click": {
+       "payload": "ON",
+       "topic": "homestead/pump/cmd"
+      }
+     },
+     "type": "CommandButton"
+    },
+    "cmdStop": {
+     "Caption": "Stop",
+     "Height": 30,
+     "Left": 115,
+     "Top": 132,
+     "Width": 90,
+     "publish": {
+      "Click": {
+       "payload": "OFF",
+       "topic": "homestead/pump/cmd"
+      }
+     },
+     "type": "CommandButton"
+    },
+    "lblLevel": {
+     "Caption": "-- %",
+     "Height": 22,
+     "Left": 285,
+     "Top": 38,
+     "Width": 60,
+     "subscribe": {
+      "Caption": {
+       "format": "{:.0f} %",
+       "json": "level",
+       "topic": "homestead/cistern/level"
+      }
+     },
+     "type": "Label"
+    },
+    "lblNode": {
+     "Alignment": "Right",
+     "Caption": "node ?",
+     "Height": 22,
+     "Left": 290,
+     "Top": 12,
+     "Width": 100,
+     "subscribe": {
+      "Caption": {
+       "format": "node {}",
+       "topic": "homestead/cistern/status"
+      }
+     },
+     "type": "Label"
+    },
+    "lblPump": {
+     "Alignment": "Center",
+     "Caption": "Pump ?",
+     "Height": 20,
+     "Left": 345,
+     "Top": 80,
+     "Width": 90,
+     "subscribe": {
+      "Caption": {
+       "map": {
+        "OFF": "stopped",
+        "ON": "running"
+       },
+       "topic": "homestead/pump/state"
+      }
+     },
+     "type": "Label"
+    },
+    "lblSet": {
+     "Caption": "Fill to %",
+     "Height": 24,
+     "Left": 15,
+     "Top": 98,
+     "Width": 70,
+     "type": "Label"
+    },
+    "lblTemp": {
+     "Caption": "Water -- C",
+     "Height": 20,
+     "Left": 15,
+     "Top": 64,
+     "Width": 160,
+     "subscribe": {
+      "Caption": {
+       "format": "Water {:.1f} C",
+       "json": "temp",
+       "topic": "homestead/cistern/level"
+      }
+     },
+     "type": "Label"
+    },
+    "lblTitle": {
+     "Caption": "Cistern level",
+     "FontBold": true,
+     "Height": 22,
+     "Left": 15,
+     "Top": 12,
+     "Width": 150,
+     "type": "Label"
+    },
+    "lstLog": {
+     "Height": 145,
+     "Left": 15,
+     "Top": 172,
+     "Width": 410,
+     "type": "ListBox"
+    },
+    "mqttMon": {
+     "Port": 1883,
+     "Subscriptions": [
+      "homestead/pump/#",
+      "homestead/cistern/setpoint",
+      "homestead/cistern/status"
+     ],
+     "type": "MQTT"
+    },
+    "shpNode": {
+     "Height": 16,
+     "Left": 395,
+     "Shape": "Rectangle",
+     "Top": 14,
+     "Width": 16,
+     "subscribe": {
+      "FillColor": {
+       "map": {
+        "offline": "red",
+        "online": "lime green"
+       },
+       "topic": "homestead/cistern/status"
+      }
+     },
+     "type": "Shape"
+    },
+    "shpPump": {
+     "Height": 36,
+     "Left": 375,
+     "Top": 40,
+     "Width": 36,
+     "subscribe": {
+      "FillColor": {
+       "map": {
+        "*": "orange",
+        "OFF": "gray",
+        "ON": "lime green"
+       },
+       "topic": "homestead/pump/state"
+      }
+     },
+     "type": "Shape"
+    },
+    "txtSetpoint": {
+     "Height": 24,
+     "Left": 90,
+     "Text": "85",
+     "Top": 98,
+     "Width": 50,
+     "subscribe": {
+      "Text": {
+       "topic": "homestead/cistern/setpoint",
+       "twoWay": true
+      }
+     },
+     "type": "TextBox"
+    }
+   },
+   "width": 440
+  }
+ },
+ "gauges.json": {
+  "run": {
+   "(events)": [
+    "Form.Load"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "chkRun": {
+    "class": "Checkbutton",
+    "cursor": ""
+   },
+   "lblAlarm": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLevel": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblPress": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblSet": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblSub": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTitle": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "picGauge": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "picLogo": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "picTank": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpAlarm": {
+    "class": "Canvas",
+    "cursor": ""
+   }
+  },
+  "saved": {
+   "caption": "Pump Station - PictureBox demo",
+   "code": "gauges.py",
+   "height": 345,
+   "name": "Gauges",
+   "objects": {
+    "chkRun": {
+     "Caption": "Simulate readings",
+     "Height": 24,
+     "Left": 420,
+     "Top": 212,
+     "Value": 1,
+     "Width": 180,
+     "type": "CheckBox"
+    },
+    "lblAlarm": {
+     "Caption": "Normal",
+     "FontBold": true,
+     "Height": 22,
+     "Left": 454,
+     "Top": 86,
+     "Width": 160,
+     "type": "Label"
+    },
+    "lblLevel": {
+     "Caption": "Tank --",
+     "Height": 22,
+     "Left": 420,
+     "Top": 174,
+     "Width": 190,
+     "type": "Label"
+    },
+    "lblPress": {
+     "Caption": "Pressure --",
+     "Height": 22,
+     "Left": 420,
+     "Top": 150,
+     "Width": 190,
+     "type": "Label"
+    },
+    "lblSet": {
+     "Caption": "Alarm above 75 psi",
+     "Height": 22,
+     "Left": 420,
+     "Top": 124,
+     "Width": 190,
+     "type": "Label"
+    },
+    "lblSub": {
+     "Caption": "Both gauges are drawn in code. Click or drag the dial to set the alarm.",
+     "FontSize": 9,
+     "Height": 18,
+     "Left": 76,
+     "Top": 42,
+     "Width": 530,
+     "type": "Label"
+    },
+    "lblTitle": {
+     "Caption": "Pump station",
+     "FontBold": true,
+     "FontSize": 16,
+     "Height": 28,
+     "Left": 76,
+     "Top": 12,
+     "Width": 300,
+     "type": "Label"
+    },
+    "picGauge": {
+     "FontSize": 9,
+     "Height": 250,
+     "Left": 15,
+     "ScaleHeight": -250.0,
+     "ScaleLeft": -125.0,
+     "ScaleTop": 125.0,
+     "ScaleWidth": 250.0,
+     "Top": 78,
+     "Width": 250,
+     "type": "PictureBox"
+    },
+    "picLogo": {
+     "BorderStyle": 0,
+     "Height": 56,
+     "Left": 10,
+     "Picture": "gauges/logo.png",
+     "Top": 8,
+     "Width": 56,
+     "type": "PictureBox"
+    },
+    "picTank": {
+     "FontSize": 9,
+     "Height": 250,
+     "Left": 280,
+     "ScaleHeight": -122.0,
+     "ScaleTop": 110.0,
+     "ScaleWidth": 100.0,
+     "Top": 78,
+     "Width": 120,
+     "type": "PictureBox"
+    },
+    "shpAlarm": {
+     "Height": 26,
+     "Left": 420,
+     "Top": 84,
+     "Width": 26,
+     "type": "Shape"
+    },
+    "tmrSim": {
+     "Enabled": true,
+     "Interval": 500,
+     "type": "Timer"
+    }
+   },
+   "width": 620
+  }
+ },
+ "hvac_console.json": {
+  "run": {
+   "(events)": [
+    "Form.Load",
+    "Form.MqttError"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "barRH": {
+    "class": "TProgressbar",
+    "cursor": ""
+   },
+   "chtTemp": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "lblAdvice": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblCyd": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblCydFw": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblCydHealth": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLink": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblMode": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblOutside": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblR1": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblR2": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblRH": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblReason": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblRelay": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblRelayFw": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblRelayHealth": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblRoom": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblRoomF": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblSet": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTitle": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lstLog": {
+    "class": "Listbox",
+    "cursor": ""
+   },
+   "shpCyd": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpLink": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpR1": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpR2": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpRelay": {
+    "class": "Canvas",
+    "cursor": ""
+   }
+  },
+  "saved": {
+   "caption": "HVAC Console",
+   "code": "hvac_console.py",
+   "height": 600,
+   "mqtt": {
+    "broker": "${PW_MQTT_HOST:-mqtt.example.com}",
+    "caFile": "${PW_MQTT_CA}",
+    "password": "${PW_MQTT_PASS}",
+    "port": "${PW_MQTT_PORT:-8883}",
+    "prefix": "panelworks/hvac",
+    "tls": true,
+    "username": "${PW_MQTT_USER:-panelworks}"
+   },
+   "name": "HvacConsole",
+   "objects": {
+    "barRH": {
+     "Height": 16,
+     "Left": 160,
+     "Top": 108,
+     "Width": 140,
+     "subscribe": {
+      "Value": {
+       "json": "rh",
+       "topic": "home/cyd1/tele"
+      }
+     },
+     "type": "ProgressBar"
+    },
+    "chtTemp": {
+     "Decimals": 1,
+     "Height": 150,
+     "Left": 15,
+     "Series": [
+      "Room \u00b0C",
+      "Outside \u00b0C"
+     ],
+     "Title": "Last hour",
+     "Top": 262,
+     "Width": 530,
+     "Window": 3600,
+     "subscribe": {
+      "Value": {
+       "json": "temp_c",
+       "topic": "home/cyd1/tele"
+      },
+      "Value2": {
+       "json": "temp_c",
+       "topic": "home/cyd1/weather"
+      }
+     },
+     "type": "Chart"
+    },
+    "lblAdvice": {
+     "Caption": "Advice --",
+     "FontBold": true,
+     "Height": 22,
+     "Left": 220,
+     "Top": 186,
+     "Width": 320,
+     "subscribe": {
+      "Caption": {
+       "format": "Advice: {}",
+       "json": "signal",
+       "topic": "home/cyd1/advice"
+      }
+     },
+     "type": "Label"
+    },
+    "lblCyd": {
+     "Caption": "cyd1",
+     "Height": 22,
+     "Left": 348,
+     "Top": 12,
+     "Width": 60,
+     "type": "Label"
+    },
+    "lblCydFw": {
+     "Caption": "",
+     "FontSize": 9,
+     "Height": 18,
+     "Left": 140,
+     "Top": 238,
+     "Width": 130,
+     "subscribe": {
+      "Caption": {
+       "format": "fw {}",
+       "json": "fw",
+       "topic": "home/cyd1/tele"
+      }
+     },
+     "type": "Label"
+    },
+    "lblCydHealth": {
+     "Caption": "cyd1 --",
+     "FontSize": 9,
+     "Height": 18,
+     "Left": 15,
+     "Top": 238,
+     "Width": 260,
+     "subscribe": {
+      "Caption": {
+       "format": "cyd1   {:.0f} dBm",
+       "json": "rssi",
+       "topic": "home/cyd1/tele"
+      }
+     },
+     "type": "Label"
+    },
+    "lblLink": {
+     "Caption": "Thermostat \u2194 relay BLE link",
+     "Height": 22,
+     "Left": 348,
+     "Top": 102,
+     "Width": 200,
+     "type": "Label"
+    },
+    "lblMode": {
+     "Caption": "Mode --",
+     "FontSize": 12,
+     "Height": 24,
+     "Left": 330,
+     "Top": 76,
+     "Width": 210,
+     "subscribe": {
+      "Caption": {
+       "format": "Mode: {}",
+       "topic": "home/cyd1/state/mode"
+      }
+     },
+     "type": "Label"
+    },
+    "lblOutside": {
+     "Caption": "Outside --",
+     "Height": 22,
+     "Left": 15,
+     "Top": 186,
+     "Width": 200,
+     "subscribe": {
+      "Caption": {
+       "format": "Outside {:.1f} \u00b0C",
+       "json": "temp_c",
+       "topic": "home/cyd1/weather"
+      }
+     },
+     "type": "Label"
+    },
+    "lblR1": {
+     "Caption": "Channel 1 --",
+     "Height": 22,
+     "Left": 48,
+     "Top": 148,
+     "Width": 160,
+     "subscribe": {
+      "Caption": {
+       "format": "Channel 1  {}",
+       "topic": "home/relay1/state/1"
+      }
+     },
+     "type": "Label"
+    },
+    "lblR2": {
+     "Caption": "Channel 2 --",
+     "Height": 22,
+     "Left": 253,
+     "Top": 148,
+     "Width": 160,
+     "subscribe": {
+      "Caption": {
+       "format": "Channel 2  {}",
+       "topic": "home/relay1/state/2"
+      }
+     },
+     "type": "Label"
+    },
+    "lblRH": {
+     "Caption": "Humidity -- %",
+     "Height": 20,
+     "Left": 15,
+     "Top": 106,
+     "Width": 140,
+     "subscribe": {
+      "Caption": {
+       "format": "Humidity {:.0f} %",
+       "json": "rh",
+       "topic": "home/cyd1/tele"
+      }
+     },
+     "type": "Label"
+    },
+    "lblReason": {
+     "Caption": "",
+     "FontSize": 9,
+     "Height": 20,
+     "Left": 15,
+     "Top": 210,
+     "Width": 530,
+     "subscribe": {
+      "Caption": {
+       "json": "reason",
+       "topic": "home/cyd1/advice"
+      }
+     },
+     "type": "Label"
+    },
+    "lblRelay": {
+     "Caption": "relay1",
+     "Height": 22,
+     "Left": 438,
+     "Top": 12,
+     "Width": 70,
+     "type": "Label"
+    },
+    "lblRelayFw": {
+     "Caption": "",
+     "FontSize": 9,
+     "Height": 18,
+     "Left": 420,
+     "Top": 238,
+     "Width": 120,
+     "subscribe": {
+      "Caption": {
+       "format": "fw {}",
+       "json": "fw",
+       "topic": "home/relay1/tele"
+      }
+     },
+     "type": "Label"
+    },
+    "lblRelayHealth": {
+     "Caption": "relay1 --",
+     "FontSize": 9,
+     "Height": 18,
+     "Left": 280,
+     "Top": 238,
+     "Width": 140,
+     "subscribe": {
+      "Caption": {
+       "format": "relay1   {:.0f} dBm",
+       "json": "rssi",
+       "topic": "home/relay1/tele"
+      }
+     },
+     "type": "Label"
+    },
+    "lblRoom": {
+     "Caption": "--.- \u00b0C",
+     "FontBold": true,
+     "FontSize": 30,
+     "Height": 52,
+     "Left": 15,
+     "Top": 48,
+     "Width": 200,
+     "subscribe": {
+      "Caption": {
+       "format": "{:.1f} \u00b0C",
+       "json": "temp_c",
+       "topic": "home/cyd1/tele"
+      }
+     },
+     "type": "Label"
+    },
+    "lblRoomF": {
+     "Caption": "-- \u00b0F",
+     "FontSize": 12,
+     "Height": 24,
+     "Left": 220,
+     "Top": 66,
+     "Width": 80,
+     "subscribe": {
+      "Caption": {
+       "format": "{:.0f} \u00b0F",
+       "json": "temp_f",
+       "topic": "home/cyd1/tele"
+      }
+     },
+     "type": "Label"
+    },
+    "lblSet": {
+     "Caption": "Setpoint --",
+     "FontSize": 12,
+     "Height": 24,
+     "Left": 330,
+     "Top": 50,
+     "Width": 210,
+     "subscribe": {
+      "Caption": {
+       "format": "Setpoint {:.1f} \u00b0C",
+       "topic": "home/cyd1/state/setpoint"
+      }
+     },
+     "type": "Label"
+    },
+    "lblTitle": {
+     "Caption": "HVAC",
+     "FontBold": true,
+     "FontSize": 14,
+     "Height": 28,
+     "Left": 15,
+     "Top": 10,
+     "Width": 220,
+     "subscribe": {
+      "Caption": {
+       "format": "HVAC  {}",
+       "topic": "home/cyd1/state/room"
+      }
+     },
+     "type": "Label"
+    },
+    "lstLog": {
+     "FontSize": 9,
+     "Height": 165,
+     "Left": 15,
+     "Top": 420,
+     "Width": 530,
+     "type": "ListBox"
+    },
+    "mqttLog": {
+     "Broker": "${PW_MQTT_HOST:-mqtt.example.com}",
+     "CAFile": "${PW_MQTT_CA}",
+     "Password": "${PW_MQTT_PASS}",
+     "Port": "${PW_MQTT_PORT:-8883}",
+     "Subscriptions": [
+      "home/+/status",
+      "home/relay1/state/#",
+      "home/cyd1/state/#",
+      "home/cyd1/advice"
+     ],
+     "TLS": true,
+     "Username": "${PW_MQTT_USER:-panelworks}",
+     "type": "MQTT"
+    },
+    "shpCyd": {
+     "Height": 14,
+     "Left": 330,
+     "Top": 16,
+     "Width": 14,
+     "subscribe": {
+      "FillColor": {
+       "map": {
+        "offline": "red",
+        "online": "lime green"
+       },
+       "topic": "home/cyd1/status"
+      }
+     },
+     "type": "Shape"
+    },
+    "shpLink": {
+     "Height": 14,
+     "Left": 330,
+     "Top": 106,
+     "Width": 14,
+     "subscribe": {
+      "FillColor": {
+       "json": "hvac.linked",
+       "map": {
+        "False": "red",
+        "True": "lime green"
+       },
+       "topic": "home/cyd1/tele"
+      }
+     },
+     "type": "Shape"
+    },
+    "shpR1": {
+     "Height": 26,
+     "Left": 15,
+     "Top": 146,
+     "Width": 26,
+     "subscribe": {
+      "FillColor": {
+       "map": {
+        "*": "orange",
+        "OFF": "gray",
+        "ON": "lime green"
+       },
+       "topic": "home/relay1/state/1"
+      }
+     },
+     "type": "Shape"
+    },
+    "shpR2": {
+     "Height": 26,
+     "Left": 220,
+     "Top": 146,
+     "Width": 26,
+     "subscribe": {
+      "FillColor": {
+       "map": {
+        "*": "orange",
+        "OFF": "gray",
+        "ON": "lime green"
+       },
+       "topic": "home/relay1/state/2"
+      }
+     },
+     "type": "Shape"
+    },
+    "shpRelay": {
+     "Height": 14,
+     "Left": 420,
+     "Top": 16,
+     "Width": 14,
+     "subscribe": {
+      "FillColor": {
+       "map": {
+        "offline": "red",
+        "online": "lime green"
+       },
+       "topic": "home/relay1/status"
+      }
+     },
+     "type": "Shape"
+    }
+   },
+   "width": 560
+  }
+ },
+ "led_panel.json": {
+  "run": {
+   "(events)": [
+    "Form.Load"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "cmdStart": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "cmdStop": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "lblStatus": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "shpLed": {
+    "class": "Canvas",
+    "cursor": ""
+   }
+  },
+  "saved": {
+   "caption": "LED Control",
+   "code": "led_panel.py",
+   "height": 170,
+   "name": "LedPanel",
+   "objects": {
+    "cmdStart": {
+     "Caption": "Start",
+     "Height": 32,
+     "Left": 20,
+     "Top": 20,
+     "Width": 90,
+     "type": "CommandButton"
+    },
+    "cmdStop": {
+     "Caption": "Stop",
+     "Height": 32,
+     "Left": 120,
+     "Top": 20,
+     "Width": 90,
+     "type": "CommandButton"
+    },
+    "lblStatus": {
+     "Caption": "Looking for the board...",
+     "Height": 25,
+     "Left": 60,
+     "Top": 78,
+     "Width": 260,
+     "type": "Label"
+    },
+    "ser1": {
+     "Settings": "115200,n,8,1",
+     "type": "Serial"
+    },
+    "shpLed": {
+     "Height": 30,
+     "Left": 20,
+     "Top": 75,
+     "Width": 30,
+     "type": "Shape"
+    }
+   },
+   "width": 340
+  }
+ },
+ "n8n_demo.json": {
+  "run": {
+   "(events)": [
+    "Form.Load",
+    "txtName.GotFocus",
+    "txtName.KeyPress"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "chkAlert": {
+    "class": "Checkbutton",
+    "cursor": ""
+   },
+   "cmdAsk": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "lblName": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblReply": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblServer": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTitle": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lstLog": {
+    "class": "Listbox",
+    "cursor": ""
+   },
+   "shpLamp": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "txtName": {
+    "class": "Entry",
+    "cursor": "xterm"
+   }
+  },
+  "saved": {
+   "caption": "PanelWorks + n8n",
+   "code": "n8n_demo.py",
+   "height": 330,
+   "name": "N8nDemo",
+   "objects": {
+    "chkAlert": {
+     "Caption": "Alert (n8n sets the lamp)",
+     "Height": 24,
+     "Left": 15,
+     "Top": 112,
+     "Width": 250,
+     "type": "CheckBox",
+     "webhook": {
+      "Click": {
+       "send": [
+        "chkAlert.Value"
+       ],
+       "url": "panelworks-demo"
+      }
+     }
+    },
+    "cmdAsk": {
+     "Caption": "Ask n8n",
+     "Height": 28,
+     "Left": 270,
+     "Top": 46,
+     "Width": 130,
+     "type": "CommandButton",
+     "webhook": {
+      "Click": {
+       "send": [
+        "txtName.Text"
+       ],
+       "url": "panelworks-demo"
+      }
+     }
+    },
+    "lblName": {
+     "Caption": "Your name",
+     "Height": 24,
+     "Left": 15,
+     "Top": 48,
+     "Width": 80,
+     "type": "Label"
+    },
+    "lblReply": {
+     "Caption": "(n8n's reply appears here)",
+     "Height": 22,
+     "Left": 15,
+     "Top": 84,
+     "Width": 390,
+     "type": "Label"
+    },
+    "lblServer": {
+     "Caption": "n8n clock: (polling every 10 s)",
+     "Height": 22,
+     "Left": 15,
+     "Top": 142,
+     "Width": 390,
+     "type": "Label"
+    },
+    "lblTitle": {
+     "Caption": "Event procedures that live in n8n",
+     "FontBold": true,
+     "Height": 22,
+     "Left": 15,
+     "Top": 12,
+     "Width": 300,
+     "type": "Label"
+    },
+    "lstLog": {
+     "Height": 140,
+     "Left": 15,
+     "Top": 172,
+     "Width": 390,
+     "type": "ListBox"
+    },
+    "shpLamp": {
+     "Height": 30,
+     "Left": 370,
+     "Top": 10,
+     "Width": 30,
+     "type": "Shape"
+    },
+    "txtName": {
+     "Height": 24,
+     "Left": 100,
+     "Top": 48,
+     "Width": 160,
+     "type": "TextBox"
+    }
+   },
+   "webhooks": {
+    "baseUrl": "${N8N_WEBHOOK_BASE:-https://n8n.example.com/webhook/}",
+    "poll": {
+     "interval": 10,
+     "url": "panelworks-demo"
+    },
+    "timeout": 15
+   },
+   "width": 420
+  }
+ },
+ "nut.json": {
+  "run": {
+   "(events)": [
+    "Form.Load"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "cmdVars": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "gauCharge": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "gauRuntime": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "lblLink": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLoad": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblModel": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblPower": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblStatus": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTitle": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblVolts": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lstVars": {
+    "class": "Listbox",
+    "cursor": ""
+   },
+   "shpLink": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpPower": {
+    "class": "Canvas",
+    "cursor": ""
+   }
+  },
+  "saved": {
+   "caption": "UPS on NUT",
+   "code": "nut.py",
+   "height": 340,
+   "name": "UpsNut",
+   "objects": {
+    "cmdVars": {
+     "Caption": "What does it report?",
+     "Height": 28,
+     "Left": 15,
+     "Top": 240,
+     "Width": 170,
+     "type": "CommandButton"
+    },
+    "gauCharge": {
+     "Height": 180,
+     "Left": 15,
+     "Title": "Battery charge",
+     "Top": 50,
+     "Units": "%",
+     "Width": 190,
+     "Zones": [
+      "0 25 red",
+      "25 50 gold"
+     ],
+     "type": "Gauge"
+    },
+    "gauRuntime": {
+     "Height": 180,
+     "Left": 215,
+     "Max": 180.0,
+     "Title": "Runtime left",
+     "Top": 50,
+     "Units": "min",
+     "Width": 190,
+     "Zones": [
+      "0 5 red",
+      "5 10 gold"
+     ],
+     "type": "Gauge"
+    },
+    "lblLink": {
+     "Caption": "Connecting...",
+     "Height": 20,
+     "Left": 354,
+     "Top": 14,
+     "Width": 290,
+     "type": "Label"
+    },
+    "lblLoad": {
+     "Caption": "Load --",
+     "Height": 20,
+     "Left": 420,
+     "Top": 150,
+     "Width": 215,
+     "type": "Label"
+    },
+    "lblModel": {
+     "Caption": "",
+     "Height": 40,
+     "Left": 420,
+     "Top": 172,
+     "Width": 215,
+     "type": "Label"
+    },
+    "lblPower": {
+     "Caption": "Power --",
+     "FontBold": true,
+     "Height": 22,
+     "Left": 450,
+     "Top": 56,
+     "Width": 215,
+     "type": "Label"
+    },
+    "lblStatus": {
+     "Caption": "",
+     "Height": 40,
+     "Left": 420,
+     "Top": 84,
+     "Width": 215,
+     "type": "Label"
+    },
+    "lblTitle": {
+     "Caption": "The UPS behind the Pi",
+     "FontBold": true,
+     "FontSize": 15,
+     "Height": 28,
+     "Left": 15,
+     "Top": 10,
+     "Width": 300,
+     "type": "Label"
+    },
+    "lblVolts": {
+     "Caption": "Input --",
+     "Height": 20,
+     "Left": 420,
+     "Top": 128,
+     "Width": 215,
+     "type": "Label"
+    },
+    "lstVars": {
+     "Height": 90,
+     "Left": 195,
+     "Top": 240,
+     "Width": 440,
+     "type": "ListBox"
+    },
+    "nut1": {
+     "Fill": [
+      "charge -> gauCharge.Value",
+      "runtime -> gauRuntime.Value"
+     ],
+     "Host": "${NUT_HOST:-127.0.0.1}",
+     "Poll": [
+      "charge = battery.charge",
+      "runtime = battery.runtime /60",
+      "status = ups.status",
+      "volts = input.voltage",
+      "load = ups.load",
+      "model = ups.model"
+     ],
+     "PollInterval": 2000,
+     "Port": "${NUT_PORT:-13493}",
+     "UPS": "${NUT_UPS:-pi-ups}",
+     "type": "NUT"
+    },
+    "shpLink": {
+     "Height": 18,
+     "Left": 330,
+     "Top": 14,
+     "Width": 18,
+     "type": "Shape"
+    },
+    "shpPower": {
+     "Height": 22,
+     "Left": 420,
+     "Top": 55,
+     "Width": 22,
+     "type": "Shape"
+    }
+   },
+   "width": 650
+  }
+ },
+ "power_meter.json": {
+  "run": {
+   "(events)": [
+    "Form.Load"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "chkRelay": {
+    "class": "Checkbutton",
+    "cursor": ""
+   },
+   "chtPower": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "gauAmps": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "gauVolts": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "lblEnergy": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLink": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLoad": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblName": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTemp": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTitle": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "shpLink": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "sldLoad": {
+    "class": "Scale",
+    "cursor": ""
+   }
+  },
+  "saved": {
+   "caption": "Power Meter - Modbus TCP",
+   "code": "power_meter.py",
+   "height": 430,
+   "name": "PowerMeter",
+   "objects": {
+    "chkRelay": {
+     "Caption": "Relay on (coil 0)",
+     "Height": 24,
+     "Left": 440,
+     "Top": 140,
+     "Width": 205,
+     "type": "CheckBox"
+    },
+    "chtPower": {
+     "AutoScale": false,
+     "Decimals": 0,
+     "Height": 165,
+     "Left": 15,
+     "Title": "Power",
+     "Top": 250,
+     "Units": "W",
+     "Width": 630,
+     "Window": 120,
+     "YMax": 3500.0,
+     "type": "Chart"
+    },
+    "gauAmps": {
+     "Decimals": 1,
+     "Height": 190,
+     "Left": 225,
+     "Max": 16.0,
+     "Title": "Current",
+     "Top": 50,
+     "Units": "A",
+     "Width": 200,
+     "Zones": [
+      "12 14 gold",
+      "14 16 red"
+     ],
+     "type": "Gauge"
+    },
+    "gauVolts": {
+     "Decimals": 1,
+     "Height": 190,
+     "Left": 15,
+     "Max": 260.0,
+     "Min": 200.0,
+     "Title": "Voltage",
+     "Top": 50,
+     "Units": "V",
+     "Width": 200,
+     "Zones": [
+      "200 207 red",
+      "207 216 gold",
+      "244 253 gold",
+      "253 260 red"
+     ],
+     "type": "Gauge"
+    },
+    "lblEnergy": {
+     "Caption": "Energy --",
+     "Height": 22,
+     "Left": 440,
+     "Top": 82,
+     "Width": 205,
+     "type": "Label"
+    },
+    "lblLink": {
+     "Caption": "Connecting...",
+     "Height": 20,
+     "Left": 354,
+     "Top": 14,
+     "Width": 295,
+     "type": "Label"
+    },
+    "lblLoad": {
+     "Caption": "Load setpoint --",
+     "Height": 20,
+     "Left": 440,
+     "Top": 172,
+     "Width": 205,
+     "type": "Label"
+    },
+    "lblName": {
+     "Caption": "Meter --",
+     "FontBold": true,
+     "Height": 22,
+     "Left": 440,
+     "Top": 55,
+     "Width": 205,
+     "type": "Label"
+    },
+    "lblTemp": {
+     "Caption": "Temperature --",
+     "Height": 22,
+     "Left": 440,
+     "Top": 106,
+     "Width": 205,
+     "type": "Label"
+    },
+    "lblTitle": {
+     "Caption": "Pump house meter",
+     "FontBold": true,
+     "FontSize": 15,
+     "Height": 28,
+     "Left": 15,
+     "Top": 10,
+     "Width": 300,
+     "type": "Label"
+    },
+    "mb1": {
+     "Fill": [
+      "volts -> gauVolts.Value",
+      "amps -> gauAmps.Value",
+      "power -> chtPower.Value"
+     ],
+     "Host": "${METER_HOST:-127.0.0.1}",
+     "Poll": [
+      "volts = hr 0 *0.1",
+      "amps = hr 1 /100",
+      "power = hr 2 f32 cdab",
+      "energy = hr 4 u32",
+      "setpoint = hr 10",
+      "name = hr 20 str4",
+      "tempC = ir 0 i16 *0.1",
+      "relay = co 0"
+     ],
+     "PollInterval": 500,
+     "Port": 5020,
+     "type": "Modbus"
+    },
+    "shpLink": {
+     "Height": 18,
+     "Left": 330,
+     "Top": 14,
+     "Width": 18,
+     "type": "Shape"
+    },
+    "sldLoad": {
+     "Height": 45,
+     "Left": 436,
+     "ShowValue": false,
+     "TickFrequency": 25,
+     "Top": 192,
+     "Width": 210,
+     "type": "Slider"
+    }
+   },
+   "width": 660
+  }
+ },
+ "pumppanel.json": {
+  "run": {
+   "(events)": [
+    "Form.Load",
+    "txtSetpoint.GotFocus",
+    "txtSetpoint.KeyPress"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "barLevel": {
+    "class": "TProgressbar",
+    "cursor": ""
+   },
+   "chkAuto": {
+    "class": "Checkbutton",
+    "cursor": ""
+   },
+   "cmdStart": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "cmdStop": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "lblLevel": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblSet": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTitle": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lstLog": {
+    "class": "Listbox",
+    "cursor": ""
+   },
+   "optGrid": {
+    "class": "Radiobutton",
+    "cursor": ""
+   },
+   "optSolar": {
+    "class": "Radiobutton",
+    "cursor": ""
+   },
+   "shpPump": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "txtSetpoint": {
+    "class": "Entry",
+    "cursor": "xterm"
+   }
+  },
+  "saved": {
+   "caption": "Cistern Pump Panel",
+   "code": "pumppanel.py",
+   "height": 300,
+   "name": "PumpPanel",
+   "objects": {
+    "barLevel": {
+     "Height": 22,
+     "Left": 15,
+     "Top": 38,
+     "Value": 40.0,
+     "Width": 250,
+     "type": "ProgressBar"
+    },
+    "chkAuto": {
+     "Caption": "Auto (start below 30 %)",
+     "Height": 24,
+     "Left": 160,
+     "Top": 78,
+     "Width": 200,
+     "type": "CheckBox"
+    },
+    "cmdStart": {
+     "Caption": "Start",
+     "Height": 30,
+     "Left": 15,
+     "Top": 145,
+     "Width": 90,
+     "type": "CommandButton"
+    },
+    "cmdStop": {
+     "Caption": "Stop",
+     "Enabled": false,
+     "Height": 30,
+     "Left": 115,
+     "Top": 145,
+     "Width": 90,
+     "type": "CommandButton"
+    },
+    "lblLevel": {
+     "Caption": "40 %",
+     "Height": 22,
+     "Left": 275,
+     "Top": 38,
+     "Width": 60,
+     "type": "Label"
+    },
+    "lblSet": {
+     "Caption": "Fill to %",
+     "Height": 24,
+     "Left": 15,
+     "Top": 78,
+     "Width": 70,
+     "type": "Label"
+    },
+    "lblTitle": {
+     "Caption": "Cistern level",
+     "FontBold": true,
+     "Height": 22,
+     "Left": 15,
+     "Top": 12,
+     "Width": 150,
+     "type": "Label"
+    },
+    "lstLog": {
+     "Height": 100,
+     "Left": 15,
+     "Top": 185,
+     "Width": 390,
+     "type": "ListBox"
+    },
+    "optGrid": {
+     "Caption": "Generator",
+     "Group": "source",
+     "Height": 24,
+     "Left": 100,
+     "Top": 110,
+     "Width": 100,
+     "type": "OptionButton"
+    },
+    "optSolar": {
+     "Caption": "Solar",
+     "Group": "source",
+     "Height": 24,
+     "Left": 15,
+     "Top": 110,
+     "Value": true,
+     "Width": 80,
+     "type": "OptionButton"
+    },
+    "shpPump": {
+     "Height": 36,
+     "Left": 355,
+     "Top": 30,
+     "Width": 36,
+     "type": "Shape"
+    },
+    "tmrSim": {
+     "Enabled": true,
+     "Interval": 500,
+     "type": "Timer"
+    },
+    "txtSetpoint": {
+     "Height": 24,
+     "Left": 90,
+     "Text": "85",
+     "Top": 78,
+     "Width": 50,
+     "type": "TextBox"
+    }
+   },
+   "width": 420
+  }
+ },
+ "rack_status.json": {
+  "run": {
+   "(events)": [
+    "Form.Load"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "chkOutlet1": {
+    "class": "Checkbutton",
+    "cursor": ""
+   },
+   "chkOutlet2": {
+    "class": "Checkbutton",
+    "cursor": ""
+   },
+   "chkOutlet3": {
+    "class": "Checkbutton",
+    "cursor": ""
+   },
+   "chkOutlet4": {
+    "class": "Checkbutton",
+    "cursor": ""
+   },
+   "fraOutlets": {
+    "class": "Labelframe",
+    "cursor": ""
+   },
+   "fraPorts": {
+    "class": "Labelframe",
+    "cursor": ""
+   },
+   "gauLoad": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "gauRuntime": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "lblBattery": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLink": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblPort1": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblPort2": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblPort3": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblSource": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTitle": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTraps": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblUptime": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblVolts": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lstTraps": {
+    "class": "Listbox",
+    "cursor": ""
+   },
+   "shpLink": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpPort1": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpPort2": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpPort3": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpSource": {
+    "class": "Canvas",
+    "cursor": ""
+   }
+  },
+  "saved": {
+   "caption": "Rack Status - SNMP",
+   "code": "rack_status.py",
+   "height": 440,
+   "name": "RackStatus",
+   "objects": {
+    "chkOutlet1": {
+     "Caption": "1 Router",
+     "Height": 22,
+     "Left": 25,
+     "Top": 262,
+     "Width": 90,
+     "type": "CheckBox"
+    },
+    "chkOutlet2": {
+     "Caption": "2 Switch",
+     "Height": 22,
+     "Left": 120,
+     "Top": 262,
+     "Width": 90,
+     "type": "CheckBox"
+    },
+    "chkOutlet3": {
+     "Caption": "3 NVR",
+     "Height": 22,
+     "Left": 215,
+     "Top": 262,
+     "Width": 90,
+     "type": "CheckBox"
+    },
+    "chkOutlet4": {
+     "Caption": "4 Spare",
+     "Height": 22,
+     "Left": 310,
+     "Top": 262,
+     "Width": 90,
+     "type": "CheckBox"
+    },
+    "fraOutlets": {
+     "Caption": "PDU outlets",
+     "Height": 75,
+     "Left": 15,
+     "Top": 240,
+     "Width": 390,
+     "type": "Frame"
+    },
+    "fraPorts": {
+     "Caption": "Switch ports",
+     "Height": 100,
+     "Left": 420,
+     "Top": 156,
+     "Width": 225,
+     "type": "Frame"
+    },
+    "gauLoad": {
+     "Height": 180,
+     "Left": 215,
+     "Title": "UPS load",
+     "Top": 50,
+     "Units": "%",
+     "Width": 190,
+     "Zones": [
+      "80 90 gold",
+      "90 100 red"
+     ],
+     "type": "Gauge"
+    },
+    "gauRuntime": {
+     "Height": 180,
+     "Left": 15,
+     "Max": 120.0,
+     "Title": "Battery runtime",
+     "Top": 50,
+     "Units": "min",
+     "Width": 190,
+     "Zones": [
+      "0 10 red",
+      "10 20 gold"
+     ],
+     "type": "Gauge"
+    },
+    "lblBattery": {
+     "Caption": "Battery --",
+     "Height": 20,
+     "Left": 420,
+     "Top": 108,
+     "Width": 230,
+     "type": "Label"
+    },
+    "lblLink": {
+     "Caption": "Connecting...",
+     "Height": 20,
+     "Left": 354,
+     "Top": 14,
+     "Width": 295,
+     "type": "Label"
+    },
+    "lblPort1": {
+     "Caption": "port 1",
+     "Height": 20,
+     "Left": 454,
+     "Top": 176,
+     "Width": 180,
+     "type": "Label"
+    },
+    "lblPort2": {
+     "Caption": "port 2",
+     "Height": 20,
+     "Left": 454,
+     "Top": 200,
+     "Width": 180,
+     "type": "Label"
+    },
+    "lblPort3": {
+     "Caption": "port 3",
+     "Height": 20,
+     "Left": 454,
+     "Top": 224,
+     "Width": 180,
+     "type": "Label"
+    },
+    "lblSource": {
+     "Caption": "Power --",
+     "FontBold": true,
+     "Height": 22,
+     "Left": 450,
+     "Top": 56,
+     "Width": 200,
+     "type": "Label"
+    },
+    "lblTitle": {
+     "Caption": "Shop rack: UPS and PDU",
+     "FontBold": true,
+     "FontSize": 15,
+     "Height": 28,
+     "Left": 15,
+     "Top": 10,
+     "Width": 300,
+     "type": "Label"
+    },
+    "lblTraps": {
+     "Caption": "Traps (UDP 1162)",
+     "FontBold": true,
+     "Height": 20,
+     "Left": 15,
+     "Top": 325,
+     "Width": 200,
+     "type": "Label"
+    },
+    "lblUptime": {
+     "Caption": "Up --",
+     "Height": 20,
+     "Left": 420,
+     "Top": 130,
+     "Width": 230,
+     "type": "Label"
+    },
+    "lblVolts": {
+     "Caption": "Input --",
+     "Height": 20,
+     "Left": 420,
+     "Top": 86,
+     "Width": 230,
+     "type": "Label"
+    },
+    "lstTraps": {
+     "Height": 80,
+     "Left": 15,
+     "Top": 346,
+     "Width": 630,
+     "type": "ListBox"
+    },
+    "shpLink": {
+     "Height": 18,
+     "Left": 330,
+     "Top": 14,
+     "Width": 18,
+     "type": "Shape"
+    },
+    "shpPort1": {
+     "Height": 16,
+     "Left": 432,
+     "Top": 178,
+     "Width": 16,
+     "type": "Shape"
+    },
+    "shpPort2": {
+     "Height": 16,
+     "Left": 432,
+     "Top": 202,
+     "Width": 16,
+     "type": "Shape"
+    },
+    "shpPort3": {
+     "Height": 16,
+     "Left": 432,
+     "Top": 226,
+     "Width": 16,
+     "type": "Shape"
+    },
+    "shpSource": {
+     "Height": 22,
+     "Left": 420,
+     "Top": 55,
+     "Width": 22,
+     "type": "Shape"
+    },
+    "snmp1": {
+     "Community": "${UPS_COMMUNITY:-public}",
+     "Fill": [
+      "runtime -> gauRuntime.Value",
+      "load -> gauLoad.Value"
+     ],
+     "Host": "${UPS_HOST:-127.0.0.1}",
+     "Poll": [
+      "runtime = upsEstimatedMinutesRemaining",
+      "load = upsOutputPercentLoad.1",
+      "source = upsOutputSource",
+      "volts = upsInputVoltage.1",
+      "battV = upsBatteryVoltage /10",
+      "battC = upsBatteryTemperature",
+      "uptime = sysUpTime /100",
+      "port1 = ifOperStatus.1",
+      "port2 = ifOperStatus.2",
+      "port3 = ifOperStatus.3",
+      "out1 = 1.3.6.1.4.1.318.1.1.4.4.2.1.3.1",
+      "out2 = 1.3.6.1.4.1.318.1.1.4.4.2.1.3.2",
+      "out3 = 1.3.6.1.4.1.318.1.1.4.4.2.1.3.3",
+      "out4 = 1.3.6.1.4.1.318.1.1.4.4.2.1.3.4"
+     ],
+     "PollInterval": 2000,
+     "Port": 1161,
+     "TrapPort": 1162,
+     "WriteCommunity": "${UPS_WRITE_COMMUNITY:-private}",
+     "type": "SNMP"
+    }
+   },
+   "width": 660
+  }
+ },
+ "solar_battery.json": {
+  "run": {
+   "(events)": [
+    "Form.Load"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "chkGen": {
+    "class": "Checkbutton",
+    "cursor": ""
+   },
+   "chtPower": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "gauBatt": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "gauPV": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "gauSOC": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "lblGen": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLink": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLoads": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTTG": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTitle": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblVolts": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "pnlAlarms": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpLink": {
+    "class": "Canvas",
+    "cursor": ""
+   }
+  },
+  "saved": {
+   "caption": "Off-grid power - Victron GX",
+   "code": "solar_battery.py",
+   "height": 640,
+   "name": "SolarBattery",
+   "objects": {
+    "alm": {
+     "Rules": [
+      "NoGX: gx.Connected == False delay=5 priority=1 message=GX device not answering",
+      "BattCritical: gx.soc < 15 deadband=3 priority=1 message=Battery critical: start the generator",
+      "BattLow: gx.soc < 30 deadband=3 priority=2 message=Battery low",
+      "LowVolts: gx.volts < 47 delay=5 priority=1 message=Battery voltage low",
+      "HeavyLoad: gx.ac_w > 2500 delay=5 priority=2 message=Heavy AC load",
+      "GenRunning: gx.gen_w > 0 priority=3 message=Generator running"
+     ],
+     "type": "Alarms"
+    },
+    "chkGen": {
+     "Caption": "Run generator (relay 1)",
+     "Height": 24,
+     "Left": 555,
+     "Top": 286,
+     "Width": 195,
+     "type": "CheckBox"
+    },
+    "chtPower": {
+     "AutoScale": false,
+     "Colors": [
+      "#f9a825",
+      "#1f77b4",
+      "#2ca02c",
+      "#1f77b4"
+     ],
+     "Decimals": 0,
+     "Height": 170,
+     "Left": 15,
+     "Series": [
+      "Solar",
+      "Loads",
+      "Battery"
+     ],
+     "Title": "Power",
+     "Top": 320,
+     "Units": "W",
+     "Width": 730,
+     "Window": 180,
+     "YMax": 3500.0,
+     "YMin": -3000.0,
+     "type": "Chart"
+    },
+    "gauBatt": {
+     "Decimals": 0,
+     "Height": 200,
+     "Left": 509,
+     "Max": 3000.0,
+     "Min": -3000.0,
+     "Title": "Battery power (+ charging)",
+     "Top": 50,
+     "Units": "W",
+     "Width": 235,
+     "Zones": [
+      "-3000 -2000 gold"
+     ],
+     "type": "Gauge"
+    },
+    "gauPV": {
+     "Decimals": 0,
+     "Height": 200,
+     "Left": 262,
+     "Max": 3500.0,
+     "Title": "Solar",
+     "Top": 50,
+     "Units": "W",
+     "Width": 235,
+     "type": "Gauge"
+    },
+    "gauSOC": {
+     "Decimals": 0,
+     "Height": 200,
+     "Left": 15,
+     "Title": "Battery",
+     "Top": 50,
+     "Units": "%",
+     "Width": 235,
+     "Zones": [
+      "0 15 red",
+      "15 30 gold"
+     ],
+     "type": "Gauge"
+    },
+    "gx": {
+     "Fill": [
+      "soc -> gauSOC.Value",
+      "pv_w -> gauPV.Value",
+      "batt_w -> gauBatt.Value",
+      "pv_w -> chtPower.Value",
+      "ac_w -> chtPower.Value2",
+      "batt_w -> chtPower.Value3"
+     ],
+     "Host": "${GX_HOST:-127.0.0.1}",
+     "Poll": [
+      "volts = hr 840 *0.1",
+      "amps = hr 841 i16 *0.1",
+      "batt_w = hr 842 i16",
+      "soc = hr 843",
+      "state = hr 844",
+      "ttg_h = hr 846 *100 /3600",
+      "pv_w = hr 850",
+      "ac_w = hr 817",
+      "dc_w = hr 860 i16",
+      "gen_w = hr 823 i16",
+      "relay1 = hr 806"
+     ],
+     "Port": "${GX_PORT:-5021}",
+     "UnitID": 100,
+     "type": "Modbus"
+    },
+    "lblGen": {
+     "Caption": "Generator --",
+     "Height": 22,
+     "Left": 385,
+     "Top": 288,
+     "Width": 200,
+     "type": "Label"
+    },
+    "lblLink": {
+     "Caption": "Connecting...",
+     "Height": 20,
+     "Left": 444,
+     "Top": 14,
+     "Width": 300,
+     "type": "Label"
+    },
+    "lblLoads": {
+     "Caption": "Loads --",
+     "Height": 22,
+     "Left": 385,
+     "Top": 262,
+     "Width": 360,
+     "type": "Label"
+    },
+    "lblTTG": {
+     "Caption": "Time to go --",
+     "Height": 22,
+     "Left": 15,
+     "Top": 288,
+     "Width": 360,
+     "type": "Label"
+    },
+    "lblTitle": {
+     "Caption": "Off-grid power",
+     "FontBold": true,
+     "FontSize": 15,
+     "Height": 28,
+     "Left": 15,
+     "Top": 10,
+     "Width": 260,
+     "type": "Label"
+    },
+    "lblVolts": {
+     "Caption": "Battery --",
+     "FontBold": true,
+     "Height": 22,
+     "Left": 15,
+     "Top": 262,
+     "Width": 360,
+     "type": "Label"
+    },
+    "pnlAlarms": {
+     "Height": 125,
+     "Left": 15,
+     "Top": 500,
+     "Width": 730,
+     "type": "AlarmPanel"
+    },
+    "shpLink": {
+     "Height": 18,
+     "Left": 420,
+     "Top": 14,
+     "Width": 18,
+     "type": "Shape"
+    }
+   },
+   "width": 760
+  }
+ },
+ "truck_scale.json": {
+  "run": {
+   "(events)": [
+    "Form.Load",
+    "txtCust.GotFocus",
+    "txtCust.KeyPress",
+    "txtPlate.GotFocus",
+    "txtPlate.KeyPress",
+    "txtPlate.LostFocus"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "cboMat": {
+    "class": "TCombobox",
+    "cursor": "xterm"
+   },
+   "chtWeight": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "cmdIn": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "cmdOut": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "fraTruck": {
+    "class": "Labelframe",
+    "cursor": ""
+   },
+   "grdTickets": {
+    "class": "Frame",
+    "cursor": ""
+   },
+   "lblAlert": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblCust": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLink": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblMat": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblPlate": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblState": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTickets": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblUnit": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblYard": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lstErrors": {
+    "class": "Listbox",
+    "cursor": ""
+   },
+   "lstYard": {
+    "class": "Listbox",
+    "cursor": ""
+   },
+   "segWeight": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpState": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "txtCust": {
+    "class": "Entry",
+    "cursor": "xterm"
+   },
+   "txtPlate": {
+    "class": "Entry",
+    "cursor": "xterm"
+   }
+  },
+  "saved": {
+   "caption": "Truck Scale - Recycling",
+   "code": "truck_scale.py",
+   "height": 600,
+   "menu": [
+    {
+     "caption": "&File",
+     "items": [
+      {
+       "caption": "&Export tickets to CSV...",
+       "name": "mnuFileExport",
+       "shortcut": "Ctrl+E"
+      },
+      {
+       "caption": "-"
+      },
+      {
+       "caption": "E&xit",
+       "name": "mnuFileExit",
+       "phone": false
+      }
+     ],
+     "name": "mnuFile"
+    },
+    {
+     "caption": "&View",
+     "items": [
+      {
+       "caption": "Error &log",
+       "name": "mnuViewLog",
+       "phone": false,
+       "shortcut": "Ctrl+L"
+      },
+      {
+       "caption": "Weight &chart",
+       "checked": true,
+       "name": "mnuViewChart"
+      }
+     ],
+     "name": "mnuView"
+    }
+   ],
+   "name": "TruckScale",
+   "objects": {
+    "cboMat": {
+     "Height": 24,
+     "Left": 110,
+     "List": [
+      "Aluminum",
+      "Copper",
+      "Brass",
+      "Steel",
+      "Cardboard",
+      "Mixed"
+     ],
+     "ListIndex": 3,
+     "Text": "Steel",
+     "Top": 334,
+     "Width": 140,
+     "type": "ComboBox"
+    },
+    "chtWeight": {
+     "AutoScale": false,
+     "Height": 140,
+     "Left": 15,
+     "Title": "Platform (last 5 min)",
+     "Top": 100,
+     "Units": "lb",
+     "Width": 730,
+     "YMax": 120000.0,
+     "type": "Chart"
+    },
+    "cmdIn": {
+     "Caption": "Weigh IN (loaded)",
+     "Enabled": false,
+     "Height": 28,
+     "Left": 28,
+     "Top": 364,
+     "Width": 170,
+     "type": "CommandButton"
+    },
+    "cmdOut": {
+     "Caption": "Weigh OUT (empty)",
+     "Enabled": false,
+     "Height": 28,
+     "Left": 210,
+     "Top": 364,
+     "Width": 170,
+     "type": "CommandButton"
+    },
+    "datTickets": {
+     "DatabaseName": "truck_scale.db",
+     "RecordSource": "SELECT id AS ticket, time, plate, customer, material, gross, tare, net FROM tickets ORDER BY id DESC LIMIT 200",
+     "Table": "tickets",
+     "type": "Data"
+    },
+    "datYard": {
+     "DatabaseName": "truck_scale.db",
+     "RecordSource": "SELECT * FROM yard ORDER BY id DESC LIMIT 100",
+     "Table": "yard",
+     "type": "Data"
+    },
+    "fraTruck": {
+     "Caption": "Truck",
+     "Height": 150,
+     "Left": 15,
+     "Top": 250,
+     "Width": 380,
+     "type": "Frame"
+    },
+    "grdTickets": {
+     "DataSource": "datTickets",
+     "Height": 150,
+     "Left": 15,
+     "Top": 432,
+     "Width": 730,
+     "type": "Grid"
+    },
+    "lblAlert": {
+     "Alignment": "Right",
+     "Caption": "",
+     "FontBold": true,
+     "ForeColor": "#b00020",
+     "Height": 20,
+     "Left": 560,
+     "Top": 76,
+     "Width": 185,
+     "type": "Label"
+    },
+    "lblCust": {
+     "Caption": "Customer",
+     "Height": 24,
+     "Left": 28,
+     "Top": 304,
+     "Width": 80,
+     "type": "Label"
+    },
+    "lblLink": {
+     "Caption": "",
+     "ForeColor": "#555555",
+     "Height": 20,
+     "Left": 15,
+     "Top": 76,
+     "Width": 530,
+     "type": "Label"
+    },
+    "lblMat": {
+     "Caption": "Material",
+     "Height": 24,
+     "Left": 28,
+     "Top": 334,
+     "Width": 80,
+     "type": "Label"
+    },
+    "lblPlate": {
+     "Caption": "Plate",
+     "Height": 24,
+     "Left": 28,
+     "Top": 274,
+     "Width": 80,
+     "type": "Label"
+    },
+    "lblState": {
+     "Caption": "no scale",
+     "FontSize": 12,
+     "Height": 24,
+     "Left": 418,
+     "Top": 30,
+     "Width": 330,
+     "type": "Label"
+    },
+    "lblTickets": {
+     "Caption": "Tickets",
+     "FontBold": true,
+     "Height": 22,
+     "Left": 15,
+     "Top": 408,
+     "Width": 200,
+     "type": "Label"
+    },
+    "lblUnit": {
+     "Caption": "lb",
+     "FontSize": 18,
+     "Height": 30,
+     "Left": 322,
+     "Top": 34,
+     "Width": 40,
+     "type": "Label"
+    },
+    "lblYard": {
+     "Caption": "On the yard (weighed in)",
+     "FontBold": true,
+     "Height": 22,
+     "Left": 410,
+     "Top": 250,
+     "Width": 335,
+     "type": "Label"
+    },
+    "lstErrors": {
+     "Height": 30,
+     "Left": 10,
+     "Top": 560,
+     "Visible": false,
+     "Width": 120,
+     "type": "ListBox"
+    },
+    "lstYard": {
+     "Height": 126,
+     "Left": 410,
+     "Top": 274,
+     "Width": 335,
+     "type": "ListBox"
+    },
+    "segWeight": {
+     "Height": 64,
+     "Left": 15,
+     "Top": 10,
+     "Value": "------",
+     "Width": 300,
+     "type": "SegmentDisplay"
+    },
+    "ser1": {
+     "Port": "socket://127.0.0.1:4001",
+     "type": "Serial"
+    },
+    "shpState": {
+     "Height": 30,
+     "Left": 380,
+     "Top": 26,
+     "Width": 30,
+     "type": "Shape"
+    },
+    "txtCust": {
+     "Height": 24,
+     "Left": 110,
+     "Top": 304,
+     "Width": 270,
+     "type": "TextBox"
+    },
+    "txtPlate": {
+     "Height": 24,
+     "Left": 110,
+     "Top": 274,
+     "Width": 140,
+     "type": "TextBox"
+    }
+   },
+   "width": 760
+  }
+ },
+ "truck_scale_log.json": {
+  "run": {
+   "(events)": [
+    "Form.Load"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "cmdClear": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "cmdClose": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "lstLog": {
+    "class": "Listbox",
+    "cursor": ""
+   }
+  },
+  "saved": {
+   "caption": "Truck Scale - Error log",
+   "code": "truck_scale_log.py",
+   "height": 300,
+   "name": "ScaleLog",
+   "objects": {
+    "cmdClear": {
+     "Caption": "Clear",
+     "Height": 30,
+     "Left": 10,
+     "Top": 260,
+     "Width": 90,
+     "type": "CommandButton"
+    },
+    "cmdClose": {
+     "Caption": "Close",
+     "Height": 30,
+     "Left": 460,
+     "Top": 260,
+     "Width": 90,
+     "type": "CommandButton"
+    },
+    "lstLog": {
+     "Height": 240,
+     "Left": 10,
+     "Top": 10,
+     "Width": 540,
+     "type": "ListBox"
+    }
+   },
+   "width": 560
+  }
+ },
+ "weather.json": {
+  "run": {
+   "(events)": [
+    "Form.Load"
+   ],
+   "(form)": {
+    "cursor": ""
+   },
+   "chtTemp": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "cmdRefresh": {
+    "class": "Button",
+    "cursor": ""
+   },
+   "gauHum": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "gauWind": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "lblCond": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblFeels": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblLink": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblPress": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblSun": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblTitle": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblToday": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblUnits": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "lblWindDir": {
+    "class": "Label",
+    "cursor": "",
+    "wraplength": "0"
+   },
+   "pnlAlarms": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "segPress": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "segTemp": {
+    "class": "Canvas",
+    "cursor": ""
+   },
+   "shpLink": {
+    "class": "Canvas",
+    "cursor": ""
+   }
+  },
+  "saved": {
+   "caption": "Weather - Open-Meteo",
+   "code": "weather.py",
+   "height": 600,
+   "name": "Weather",
+   "objects": {
+    "alm": {
+     "Interval": 5000,
+     "Rules": [
+      "Freeze: wx.temp < 33 deadband=1 priority=1 message=Freezing: protect pipes, plants and animals' water",
+      "Gusts: wx.gust > 40 deadband=5 priority=2 message=High wind gusts",
+      "Storm: wx.code >= 95 priority=2 message=Thunderstorm",
+      "NoUpdate: wx.Connected == False delay=1800 priority=3 message=No weather update for 30 minutes"
+     ],
+     "type": "Alarms"
+    },
+    "chtTemp": {
+     "Colors": [
+      "#d62728",
+      "#1f77b4",
+      "#1f77b4",
+      "#d62728"
+     ],
+     "Decimals": 0,
+     "Height": 170,
+     "Left": 15,
+     "Series": [
+      "Temperature",
+      "Feels like"
+     ],
+     "Title": "Temperature",
+     "Top": 262,
+     "Units": "\u00b0F",
+     "Width": 670,
+     "Window": 21600,
+     "type": "Chart"
+    },
+    "cmdRefresh": {
+     "Caption": "Refresh",
+     "Height": 26,
+     "Left": 605,
+     "Top": 10,
+     "Width": 80,
+     "type": "CommandButton"
+    },
+    "gauHum": {
+     "Decimals": 0,
+     "Height": 170,
+     "Left": 503,
+     "Title": "Humidity",
+     "Top": 48,
+     "Units": "%",
+     "Width": 185,
+     "type": "Gauge"
+    },
+    "gauWind": {
+     "Decimals": 0,
+     "Height": 170,
+     "Left": 310,
+     "Max": 60.0,
+     "Title": "Wind",
+     "Top": 48,
+     "Units": "mph",
+     "Width": 185,
+     "Zones": [
+      "30 45 gold",
+      "45 60 red"
+     ],
+     "type": "Gauge"
+    },
+    "lblCond": {
+     "Caption": "",
+     "FontBold": true,
+     "FontSize": 13,
+     "Height": 24,
+     "Left": 15,
+     "Top": 144,
+     "Width": 290,
+     "type": "Label"
+    },
+    "lblFeels": {
+     "Caption": "",
+     "Height": 20,
+     "Left": 15,
+     "Top": 170,
+     "Width": 290,
+     "type": "Label"
+    },
+    "lblLink": {
+     "Caption": "Asking Open-Meteo...",
+     "Height": 20,
+     "Left": 352,
+     "Top": 13,
+     "Width": 250,
+     "type": "Label"
+    },
+    "lblPress": {
+     "Caption": "inHg",
+     "Height": 20,
+     "Left": 644,
+     "Top": 230,
+     "Width": 50,
+     "type": "Label"
+    },
+    "lblSun": {
+     "Caption": "",
+     "Height": 20,
+     "Left": 15,
+     "Top": 218,
+     "Width": 290,
+     "type": "Label"
+    },
+    "lblTitle": {
+     "Caption": "Weather",
+     "FontBold": true,
+     "FontSize": 15,
+     "Height": 28,
+     "Left": 15,
+     "Top": 10,
+     "Width": 200,
+     "type": "Label"
+    },
+    "lblToday": {
+     "Caption": "",
+     "Height": 20,
+     "Left": 15,
+     "Top": 194,
+     "Width": 290,
+     "type": "Label"
+    },
+    "lblUnits": {
+     "Caption": "\u00b0F",
+     "FontSize": 20,
+     "Height": 34,
+     "Left": 250,
+     "Top": 54,
+     "Width": 50,
+     "type": "Label"
+    },
+    "lblWindDir": {
+     "Alignment": "Center",
+     "Caption": "",
+     "Height": 20,
+     "Left": 310,
+     "Top": 220,
+     "Width": 185,
+     "type": "Label"
+    },
+    "pnlAlarms": {
+     "Height": 145,
+     "Left": 15,
+     "Title": "Weather alerts",
+     "Top": 442,
+     "Width": 670,
+     "type": "AlarmPanel"
+    },
+    "segPress": {
+     "BackColor": "#161816",
+     "Decimals": 2,
+     "Digits": 5,
+     "Height": 34,
+     "Left": 520,
+     "OffColor": "#2a2e2a",
+     "OnColor": "#e9eee6",
+     "Style": "LCD Reverse",
+     "Top": 222,
+     "Value": "-----",
+     "Width": 120,
+     "type": "SegmentDisplay"
+    },
+    "segTemp": {
+     "BackColor": "#c2c9bd",
+     "Decimals": 1,
+     "Digits": 4,
+     "Height": 86,
+     "Left": 15,
+     "OffColor": "#b3baae",
+     "OnColor": "#151714",
+     "Style": "LCD",
+     "Top": 50,
+     "Value": "----",
+     "Width": 230,
+     "type": "SegmentDisplay"
+    },
+    "shpLink": {
+     "Height": 16,
+     "Left": 330,
+     "Top": 15,
+     "Width": 16,
+     "type": "Shape"
+    },
+    "wx": {
+     "Fill": [
+      "temp -> segTemp.Value",
+      "wind -> gauWind.Value",
+      "humidity -> gauHum.Value",
+      "pressure -> segPress.Value",
+      "temp -> chtTemp.Value",
+      "feels -> chtTemp.Value2"
+     ],
+     "Poll": [
+      "temp = current.temperature_2m",
+      "feels = current.apparent_temperature",
+      "humidity = current.relative_humidity_2m",
+      "code = current.weather_code",
+      "wind = current.wind_speed_10m",
+      "gust = current.wind_gusts_10m",
+      "wind_dir = current.wind_direction_10m",
+      "rain = current.precipitation",
+      "pressure = current.pressure_msl *0.02953",
+      "updated = current.time",
+      "high = daily.temperature_2m_max[0]",
+      "low = daily.temperature_2m_min[0]",
+      "rain_chance = daily.precipitation_probability_max[0]",
+      "sunrise = daily.sunrise[0]",
+      "sunset = daily.sunset[0]"
+     ],
+     "PollInterval": 600000,
+     "URL": "${WEATHER_URL:-https://api.open-meteo.com/v1/forecast}?latitude=${WEATHER_LAT:-36.16}&longitude=${WEATHER_LON:--86.78}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=1",
+     "type": "WebRequest"
+    }
+   },
+   "width": 700
+  }
+ }
+}

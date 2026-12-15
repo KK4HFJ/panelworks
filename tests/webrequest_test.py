@@ -157,7 +157,19 @@ r = f.api.Fetch(os.environ["ECHO"] + "/post")
 post = [s for s in seen if s[0] == "POST"][-1]
 check("POST sends the Body (with ${VAR}) as JSON", r == {"got": {"pump": "s3cret"}}
       and post[2].get("Content-Type") == "application/json", r)
+# 1.0.4: Fetch(url, body) sends body exactly as given (text a user typed), Body untouched
+typed = '{"note": "costs ${TEST_TOKEN} or $5"}'
+r = f.api.Fetch(os.environ["ECHO"] + "/post", typed)
+check("Fetch(url, body) sends the body as typed: no ${VAR} filled in",
+      r == {"got": {"note": "costs ${TEST_TOKEN} or $5"}}, r)
+check("...and leaves Body alone", f.api.Body == '{"pump": "${TEST_TOKEN}"}', f.api.Body)
 f.api.Method = "GET"
+r = f.api.Fetch(os.environ["ECHO"] + "/post", {"status": "hi ${TEST_TOKEN}", "n": 2})
+post = [s for s in seen if s[0] == "POST"][-1]
+check("Fetch(url, dict) POSTs JSON even when Method is GET",
+      r == {"got": {"status": "hi ${TEST_TOKEN}", "n": 2}}
+      and post[2].get("Content-Type") == "application/json", r)
+check("...and leaves Method alone", f.api.Method == "GET", f.api.Method)
 try:
     f.api.Fetch(os.environ["ECHO"] + "/nowhere")
     check("Fetch of a missing page raises a clear error", False)

@@ -2,11 +2,73 @@
 
 All notable changes to PanelWorks. Dates are when the version was tagged.
 
-## Unreleased
+## 1.0.4 (2026-12-22)
 
-- **tools/vb2pw** (under development): converts Visual Basic 3–6 projects (.vbp, .mak, .frm,
-  .bas) to PanelWorks forms and code, with a report of what needs a person. Not part of the
-  package yet. `tests/vb2pw_test.py` keeps it in step with PanelWorks (ROADMAP.md, 1.0.4).
+Visual Basic features, for VB programmers and for the converter below. **Every one is off until
+a panel uses it**: new properties default to 1.0.3's behaviour, the designer saves them only when
+set, new events are logged and sent only when a procedure, publish or webhook listens, and the
+new mouse events reach only procedures that declare the new arguments. Every example panel saves,
+logs events and looks exactly as in 1.0.3 (`tests/book_compat_104_test.py`, against a baseline
+captured from 1.0.3). The designer's Properties window lists the new properties.
+Tests for the features: `tests/vb_features_104_test.py`.
+
+- **Label `WordWrap`**: the caption wraps at the label's width, as VB labels did. Off by default.
+- **TextBox `MultiLine` and `ScrollBars`** (0 none, 1 horizontal, 2 vertical, 3 both): a box of
+  several lines; long lines wrap at words unless there's a horizontal bar. Off, it's 1.0.3's
+  one-line box, unchanged.
+- **TextBox `MaxLength`, `SelStart`, `SelLength`.**
+- **KeyDown and KeyUp** events, `(key_code, shift)` with VB's key codes and shift bits, on TextBox
+  and on the form (`Form_KeyDown` hears keys anywhere in it, like VB's KeyPreview).
+- **KeyPress can change or cancel the key**: return a key code to type instead, or 0 to cancel
+  (VB's `KeyAscii = ...`). Returning nothing leaves it alone; `"break"` still cancels, as before.
+- **CommandButton `Default` and `Cancel`**: Enter and Esc press them.
+- **ListBox and ComboBox `Sorted` and `NewIndex`; ListBox `MultiSelect`, `Selected`, `SelCount`.**
+- **Tabs in ListBox items line up in columns** instead of showing a box; code still reads the tabs.
+- **`ToolTipText`** on every visible control.
+- **Form `Left`, `Top`, `WindowState`, `Enabled`, `MousePointer`** (VB's numbers).
+- **Form `Resize` and `QueryUnload` events**; **Form_Unload and Form_QueryUnload returning True
+  keep the form open** (VB's `Cancel = 1`). Returning nothing closes, as before.
+- **PictureBox mouse `button` and `shift`**: MouseDown, MouseUp and MouseMove procedures that take
+  `button, shift` after `x, y` get them, and hear the right and middle buttons and MouseMove with
+  no button held. Procedures with `(f, x, y)`, MQTT and webhooks see what they did in 1.0.3.
+- **HScrollBar and VScrollBar**: VB's scroll bars, on Tk's own scrollbar: Min, Max (0 and 32767
+  by default), Value, SmallChange, LargeChange (which also sizes the box), Change (arrow or trough
+  click, end of a drag, or code) and Scroll (while dragging). Min may be more than Max. In the
+  phone view they're sliders.
+- **StatusBar**: a strip of panels docked along the bottom of the form, its full width. Panels
+  are text or `[Time]`, `[Date]`, `[Caps]`, `[Num]`; `Text` is the first panel, `SetPanel(i, text)`
+  and `Panel(i)` count from 1 as in VB; PanelClick(index). One line of text in the phone view.
+- **Picture on CommandButton, CheckBox and OptionButton** (VB's graphical buttons): above the
+  caption on a button, left of it otherwise. "" (the default) is exactly as before.
+- vb2pw converts VB scroll bars to HScrollBar/VScrollBar, COMCTL32 StatusBars to StatusBar (panels,
+  `Panels(i).Text`, `SimpleText`) and graphical buttons' pictures (Style 1; with Style 0 VB didn't
+  show them either). Bare `Caption = ...` in a form's code now sets the form's caption (VB's
+  implicit `Me.`) instead of making a local variable.
+- The three new controls come last in the designer's toolbox and in chapter 12, so everything the
+  book shows stays where it was. Test: `tests/vb_controls_104_test.py`.
+- **WebRequest `Fetch(url, body)`** POSTs `body` exactly as given, with no `${VAR}` filled in,
+  so text a user typed goes out as typed (a dict or list goes as JSON). **Body** still fills in
+  `${VAR}`, as documented; a typed `${HOME}` sent through it would pick up your home folder.
+  Body and Method are left alone. Manual ch 19 "In code". Found converting the vb2pw example.
+- `Form.fire()` keeps its signature; 1.0.4's events go through the new `Form.fire_new()`, so
+  code that wraps or replaces `fire` keeps working.
+- Manual: chapter 12 lists everything; chapter 6 "Keys, closing and resizing"; chapter 15 "New in
+  1.0.4" and the converter.
+- **tools/vb2pw** (under development): converts Visual Basic 3–6 projects (.vbp, .mak, .frm, .bas)
+  to PanelWorks forms and code, with a report of what needs a person, and uses everything above.
+  Not part of the package. `tests/vb2pw_test.py` keeps it in step with PanelWorks: it fails by
+  name if a property, method or event the converter relies on is removed or renamed, and until
+  `python tools/vb2pw/make_pw_types.py` is run when one is added.
+- **vb2pw worked example**: `tools/vb2pw/examples/mastodon-for-workgroups`, Maartje Eyskens' VB6
+  Mastodon client (Apache-2.0): the original, vb2pw's untouched output and the hand-fixed
+  program, which reads a timeline and posts toots through a WebRequest control. Manual chapter 15
+  walks through it, warts included. Converter fixes it led to: Windows API calls declared in
+  another module are flagged, `ByVal` in a call converts, `Controls.Add` and `New` on a class
+  module are flagged instead of mistranslated, `App.Path` in a module is the program's folder,
+  empty captions stay empty, VB's system colours (`vbWindowText`...) work, button pictures and
+  mouse icons VB really showed are carried over or reported (VB ignored them with Style 0 or
+  MousePointer other than 99), and controls named like the form's own attributes are reached as
+  `f["name"]`. Its test runs the example against a fake Mastodon server.
 
 ## 1.0.3 (2026-12-15)
 

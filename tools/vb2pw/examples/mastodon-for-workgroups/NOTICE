@@ -1,0 +1,16 @@
+Mastodon 3.11 for Workgroups
+Copyright 2022 Maartje Eyskens
+https://github.com/meyskens/mastodon-for-workgroups (commit 5b86ccc)
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+JsonBag.cls: Copyright 2013-2016 Robert D. Riemersma, Jr., Apache License 2.0.
+
+vb6/ holds the original Visual Basic 6 files, unchanged (README.md renamed
+README-original.md).
+
+converted/ and panelworks/ are derived works made for the PanelWorks project by
+Steve Spence (KK4HFJ) in December 2026: converted/ is the output of the vb2pw
+converter, unchanged; panelworks/ is that output changed by hand. Every change
+there is marked HAND-FIXED. PanelWorks' WebRequest control and Python's json
+and configparser modules replace the WinINet, URL-encoding, INI-file and
+JsonBag code. These derived files are also under the Apache License, Version 2.0.
