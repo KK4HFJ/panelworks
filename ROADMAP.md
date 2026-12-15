@@ -70,6 +70,9 @@ the API isn't settled, so vb2pw needs a matching edit in the same release.
 - ✅ **ToolTipText** on every visible control. Auto.
 - ✅ ListBox **tab stops**: VB expanded tabs in items; Tk shows a glyph. No converter change.
 - ✅ Form **Left**, **Top**, **WindowState**, **Enabled**, **MousePointer**. Auto (and vb2pw maps `Screen.MousePointer`).
+- ✅ WebRequest **`Fetch(url, body)`**: sends body as given, no `${VAR}` filled in (Body still
+  fills it in, as the book says). Added 15 Dec after the Mastodon example showed typed text
+  picking up environment values. Additive.
 - Shape rounded corners and hatch fills; a **Line** control (diagonal lines). Converter change. **1.1.0.**
 
 Rule while this is open: a change to any control vb2pw converts to runs `tests/vb2pw_test.py`

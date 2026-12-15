@@ -1147,7 +1147,7 @@ Invisible: reads a web API (JSON) every PollInterval ms, like VB's Inet control.
 | Property | Access | Description |
 |---|---|---|
 | AutoOpen | read/write | Start reading when the panel starts (default True). |
-| Body | read/write | Text sent with POST or PUT (sent as JSON when it starts with `{` or `[`); `${VAR}` works. |
+| Body | read/write | Text sent with POST or PUT (sent as JSON when it starts with `{` or `[`); `${VAR}` works. Because `${VAR}` is filled in, send text a user typed with `Fetch(url, body)` instead. |
 | Connected | run time | True while replies keep coming. Read-only. |
 | Fill | read/write | `name -> Control.Property`, one per line, as on Serial and Modbus. With no Poll lines, full paths work (`current.temperature_2m -> segTemp.Value`). |
 | Headers | read/write | One `Name: value` per line, e.g. `Authorization: Bearer ${HA_TOKEN}`. |
@@ -1172,7 +1172,7 @@ Invisible: reads a web API (JSON) every PollInterval ms, like VB's Inet control.
 | Method | Description |
 |---|---|
 | Close | Stop reading. |
-| Fetch | Ask once and return the reply (JSON as dicts and lists, or text). It waits for it, so use it for occasional button presses. |
+| Fetch | Ask once and return the reply (JSON as dicts and lists, or text). It waits for it, so use it for occasional button presses. `Fetch(url, body)` POSTs `body` exactly as given, with no `${VAR}` filled in: use it for text a user typed (a dict or list is sent as JSON). New in 1.0.4. |
 | Get | The latest value of one Poll name. |
 | Open | Start reading (if AutoOpen is False). |
 | PollNow | Ask now instead of waiting for PollInterval. |

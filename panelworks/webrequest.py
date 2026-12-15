@@ -18,6 +18,8 @@ WebRequest: read a web API on a timer, like VB's Inet control, with no code.
 Events: DataArrival(values), Connected (the first good reply), Disconnected (replies
 stopped), Error(message). Properties StatusCode, Response (the raw text), LastUpdate.
 Fetch(url) asks once and returns the reply straight away, for code (it waits for it).
+Fetch(url, body) POSTs body exactly as given (no ${VAR} filled in): use it for text a
+user typed. A dict or list is sent as JSON.
 
 Messages name the host and path only, never the query string, so a key in the URL
 doesn't end up on screen or in a log.
@@ -66,8 +68,9 @@ class WebRequest(PollingControl):
         object.__setattr__(self, "_parsed", [("_", WHOLE, [])])
 
     # ---- the request ----------------------------------------------------------------
-    def _request(self, url=None):
-        """Do one request -> the reply (parsed JSON, or text). Raises ConnectionError."""
+    def _request(self, url=None, body=None):
+        """Do one request -> the reply (parsed JSON, or text). Raises ConnectionError.
+        body (from Fetch) is sent as given, with no ${VAR} filled in; None uses Body."""
         url = expand(url or self._url).strip()
         if not url:
             raise ConnectionError("no URL set")
@@ -78,12 +81,17 @@ class WebRequest(PollingControl):
             if ":" in line:
                 k, v = line.split(":", 1)
                 headers[k.strip()] = expand(v.strip())
-        data = None
-        if self._method in ("POST", "PUT"):
-            data = expand(self._body).encode("utf-8")
+        data, method = None, self._method
+        if body is not None:                    # Fetch(url, body): exactly what the code gave
+            text = body if isinstance(body, str) else json.dumps(body)
+            method = method if method in ("POST", "PUT") else "POST"
+        elif method in ("POST", "PUT"):
+            text = expand(self._body)
+        if method in ("POST", "PUT"):
+            data = text.encode("utf-8")
             if not any(k.lower() == "content-type" for k in headers):
-                headers["Content-Type"] = "application/json" if self._body.strip()[:1] in "{[" else "text/plain"
-        req = urllib.request.Request(url, data=data, headers=headers, method=self._method)
+                headers["Content-Type"] = "application/json" if text.strip()[:1] in "{[" else "text/plain"
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
             with urllib.request.urlopen(req, timeout=self._timeout) as r:
                 status = r.status
@@ -163,11 +171,14 @@ class WebRequest(PollingControl):
         return max(5.0, min(self._interval / 1000.0, 60.0))
 
     # ---- methods ----------------------------------------------------------------------
-    def m_Fetch(self, url=""):
+    def m_Fetch(self, url="", body=None):
         """Ask once and return the reply (JSON as dicts and lists, or text). It waits for
-        the answer, up to Timeout seconds, so use the Poll list for anything regular."""
+        the answer, up to Timeout seconds, so use the Poll list for anything regular.
+        With body, it POSTs (PUT if Method is PUT) that body exactly as given, with no
+        ${VAR} filled in, so text a user typed goes as typed; a dict or list goes as JSON.
+        Body and Method are left as they were."""
         try:
-            return self._request(url or None)
+            return self._request(url or None, body)
         except ConnectionError as e:
             raise RuntimeError(f"{self.Name}: {self.describe() if not url else url.split('?')[0]}: {e}") from None
 

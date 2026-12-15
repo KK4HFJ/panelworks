@@ -135,6 +135,15 @@ def cmdCheck_Click(f):
 comes. Keep it for occasional button presses, and let the Poll list do the regular
 reading.
 
+To send something a user typed, give `Fetch` the body (new in 1.0.4). It is POSTed
+exactly as given, while **Body** fills in `${VAR}`, so typed text that happened to
+contain `${HOME}` would go out with your home folder in it. A dict or list goes as JSON:
+
+```python
+def cmdSend_Click(f):
+    r = f.web1.Fetch("https://api.example.com/notes", {"text": f.txtNote.Text})
+```
+
 ## The weather example
 
 `examples/weather` reads Open-Meteo every 10 minutes: temperature on an LCD
