@@ -49,26 +49,26 @@ def loadTimeline(f):
 
     SetStatus(f, "Opening connection...")
 
-    # TODO(vb2pw): calls the Windows API function InternetOpen (Declare in modWinInet)  VB: hInternetSession = InternetOpen(scUserAgent,                             INTERNET_OPEN_TYPE_PRECONFIG,                             vbNullString,                             vbNullString, 0)
+    # TODO(vb2pw): a web request through WinINet in loadTimeline: use a WebRequest control and its Fetch method instead (manual chapter 19)  VB: hInternetSession = InternetOpen(scUserAgent,                             INTERNET_OPEN_TYPE_PRECONFIG,                             vbNullString,                             vbNullString, 0)
     hInternetSession = InternetOpen(scUserAgent, modWinInet.INTERNET_OPEN_TYPE_PRECONFIG, vbNullString, vbNullString, 0)
-    # TODO(vb2pw): calls the Windows API function InternetConnect (Declare in modWinInet)  VB: hInternetConnect = InternetConnect(hInternetSession,                             GetInstance(),                             INTERNET_DEFAULT_HTTP_PORT,                             vbNullString,                             vbNullString,                             INTERNET_SERVICE_HTTP,                             0, 0)
+    # vb2pw: WinINet: part of the web request marked TODO above
     hInternetConnect = InternetConnect(hInternetSession, modConfig.GetInstance(), modWinInet.INTERNET_DEFAULT_HTTP_PORT, vbNullString, vbNullString, modWinInet.INTERNET_SERVICE_HTTP, 0, 0)
     SetStatus(f, "Sending request...")
-    # TODO(vb2pw): calls the Windows API function HttpOpenRequest (Declare in modWinInet)  VB: hHttpOpenRequest = HttpOpenRequest(hInternetConnect,                                         "GET",                                         "/api/v1/timelines/home",                                         "HTTP/1.1",                                         vbNullString,                                         0,                                         INTERNET_FLAG_RELOAD, 0)
+    # vb2pw: WinINet: part of the web request marked TODO above
     hHttpOpenRequest = HttpOpenRequest(hInternetConnect, "GET", "/api/v1/timelines/home", "HTTP/1.1", vbNullString, 0, modWinInet.INTERNET_FLAG_RELOAD, 0)
     authHeader = ""
     authHeader = "Authorization: Bearer " + CStr(modConfig.GetToken()) + vbCrLf
 
-    # TODO(vb2pw): calls the Windows API function HttpAddRequestHeaders (Declare in modWinInet)  VB: HttpAddRequestHeaders hHttpOpenRequest,                             authHeader,                             Len(authHeader), HTTP_ADDREQ_FLAG_ADD
+    # vb2pw: WinINet: part of the web request marked TODO above
     HttpAddRequestHeaders(hHttpOpenRequest, authHeader, Len(authHeader), modWinInet.HTTP_ADDREQ_FLAG_ADD)
-    # TODO(vb2pw): calls the Windows API function HttpSendRequest (Declare in modWinInet)  VB: HttpSendRequest hHttpOpenRequest, vbNullString, 0, 0, 0
+    # vb2pw: WinINet: part of the web request marked TODO above
     HttpSendRequest(hHttpOpenRequest, vbNullString, 0, 0, 0)
 
     SetStatus(f, "Reading data...")
     bDoLoop = True
     while bDoLoop:
         sReadBuffer = vbNullString
-        # TODO(vb2pw): calls the Windows API function InternetReadFile (Declare in modWinInet)  VB: bDoLoop = InternetReadFile(hHttpOpenRequest, sReadBuffer, Len(sReadBuffer), lNumberOfBytesRead)
+        # vb2pw: WinINet: part of the web request marked TODO above
         bDoLoop = InternetReadFile(hHttpOpenRequest, sReadBuffer, Len(sReadBuffer), lNumberOfBytesRead)
         sBuffer = CStr(sBuffer) + Left(sReadBuffer, lNumberOfBytesRead)
         if not CBool(lNumberOfBytesRead):
@@ -80,7 +80,7 @@ def loadTimeline(f):
     # TODO(vb2pw): New JsonBag: class modules aren't converted; write a Python class or use a library  VB: Set JB = New JsonBag
     JB = JsonBag()
     JB.JSON = sBuffer
-    # TODO(vb2pw): calls the Windows API function InternetCloseHandle (Declare in modWinInet)  VB: InternetCloseHandle (hInternetSession)
+    # vb2pw: WinINet: part of the web request marked TODO above
     InternetCloseHandle((hInternetSession))
 
     SetStatus(f, "Rendering...")

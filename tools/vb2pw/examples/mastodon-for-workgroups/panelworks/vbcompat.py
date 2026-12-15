@@ -732,4 +732,138 @@ def App_Path(f=None):
     return _os.path.dirname(_os.path.abspath(__file__))
 
 
+# ---------------------------------------------------------------- INI files
+# The Windows API's private-profile calls, on Python's configparser, so a VB program's
+# Declare Function GetPrivateProfileString ... Lib "kernel32" works anywhere. Sections and
+# keys match ignoring case, as on Windows. vb2pw writes the reading calls as
+#     v = len(RetVal := GetPrivateProfileString(Section, Key, "", 255, path))
+# because Python can't fill in a string argument the way VB's buffer was filled in.
+# Differences: writing rewrites the file, so comments in it are lost, and vbNullString is
+# "" in Python, so WritePrivateProfileString(sec, key, vbNullString, path) writes an empty
+# value instead of deleting the key. Pass None to delete.
+
+def _ini_path(path):
+    path = CStr(path)
+    if _os.sep != "\\":
+        path = path.replace("\\", _os.sep)
+    return path
+
+
+def _ini_read(path):
+    import configparser
+    cp = configparser.ConfigParser(interpolation=None, strict=False, allow_no_value=True,
+                                   delimiters=("=",), comment_prefixes=(";", "#"))
+    cp.optionxform = str
+    try:
+        with open(_ini_path(path), encoding="utf-8", errors="replace") as fh:
+            cp.read_file(fh)
+    except (OSError, configparser.Error):
+        pass
+    return cp
+
+
+def _ini_section(cp, section):
+    for name in cp.sections():
+        if name.lower() == CStr(section).lower():
+            return name
+    return None
+
+
+def _ini_key(cp, sec, key):
+    for name in cp[sec]:
+        if name.lower() == CStr(key).lower():
+            return name
+    return None
+
+
+def _ini_write(cp, path):
+    path = _ini_path(path)
+    folder = _os.path.dirname(path)
+    if folder:
+        _os.makedirs(folder, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        cp.write(fh, space_around_delimiters=False)
+    return 1
+
+
+def GetPrivateProfileString(section, key, default, size, path):
+    """The value of key in [section] (default if it's missing), cut to size - 1 characters."""
+    cp = _ini_read(path)
+    sec = _ini_section(cp, section)
+    val = None
+    if sec is not None:
+        if key is None or key == "":
+            val = "\0".join(cp[sec]) + "\0" if len(cp[sec]) else ""
+        else:
+            k = _ini_key(cp, sec, key)
+            if k is not None:
+                val = cp[sec][k] or ""
+    if val is None:
+        val = CStr(default)
+    if len(val) >= 2 and val[0] == val[-1] and val[0] in "\"'":
+        val = val[1:-1]
+    return val[:max(int(size) - 1, 0)]
+
+
+def GetPrivateProfileSection(section, size, path):
+    """[section] as key=value pairs, each ending in Chr(0), as Windows returns it."""
+    cp = _ini_read(path)
+    sec = _ini_section(cp, section)
+    if sec is None:
+        return ""
+    out = "".join(f"{k}={v if v is not None else ''}\0" for k, v in cp[sec].items())
+    return out[:max(int(size) - 2, 0)]
+
+
+def GetPrivateProfileInt(section, key, default, path):
+    """The value of key in [section] as a whole number (default if missing)."""
+    v = GetPrivateProfileString(section, key, "", 256, path).strip()
+    digits = ""
+    for ch in v:
+        if ch.isdigit() or (ch == "-" and not digits):
+            digits += ch
+        else:
+            break
+    try:
+        return int(digits)
+    except ValueError:
+        return int(default) if not v else 0
+
+
+def WritePrivateProfileString(section, key, value, path):
+    """Set key in [section]. key None or "" deletes the section; value None deletes the key."""
+    cp = _ini_read(path)
+    sec = _ini_section(cp, section)
+    if key is None or key == "":
+        if sec is not None:
+            cp.remove_section(sec)
+        return _ini_write(cp, path)
+    if sec is None:
+        if value is None:
+            return 1
+        sec = CStr(section)
+        cp.add_section(sec)
+    k = _ini_key(cp, sec, key) or CStr(key)
+    if value is None:
+        cp.remove_option(sec, k)
+    else:
+        cp[sec][k] = CStr(value)
+    return _ini_write(cp, path)
+
+
+def WritePrivateProfileSection(section, pairs, path):
+    """Replace [section] with pairs: "key=value" entries separated by Chr(0)."""
+    cp = _ini_read(path)
+    sec = _ini_section(cp, section)
+    if sec is not None:
+        cp.remove_section(sec)
+    sec = CStr(section)
+    cp.add_section(sec)
+    for item in CStr(pairs).split("\0"):
+        if "=" in item:
+            k, v = item.split("=", 1)
+            cp[sec][k.strip()] = v.strip()
+    return _ini_write(cp, path)
+
+
 __all__ = [n for n in dir() if not n.startswith("_")]

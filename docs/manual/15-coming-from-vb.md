@@ -137,11 +137,11 @@ python tools/vb2pw/vb2pw.py vb6/msw.fbp.vbp -o converted
 ```
 note: class JsonBag; JsonBag.cls isn't converted
 note: usercontrol Post.ctl isn't converted
-  main: 6 controls, 1 not converted, 13 TODO
-  newToot: 4 controls, 8 TODO
+  main: 6 controls, 1 not converted, 7 TODO
+  newToot: 4 controls, 1 TODO
   loginform: 8 controls, no TODOs
-  modWinInet: 9 TODO
-  modConfig: 8 TODO
+  modWinInet: 1 TODO
+  modConfig: no TODOs
   Module1: 9 TODO
 ```
 
@@ -152,9 +152,13 @@ converted.
 
 **What didn't, and why.** Nearly every TODO is the same thing: the Windows API. VB
 programs of that era talked to the network, INI files and much else through `Declare`
-statements, and those DLLs don't exist on Linux or a Pi. vb2pw marks every such call; a
-person picks the replacement. Here, eight WinINet calls per request became a WebRequest
-control (chapter 19), PanelWorks' version of VB's Inet control:
+statements, and those DLLs don't exist on Linux or a Pi. vb2pw marks each call a person has
+to replace. A web request through WinINet gets one TODO, at its first call, because the
+whole sequence becomes one `Fetch`; the calls after it are marked `vb2pw: WinINet` and go
+with it. The first version of this conversion marked every WinINet and INI call separately,
+47 lines in all; the same project now shows 18, for the same work. Here, eight WinINet calls
+per request became a WebRequest control (chapter 19), PanelWorks' version of VB's Inet
+control:
 
 ```vb
 hInternetSession = InternetOpen(scUserAgent, INTERNET_OPEN_TYPE_PRECONFIG, ...)
@@ -173,9 +177,13 @@ posts = f.Inet1.Fetch(modConfig.ServerUrl("/api/v1/timelines/home"))
 ```
 
 `Fetch` returns the JSON already decoded, so the 1,191-line JsonBag class went too:
-`JB.Item(1).Item("account").Item("acct")` is `posts[0]["account"]["acct"]`. The INI module's
-`GetPrivateProfileString` calls became Python's `configparser`, writing the same
-`mastodon.ini`.
+`JB.Item(1).Item("account").Item("acct")` is `posts[0]["account"]["acct"]`. The INI module
+converts with no TODOs: vbcompat has `GetPrivateProfileString`, `WritePrivateProfileString`
+and their relatives, on Python's `configparser`. Python can't fill in a string argument the
+way VB's buffer was filled in, so a read comes out as
+`v = len(RetVal := GetPrivateProfileString(Section, Key, "", 255, GetPath()))`, which leaves
+`Left(RetVal, v)` on the next line working as before. (The hand-fixed program uses
+`configparser` directly, to keep the token file readable only by you.)
 
 The rest of the hand work was the `Post` UserControl. The VB program made one per toot at
 run time (`Controls.Add`) and moved them all with a VScrollBar; PanelWorks has no

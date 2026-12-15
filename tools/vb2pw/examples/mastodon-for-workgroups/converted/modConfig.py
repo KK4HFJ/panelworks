@@ -9,10 +9,10 @@ import modWinInet
 import Module1
 
 # --------for INI file read/write
-# TODO(vb2pw): Windows API, not available here. VB: Private Declare Function GetPrivateProfileSection Lib "kernel32" Alias "GetPrivateProfileSectionA" (ByVal lpAppName As String, ByVal lpReturnedString As String, ByVal nSize As Long, ByVal lpFileName As String) As Long
-# TODO(vb2pw): Windows API, not available here. VB: Private Declare Function GetPrivateProfileString Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationName As String, ByVal lpKeyName As Any, ByVal lpDefault As String, ByVal lpReturnedString As String, ByVal nSize As Long, ByVal lpFileName As String) As Long
-# TODO(vb2pw): Windows API, not available here. VB: Private Declare Function WritePrivateProfileSection Lib "kernel32" Alias "WritePrivateProfileSectionA" (ByVal lpAppName As String, ByVal lpString As String, ByVal lpFileName As String) As Long
-# TODO(vb2pw): Windows API, not available here. VB: Private Declare Function WritePrivateProfileString Lib "kernel32" Alias "WritePrivateProfileStringA" (ByVal lpApplicationName As String, ByVal lpKeyName As Any, ByVal lpString As Any, ByVal lpFileName As String) As Long
+# vb2pw: GetPrivateProfileSection comes from vbcompat (INI files, on Python's configparser). VB: Private Declare Function GetPrivateProfileSection Lib "kernel32" Alias "GetPrivateProfileSectionA" (ByVal lpAppName As String, ByVal lpReturnedString As String, ByVal nSize As Long, ByVal lpFileName As String) As Long
+# vb2pw: GetPrivateProfileString comes from vbcompat (INI files, on Python's configparser). VB: Private Declare Function GetPrivateProfileString Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationName As String, ByVal lpKeyName As Any, ByVal lpDefault As String, ByVal lpReturnedString As String, ByVal nSize As Long, ByVal lpFileName As String) As Long
+# vb2pw: WritePrivateProfileSection comes from vbcompat (INI files, on Python's configparser). VB: Private Declare Function WritePrivateProfileSection Lib "kernel32" Alias "WritePrivateProfileSectionA" (ByVal lpAppName As String, ByVal lpString As String, ByVal lpFileName As String) As Long
+# vb2pw: WritePrivateProfileString comes from vbcompat (INI files, on Python's configparser). VB: Private Declare Function WritePrivateProfileString Lib "kernel32" Alias "WritePrivateProfileStringA" (ByVal lpApplicationName As String, ByVal lpKeyName As Any, ByVal lpString As Any, ByVal lpFileName As String) As Long
 # -------------------
 
 # reads ini string
@@ -40,8 +40,7 @@ def ReadIni(Section, Key):
     _result = ""
     RetVal = ""
     v = 0
-    # TODO(vb2pw): calls the Windows API function GetPrivateProfileString  VB: v = GetPrivateProfileString(Section, Key, "", RetVal, 255, GetPath())
-    v = GetPrivateProfileString(Section, Key, "", RetVal, 255, GetPath())
+    v = len(RetVal := GetPrivateProfileString(Section, Key, "", 255, GetPath()))
     _result = Left(RetVal, v)
     return _result
 
@@ -50,19 +49,16 @@ def ReadIniSection(Section):
     _result = ""
     RetVal = ""
     v = 0
-    # TODO(vb2pw): calls the Windows API function GetPrivateProfileSection  VB: v = GetPrivateProfileSection(Section, RetVal, 255, GetPath())
-    v = GetPrivateProfileSection(Section, RetVal, 255, GetPath())
+    v = len(RetVal := GetPrivateProfileSection(Section, 255, GetPath()))
     _result = Left(RetVal, v - 1)
     return _result
 
 
 def WriteIni(Section, Key, Value):
-    # TODO(vb2pw): calls the Windows API function WritePrivateProfileString  VB: WritePrivateProfileString Section, Key, Value, GetPath()
     WritePrivateProfileString(Section, Key, Value, GetPath())
 
 
 def WriteIniSection(Section, Value):
-    # TODO(vb2pw): calls the Windows API function WritePrivateProfileSection  VB: WritePrivateProfileSection Section, Value, GetPath()
     WritePrivateProfileSection(Section, Value, GetPath())
 
 

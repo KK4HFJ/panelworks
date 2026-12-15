@@ -9,7 +9,7 @@ import modConfig
 import Module1
 
 # Initializes an application's use of the Win32 Internet functions
-# TODO(vb2pw): Windows API, not available here. VB: Public Declare Function InternetOpen Lib "wininet.dll" Alias "InternetOpenA" (ByVal sAgent As String, ByVal lAccessType As Long, ByVal sProxyName As String, ByVal sProxyBypass As String, ByVal lFlags As Long) As Long
+# TODO(vb2pw): WinINet Declares: use a WebRequest control and its Fetch method instead (manual chapter 19), then delete them. VB: Public Declare Function InternetOpen Lib "wininet.dll" Alias "InternetOpenA" (ByVal sAgent As String, ByVal lAccessType As Long, ByVal sProxyName As String, ByVal sProxyBypass As String, ByVal lFlags As Long) As Long
 
 # User agent constant.
 scUserAgent = "Mastodon for Workgroups/1.0"
@@ -18,7 +18,7 @@ scUserAgent = "Mastodon for Workgroups/1.0"
 INTERNET_OPEN_TYPE_PRECONFIG = 0
 
 # Opens a HTTP session for a given site.
-# TODO(vb2pw): Windows API, not available here. VB: Public Declare Function InternetConnect Lib "wininet.dll" Alias "InternetConnectA" (ByVal hInternetSession As Long, ByVal sServerName As String, ByVal nServerPort As Integer, ByVal sUsername As String, ByVal sPassword As String, ByVal lService As Long, ByVal lFlags As Long, ByVal lContext As Long) As Long
+# vb2pw: WinINet, see the TODO above. VB: Public Declare Function InternetConnect Lib "wininet.dll" Alias "InternetConnectA" (ByVal hInternetSession As Long, ByVal sServerName As String, ByVal nServerPort As Integer, ByVal sUsername As String, ByVal sPassword As String, ByVal lService As Long, ByVal lFlags As Long, ByVal lContext As Long) As Long
 
 # Number of the TCP/IP port on the server to connect to.
 INTERNET_DEFAULT_FTP_PORT = 21
@@ -33,16 +33,16 @@ INTERNET_SERVICE_GOPHER = 2
 INTERNET_SERVICE_HTTP = 3
 
 # Opens an HTTP request handle.
-# TODO(vb2pw): Windows API, not available here. VB: Public Declare Function HttpOpenRequest Lib "wininet.dll" Alias "HttpOpenRequestA" (ByVal hHttpSession As Long, ByVal sVerb As String, ByVal sObjectName As String, ByVal sVersion As String, ByVal sReferer As String, ByVal something As Long, ByVal lFlags As Long, ByVal lContext As Long) As Long
+# vb2pw: WinINet, see the TODO above. VB: Public Declare Function HttpOpenRequest Lib "wininet.dll" Alias "HttpOpenRequestA" (ByVal hHttpSession As Long, ByVal sVerb As String, ByVal sObjectName As String, ByVal sVersion As String, ByVal sReferer As String, ByVal something As Long, ByVal lFlags As Long, ByVal lContext As Long) As Long
 
 # Brings the data across the wire even if it locally cached.
 INTERNET_FLAG_RELOAD = 0x80000000
 
 # Sends the specified request to the HTTP server.
-# TODO(vb2pw): Windows API, not available here. VB: Public Declare Function HttpSendRequest Lib "wininet.dll" Alias "HttpSendRequestA" (ByVal hHttpRequest As Long, ByVal sHeaders As String, ByVal lHeadersLength As Long, sOptional As Any, ByVal lOptionalLength As Long) As Integer
+# vb2pw: WinINet, see the TODO above. VB: Public Declare Function HttpSendRequest Lib "wininet.dll" Alias "HttpSendRequestA" (ByVal hHttpRequest As Long, ByVal sHeaders As String, ByVal lHeadersLength As Long, sOptional As Any, ByVal lOptionalLength As Long) As Integer
 
 # Queries for information about an HTTP request.
-# TODO(vb2pw): Windows API, not available here. VB: Public Declare Function HttpQueryInfo Lib "wininet.dll" Alias "HttpQueryInfoA" (ByVal hHttpRequest As Long, ByVal lInfoLevel As Long, ByRef sBuffer As Any, ByRef lBufferLength As Long, ByRef lIndex As Long) As Integer
+# vb2pw: WinINet, see the TODO above. VB: Public Declare Function HttpQueryInfo Lib "wininet.dll" Alias "HttpQueryInfoA" (ByVal hHttpRequest As Long, ByVal lInfoLevel As Long, ByRef sBuffer As Any, ByRef lBufferLength As Long, ByRef lIndex As Long) As Integer
 
 # The possible values for the lInfoLevel parameter include:
 HTTP_QUERY_CONTENT_TYPE = 1
@@ -65,13 +65,13 @@ HTTP_QUERY_REQUEST_METHOD = 45
 HTTP_QUERY_FLAG_REQUEST_HEADERS = 0x80000000
 
 # Reads data from a handle opened by the HttpOpenRequest function.
-# TODO(vb2pw): Windows API, not available here. VB: Public Declare Function InternetReadFile Lib "wininet.dll" (ByVal hFile As Long, ByVal sBuffer As String, ByVal lNumBytesToRead As Long, lNumberOfBytesRead As Long) As Integer
+# vb2pw: WinINet, see the TODO above. VB: Public Declare Function InternetReadFile Lib "wininet.dll" (ByVal hFile As Long, ByVal sBuffer As String, ByVal lNumBytesToRead As Long, lNumberOfBytesRead As Long) As Integer
 
 # Closes a single Internet handle or a subtree of Internet handles.
-# TODO(vb2pw): Windows API, not available here. VB: Public Declare Function InternetCloseHandle Lib "wininet.dll" (ByVal hInet As Long) As Integer
+# vb2pw: WinINet, see the TODO above. VB: Public Declare Function InternetCloseHandle Lib "wininet.dll" (ByVal hInet As Long) As Integer
 
 # Queries an Internet option on the specified handle
-# TODO(vb2pw): Windows API, not available here. VB: Public Declare Function InternetQueryOption Lib "wininet.dll" Alias "InternetQueryOptionA" (ByVal hInternet As Long, ByVal lOption As Long, ByRef sBuffer As Any, ByRef lBufferLength As Long) As Integer
+# vb2pw: WinINet, see the TODO above. VB: Public Declare Function InternetQueryOption Lib "wininet.dll" Alias "InternetQueryOptionA" (ByVal hInternet As Long, ByVal lOption As Long, ByRef sBuffer As Any, ByRef lBufferLength As Long) As Integer
 
 # Returns the version number of Wininet.dll.
 INTERNET_OPTION_VERSION = 40
@@ -86,7 +86,7 @@ class tWinInetDLLVersion:
         self.lMinorVersion = 0
 
 # Adds one or more HTTP request headers to the HTTP request handle.
-# TODO(vb2pw): Windows API, not available here. VB: Public Declare Function HttpAddRequestHeaders Lib "wininet.dll" Alias "HttpAddRequestHeadersA" (ByVal hHttpRequest As Long, ByVal sHeaders As String, ByVal lHeadersLength As Long, ByVal lModifiers As Long) As Integer
+# vb2pw: WinINet, see the TODO above. VB: Public Declare Function HttpAddRequestHeaders Lib "wininet.dll" Alias "HttpAddRequestHeadersA" (ByVal hHttpRequest As Long, ByVal sHeaders As String, ByVal lHeadersLength As Long, ByVal lModifiers As Long) As Integer
 
 # Flags to modify the semantics of this function. Can be a combination of these values:
 
