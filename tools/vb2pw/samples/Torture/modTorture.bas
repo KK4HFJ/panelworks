@@ -114,3 +114,11 @@ End Function
 Public Function Ticks() As Long
     Ticks = GetTickCount()
 End Function
+
+Public Function Kinds() As String
+    Dim c As New Collection
+    Dim r As String
+    If TypeOf c Is Collection Then r = "coll"
+    If Not TypeOf c Is TextBox Then r = r & ",notbox"
+    Kinds = r
+End Function

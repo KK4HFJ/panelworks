@@ -2356,6 +2356,18 @@ class ExprParser:
         if self.accept_kw("not"):
             e = self.p_not()
             return Expr(f"not {wrap(e, 3)}", 3)
+        if self.accept_kw("typeof"):                      # TypeOf x Is TextBox
+            obj = self.chain(mode="object")
+            if not self.accept_kw("is"):
+                raise Unsure("TypeOf without Is")
+            name = self.peek()
+            if name is None or name.kind != "id":
+                raise Unsure("TypeOf ... Is needs a type name")
+            self.i += 1
+            if self.accept_op("."):                       # TypeOf x Is VB.TextBox
+                name = self.peek()
+                self.i += 1
+            return Expr(f"TypeOf({obj.text}, {py_str(name.text)})", 14)
         return self.p_cmp()
 
     def p_cmp(self):

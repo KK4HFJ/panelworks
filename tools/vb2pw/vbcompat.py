@@ -188,6 +188,24 @@ def IsDate(x):
 def IIf(cond, a, b): return a if cond else b
 
 
+_VB_TYPES = {"hscrollbar": "Slider", "vscrollbar": "Slider", "image": "PictureBox",
+             "line": "Shape", "mscomm": "Serial", "sstab": "TabStrip", "msflexgrid": "Grid",
+             "richtextbox": "TextBox"}
+
+
+def TypeOf(obj, type_name):
+    """VB's TypeOf obj Is TypeName, for PanelWorks controls (and Collection, Form...).
+    'Control' and 'Object' match any control."""
+    t = str(type_name).lower()
+    if t in ("object", "variant"):
+        return obj is not None
+    kind = getattr(obj, "TYPE", None) or type(obj).__name__
+    if t == "control":
+        return getattr(obj, "TYPE", None) not in (None, "Form")
+    want = _VB_TYPES.get(t, type_name)
+    return str(kind).lower() == str(want).lower()
+
+
 def Choose(index, *choices):
     i = int(_num(index))
     return choices[i - 1] if 1 <= i <= len(choices) else None

@@ -89,6 +89,7 @@ for label, got, want in (
         ("operators and precedence", m.Maths(), "3,1,64,-4,263,False,True"),
         ("Do/While/Loop Until", m.Loops(), 25),
         ("2-D arrays", m.Grid2D(), 23),
+        ("TypeOf ... Is", m.Kinds(), "coll,notbox"),
         ("string functions, Format, Val, CInt", m.Strs(),
          "THE|fox|5|The_quick_brown_fox|3.14|1,234,567|26%|x|19|True|12.5|2|4")):
     check(f"VB semantics: {label}", got == want, f"got {got!r}")
