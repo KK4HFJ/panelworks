@@ -24,7 +24,7 @@ diff -ru converted panelworks
 You need a Mastodon account and an access token for it:
 
 1. Sign in to your server's website (mastodon.social, say) in a browser.
-2. **Preferences** (the gear) > **Development** > **New application**.
+2. **Account** > **Settings** > **Development** > **New application**.
 3. Name it `PanelWorks demo`, leave the Redirect URI alone, keep only the **read** and
    **write** scopes ticked, and click **Submit**.
 4. Click the application's name and copy **Your access token**.

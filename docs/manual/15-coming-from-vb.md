@@ -199,7 +199,7 @@ example's README lists all of it.
 
 ![New Toot, converted](img/vb2pw-mastodon-toot.png)
 
-To run it, make an access token on your Mastodon server (**Preferences** > **Development** >
+To run it, make an access token on your Mastodon server (**Account** > **Settings** > **Development** >
 **New application**, scopes **read** and **write**), then run `python -m panelworks main.json`
 in the `panelworks` folder and click **Refresh**. It asks for the server and token once.
 
