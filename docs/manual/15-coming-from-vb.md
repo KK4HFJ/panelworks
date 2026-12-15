@@ -120,6 +120,89 @@ by statement, keeping VB's names, with `vbcompat.py` supplying VB's functions (`
 `TODO(vb2pw)` in the code and listed in `CONVERSION_REPORT.md`. It is still under
 development: read the report and every TODO before you rely on a converted panel.
 
+### A worked example: Mastodon 3.11 for Workgroups
+
+[Mastodon 3.11 for Workgroups](https://github.com/meyskens/mastodon-for-workgroups) is a
+Mastodon client Maartje Eyskens wrote in VB6 for Windows 95: three forms, three modules, a
+class and a UserControl, Apache-2.0 licensed. It reads your home timeline and posts toots.
+`tools/vb2pw/examples/mastodon-for-workgroups` has the VB original (`vb6/`), vb2pw's
+untouched output (`converted/`) and the working program (`panelworks/`). Every hand change
+in the last one is marked `HAND-FIXED`, so `diff -ru converted panelworks` shows exactly
+what a person did.
+
+```
+python tools/vb2pw/vb2pw.py vb6/msw.fbp.vbp -o converted
+```
+
+```
+note: class JsonBag; JsonBag.cls isn't converted
+note: usercontrol Post.ctl isn't converted
+  main: 6 controls, 1 not converted, 13 TODO
+  newToot: 4 controls, 8 TODO
+  loginform: 8 controls, no TODOs
+  modWinInet: 9 TODO
+  modConfig: 8 TODO
+  Module1: 9 TODO
+```
+
+**What converted by itself.** Every layout, including the StatusBar and the scroll bar. The sign-in form, code and all, needed only
+its imports changed. In New Toot, the 500-character counter that turns red and disables
+the button, the visibility list, the hourglass pointer and closing the form all ran as
+converted.
+
+**What didn't, and why.** Nearly every TODO is the same thing: the Windows API. VB
+programs of that era talked to the network, INI files and much else through `Declare`
+statements, and those DLLs don't exist on Linux or a Pi. vb2pw marks every such call; a
+person picks the replacement. Here, eight WinINet calls per request became a WebRequest
+control (chapter 19), PanelWorks' version of VB's Inet control:
+
+```vb
+hInternetSession = InternetOpen(scUserAgent, INTERNET_OPEN_TYPE_PRECONFIG, ...)
+hInternetConnect = InternetConnect(hInternetSession, GetInstance(), ...)
+hHttpOpenRequest = HttpOpenRequest(hInternetConnect, "GET", "/api/v1/timelines/home", ...)
+HttpAddRequestHeaders hHttpOpenRequest, authHeader, Len(authHeader), HTTP_ADDREQ_FLAG_ADD
+HttpSendRequest hHttpOpenRequest, vbNullString, 0, 0, 0
+While bDoLoop ... InternetReadFile ... Wend
+Set JB = New JsonBag
+JB.JSON = sBuffer
+```
+
+```python
+f.Inet1.Headers = ["Authorization: Bearer " + modConfig.GetToken().strip()]
+posts = f.Inet1.Fetch(modConfig.ServerUrl("/api/v1/timelines/home"))
+```
+
+`Fetch` returns the JSON already decoded, so the 1,191-line JsonBag class went too:
+`JB.Item(1).Item("account").Item("acct")` is `posts[0]["account"]["acct"]`. The INI module's
+`GetPrivateProfileString` calls became Python's `configparser`, writing the same
+`mastodon.ini`.
+
+The rest of the hand work was the `Post` UserControl. The VB program made one per toot at
+run time (`Controls.Add`) and moved them all with a VScrollBar; PanelWorks has no
+UserControls, so every toot goes into one read-only, scrolling, multi-line TextBox and the
+scroll bar went. The StatusBar converted with its panel; only VB's `Panels.Add()` code
+became `f.StatusBar.Text = status` by hand.
+
+![vb2pw's main form as converted (left) and after the hand fixes](img/vb2pw-mastodon-before-after.png)
+
+**The warts.** Converted (left), the form has its buttons, scroll bar and status bar, and
+nowhere to show toots. Working through it found ten converter bugs, fixed in vb2pw since:
+calls to Windows API functions declared in another module went unflagged, `ByVal` in a call
+stopped a line converting, empty captions showed the control's name, `vbWindowText` was
+undefined, and more. It also found what PanelWorks lacked, and 1.0.4 added most of it:
+**HScrollBar** and **VScrollBar** (vb2pw had made them Sliders, too narrow to draw),
+**StatusBar**, **Picture** on buttons, and `Fetch(url, body)`. That last one matters: a
+WebRequest's **Body** fills in `${NAME}` from the environment, so a toot a user typed could
+have picked up a setting's value. `Fetch(url, body)` sends the body exactly as given; New
+Toot uses it (chapter 19, "In code"). Still missing: UserControls and `Controls.Add`. The
+example's README lists all of it.
+
+![New Toot, converted](img/vb2pw-mastodon-toot.png)
+
+To run it, make an access token on your Mastodon server (**Account** > **Settings** > **Development** >
+**New application**, scopes **read** and **write**), then run `python -m panelworks main.json`
+in the `panelworks` folder and click **Refresh**. It asks for the server and token once.
+
 ## Things VB never did
 
 - **Renaming a control renames its code** (chapter 5).

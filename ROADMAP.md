@@ -82,6 +82,25 @@ the API isn't settled, so vb2pw needs a matching edit in the same release.
 Rule while this is open: a change to any control vb2pw converts to runs `tests/vb2pw_test.py`
 like everything else. Removing or renaming a property it uses fails the test by name.
 
+### Found converting the Mastodon for Workgroups example (15 Dec 2026)
+
+`tools/vb2pw/examples/mastodon-for-workgroups`, a real VB6 program, worked through by hand.
+Converter bugs it found are fixed in vb2pw (its README lists them). These are the PanelWorks gaps
+it found; the ✅ ones went into 1.0.4 on 15 Dec at Steve's call (see the 1.0.4 list above):
+
+- ✅ **HScrollBar / VScrollBar** (vb2pw had mapped them to a Slider, which shows no trough at a
+  scroll bar's 17 px).
+- ✅ **StatusBar** with panels (COMCTL32's, in most VB6 programs).
+- ✅ **WebRequest Body and typed text**: `Fetch(url, body)`.
+- ✅ **Pictures on CommandButton, CheckBox and OptionButton** (VB's Style = Graphical).
+- **StatusBar `Panels` collection** (`Panels.Add()`, `Panels.Clear`, a Panel object with
+  `.Text`): VB code that builds panels at run time still needs a hand fix. 1.1.0 candidate.
+- **UserControls** (a form used as a control) **and `Controls.Add`** (controls made at run time).
+  Bigger design work; control arrays' Load covers part of it. Later.
+- **A control named like the form's own attributes** (`web`, `code`, `path`...) is only reported
+  on the console. The designer refuses such names; a hand-edited or converted form should get the
+  same message where the user sees it (vb2pw now writes `f["name"]` for them). Small.
+
 ## Firmata: direct ESP32 I/O from a panel (a teaching tool)
 
 Flash the board once with ConfigurableFirmata; from then on the panel drives the pins, with no
