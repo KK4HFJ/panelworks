@@ -199,6 +199,103 @@ class ControlArray:
         self._form.remove_object(o.Name)
 
 
+# --------------------------------------------------------------------------
+# VB keyboard, mouse and cursor conventions (1.0.4)
+# --------------------------------------------------------------------------
+_VB_KEYS = {"BackSpace": 8, "Tab": 9, "Return": 13, "KP_Enter": 13, "Shift_L": 16, "Shift_R": 16,
+            "Control_L": 17, "Control_R": 17, "Alt_L": 18, "Alt_R": 18, "Pause": 19,
+            "Caps_Lock": 20, "Escape": 27, "space": 32, "Prior": 33, "Next": 34, "End": 35,
+            "Home": 36, "Left": 37, "Up": 38, "Right": 39, "Down": 40, "Insert": 45,
+            "Delete": 46, "KP_Multiply": 106, "KP_Add": 107, "KP_Subtract": 109,
+            "KP_Decimal": 110, "KP_Divide": 111}
+
+
+def vb_key_code(e):
+    """VB's KeyCode (vbKeyA = 65, vbKeyReturn = 13, vbKeyF1 = 112...) for a Tk key event."""
+    k = e.keysym
+    if k in _VB_KEYS:
+        return _VB_KEYS[k]
+    if len(k) == 1 and k.isalnum():
+        return ord(k.upper())
+    if k.startswith("F") and k[1:].isdigit() and 1 <= int(k[1:]) <= 24:
+        return 111 + int(k[1:])
+    if k.startswith("KP_") and k[3:].isdigit():
+        return 96 + int(k[3:])
+    return 0
+
+
+def vb_shift(e):
+    """VB's Shift argument: 1 Shift, 2 Ctrl, 4 Alt, added together."""
+    st = int(getattr(e, "state", 0) or 0)
+    alt = 0x20000 if sys.platform == "win32" else 0x10 if sys.platform == "darwin" else 0x8
+    return (1 if st & 0x1 else 0) | (2 if st & 0x4 else 0) | (4 if st & alt else 0)
+
+
+def vb_button(num):
+    """Tk button number -> VB's Button: 1 left, 2 right, 4 middle."""
+    num = int(num or 1)
+    if sys.platform == "darwin":
+        return {1: 1, 2: 2, 3: 4}.get(num, 1)
+    return {1: 1, 3: 2, 2: 4}.get(num, 1)
+
+
+# VB's MousePointer numbers -> Tk cursor names that exist on every platform
+MOUSE_POINTERS = {0: "", 1: "arrow", 2: "crosshair", 3: "xterm", 4: "icon", 5: "fleur",
+                  6: "bottom_left_corner", 7: "sb_v_double_arrow", 8: "bottom_right_corner",
+                  9: "sb_h_double_arrow", 10: "center_ptr", 11: "watch", 12: "X_cursor",
+                  13: "watch", 14: "question_arrow", 15: "fleur"}
+
+
+def expand_tabs(text, font, stop_chars=8):
+    """VB's ListBox tab stops: pad each tab with spaces to the next stop (stop_chars average
+    character widths). Text without a tab comes back unchanged."""
+    if "\t" not in text:
+        return text
+    stop = max(1, font.measure("0") * stop_chars)
+    space = max(1, font.measure(" "))
+    out = ""
+    for i, part in enumerate(text.split("\t")):
+        if i:
+            target = (font.measure(out) // stop + 1) * stop
+            out += " " * max(1, -(-(target - font.measure(out)) // space))
+        out += part
+    return out
+
+
+class _ToolTip:
+    """A small yellow tip shown after the pointer rests on a widget (ToolTipText)."""
+    def __init__(self, widget, text):
+        self.widget, self.text, self.tip, self.after = widget, text, None, None
+        widget.bind("<Enter>", self._enter, add="+")
+        widget.bind("<Leave>", self._leave, add="+")
+        widget.bind("<ButtonPress>", self._leave, add="+")
+
+    def _enter(self, e):
+        if self.text:
+            self.after = self.widget.after(600, self._show)
+
+    def _show(self):
+        self.after = None
+        try:
+            x = self.widget.winfo_rootx() + 12
+            y = self.widget.winfo_rooty() + self.widget.winfo_height() + 4
+            self.tip = tk.Toplevel(self.widget)
+            self.tip.wm_overrideredirect(True)
+            self.tip.wm_geometry(f"+{x}+{y}")
+            tk.Label(self.tip, text=self.text, bg="#ffffe1", relief="solid", borderwidth=1,
+                     padx=4, pady=1).pack()
+        except tk.TclError:
+            self.tip = None
+
+    def _leave(self, e=None):
+        if self.after:
+            self.widget.after_cancel(self.after)
+            self.after = None
+        if self.tip is not None:
+            self.tip.destroy()
+            self.tip = None
+
+
 class VBObject:
     TYPE = "Object"
     EVENTS: tuple = ()
@@ -261,7 +358,10 @@ class VBObject:
         else:
             object.__setattr__(self, name, value)
 
-    def fire(self, event, *args):
+    def fire(self, event, *args, **kw):
+        if kw:                                           # 1.0.4 events and arguments
+            fire_new = getattr(self._form, "fire_new", None)
+            return fire_new(self.Name, event, *args, **kw) if fire_new else None
         return self._form.fire(self.Name, event, *args)
 
     def get_Index(self):
@@ -391,6 +491,20 @@ class Control(VBObject):
     def get_FontBold(self): return self._font["bold"]
     def set_FontBold(self, v): self._font["bold"] = as_flag(v); self._apply_font()
 
+    # ToolTipText, as in VB: a tip shown when the pointer rests on the control. Nothing is
+    # attached to the widget until some text is set.
+    def get_ToolTipText(self): return getattr(self, "_tooltip_text", "")
+    def set_ToolTipText(self, v):
+        object.__setattr__(self, "_tooltip_text", str(v))
+        tip = getattr(self, "_tooltip", None)
+        if tip is not None:
+            tip.text = str(v)
+        elif str(v):
+            object.__setattr__(self, "_tooltip", _ToolTip(self.tip_widget(), str(v)))
+
+    def tip_widget(self):
+        return self.widget
+
     def m_SetFocus(self):
         self.widget.focus_set()
 
@@ -437,11 +551,26 @@ class Label(ColorMixin, Control):
         object.__setattr__(self, "_autosize", as_flag(v))
         self._fit()
 
+    # WordWrap, as in VB: the caption wraps at the label's width. Off by default (1.0.3's
+    # labels never wrapped); vb2pw turns it on, since VB labels wrapped.
+    def get_WordWrap(self): return getattr(self, "_wordwrap", False)
+    def set_WordWrap(self, v):
+        object.__setattr__(self, "_wordwrap", as_flag(v))
+        self._wrap()
+        self._fit()
+
+    def _wrap(self):
+        if getattr(self, "_wordwrap", False):
+            self.widget.configure(wraplength=max(1, self._geom["width"] - 4))
+        elif str(self.widget.cget("wraplength")) not in ("0", ""):
+            self.widget.configure(wraplength=0)
+
     def _fit(self):
         if not getattr(self, "_autosize", False):
             return
         self.widget.update_idletasks()
-        self._geom["width"] = self.widget.winfo_reqwidth()
+        if not getattr(self, "_wordwrap", False):          # WordWrap + AutoSize: width stays
+            self._geom["width"] = self.widget.winfo_reqwidth()
         self._geom["height"] = self.widget.winfo_reqheight()
         self._place()
 
@@ -450,9 +579,12 @@ class Label(ColorMixin, Control):
         self._fit()
 
     def set_Width(self, v):
-        if getattr(self, "_autosize", False):
+        if getattr(self, "_autosize", False) and not getattr(self, "_wordwrap", False):
             return self._fit()
         Control.set_Width(self, v)
+        if getattr(self, "_wordwrap", False):
+            self._wrap()
+            self._fit()
 
     def set_Height(self, v):
         if getattr(self, "_autosize", False):
@@ -489,39 +621,329 @@ class CommandButton(ColorMixin, Control):
         if self.get_Enabled():
             self.widget.invoke()
 
+    # Default (Enter presses it) and Cancel (Esc presses it), as in VB. One of each per form.
+    def get_Default(self): return getattr(self, "_default", False)
+    def set_Default(self, v):
+        v = as_flag(v)
+        if v:
+            for o in self._form.objects.values():
+                if o is not self and isinstance(o, CommandButton) and o.get_Default():
+                    object.__setattr__(o, "_default", False)
+                    o.widget.configure(default="normal")
+        object.__setattr__(self, "_default", v)
+        if v or str(self.widget.cget("default")) == "active":
+            self.widget.configure(default="active" if v else "normal")
+        watch = getattr(self._form, "_watch_keys", None)
+        if watch:
+            watch()
+
+    def get_Cancel(self): return getattr(self, "_cancel", False)
+    def set_Cancel(self, v):
+        v = as_flag(v)
+        if v:
+            for o in self._form.objects.values():
+                if o is not self and isinstance(o, CommandButton):
+                    object.__setattr__(o, "_cancel", False)
+        object.__setattr__(self, "_cancel", v)
+        watch = getattr(self._form, "_watch_keys", None)
+        if watch:
+            watch()
+
 
 class TextBox(ColorMixin, Control):
     TYPE = "TextBox"
-    EVENTS = ("Change", "KeyPress", "GotFocus", "LostFocus")
+    EVENTS = ("Change", "KeyPress", "KeyDown", "KeyUp", "GotFocus", "LostFocus")
+    PERSIST_ORDER = ("MultiLine",)
 
     def create(self, parent):
         object.__setattr__(self, "_var", tk.StringVar(parent, ""))
         object.__setattr__(self, "_suppress", False)
         w = tk.Entry(parent, textvariable=self._var)
         self._var.trace_add("write", lambda *a: None if self._suppress else self.fire("Change"))
-        w.bind("<Key>", lambda e: self.fire("KeyPress", ord(e.char)) if e.char else None)
+        self._bind_keys(w)
         return w
 
     def __init__(self, form, name, spec):
         super().__init__(form, name, spec)
         self._bind_focus()
 
-    def get_Text(self): return self._var.get()
-    def set_Text(self, v): self._var.set(str(v))   # fires Change, as in VB
+    # ---- keys: KeyDown, KeyPress (may change or cancel the key), MaxLength, KeyUp ----------
+    def _bind_keys(self, w):
+        w.bind("<Key>", self._on_key)
+        w.bind("<KeyRelease>", lambda e: self.fire("KeyUp", vb_key_code(e), vb_shift(e),
+                                                   only_if_wanted=True))
 
-    def get_Locked(self): return str(self.widget.cget("state")) == "readonly"
-    def set_Locked(self, v): self.widget.configure(state="readonly" if as_flag(v) else "normal")
+    def _on_key(self, e):
+        self.fire("KeyDown", vb_key_code(e), vb_shift(e), only_if_wanted=True)
+        if not e.char:
+            return None
+        r = self.fire("KeyPress", ord(e.char))
+        if r == "break":                                 # as in 1.0.3: Tk's own "break"
+            return "break"
+        ch = e.char
+        if type(r) is int:                               # KeyPress returned a key code
+            if r == 0:
+                return "break"                           # 0 cancels the key, as in VB
+            if r != ord(e.char):
+                ch = chr(r)
+        maxlen = getattr(self, "_maxlength", 0)
+        if maxlen and ch.isprintable() and not self._has_selection() \
+                and len(self.get_Text()) >= maxlen:
+            return "break"
+        if ch != e.char:
+            self._insert(ch)
+            return "break"
+        return None
 
-    def get_PasswordChar(self): return str(self.widget.cget("show"))
-    def set_PasswordChar(self, v): self.widget.configure(show=str(v))
+    def _has_selection(self):
+        try:
+            if self.get_MultiLine():
+                return bool(self.widget.tag_ranges("sel"))
+            return bool(self.widget.selection_present())
+        except tk.TclError:
+            return False
+
+    def _insert(self, ch):
+        w = self.widget
+        try:
+            if self._has_selection():
+                w.delete("sel.first", "sel.last")
+        except tk.TclError:
+            pass
+        w.insert("insert", ch)
+
+    # ---- Text -------------------------------------------------------------------------------
+    def get_Text(self):
+        if self.get_MultiLine():
+            return self.widget.get("1.0", "end-1c")
+        return self._var.get()
+
+    def set_Text(self, v):                               # fires Change, as in VB
+        if self.get_MultiLine():
+            w = self.widget
+            state = str(w.cget("state"))
+            quiet = self._suppress
+            w.configure(state="normal")
+            object.__setattr__(self, "_suppress", True)
+            w.delete("1.0", "end")
+            w.insert("1.0", str(v))
+            w.update_idletasks()
+            w.edit_modified(False)
+            object.__setattr__(self, "_suppress", quiet)
+            w.configure(state=state)
+            if not quiet:
+                self.fire("Change")
+        else:
+            self._var.set(str(v))
+
+    def get_Locked(self):
+        if self.get_MultiLine():
+            return getattr(self, "_locked", False)
+        return str(self.widget.cget("state")) == "readonly"
+
+    def set_Locked(self, v):
+        if self.get_MultiLine():
+            object.__setattr__(self, "_locked", as_flag(v))
+            self._text_state()
+        else:
+            self.widget.configure(state="readonly" if as_flag(v) else "normal")
+
+    def get_Enabled(self):
+        if self.get_MultiLine():
+            return getattr(self, "_enabled", True)
+        return Control.get_Enabled(self)
+
+    def set_Enabled(self, v):
+        if self.get_MultiLine():
+            object.__setattr__(self, "_enabled", as_flag(v))
+            self._text_state()
+        else:
+            Control.set_Enabled(self, v)
+
+    def _text_state(self):
+        on = getattr(self, "_enabled", True) and not getattr(self, "_locked", False)
+        self.widget.configure(state="normal" if on else "disabled")
+
+    def get_PasswordChar(self):
+        if self.get_MultiLine():
+            return getattr(self, "_password", "")
+        return str(self.widget.cget("show"))
+
+    def set_PasswordChar(self, v):
+        object.__setattr__(self, "_password", str(v))
+        if not self.get_MultiLine():                     # VB ignores it on multi-line boxes
+            self.widget.configure(show=str(v))
 
     def get_SelText(self):
         try:
+            if self.get_MultiLine():
+                return self.widget.get("sel.first", "sel.last")
             return self.widget.selection_get()
         except tk.TclError:
             return ""
 
-    def m_Clear(self): self._var.set("")
+    # ---- SelStart / SelLength (character positions, as in VB) --------------------------------
+    def _pos(self, index):
+        if self.get_MultiLine():
+            return len(self.widget.get("1.0", index))
+        return int(self.widget.index(index))
+
+    def _idx(self, n):
+        return f"1.0 + {int(n)} chars" if self.get_MultiLine() else int(n)
+
+    def get_SelStart(self):
+        try:
+            if self._has_selection():
+                return self._pos("sel.first")
+            return self._pos("insert")
+        except tk.TclError:
+            return 0
+
+    def set_SelStart(self, v):
+        w = self.widget
+        n = max(0, min(int(v), len(self.get_Text())))
+        if self.get_MultiLine():
+            w.tag_remove("sel", "1.0", "end")
+            w.mark_set("insert", self._idx(n))
+        else:
+            w.selection_clear()
+            w.icursor(n)
+
+    def get_SelLength(self):
+        try:
+            if self._has_selection():
+                return self._pos("sel.last") - self._pos("sel.first")
+        except tk.TclError:
+            pass
+        return 0
+
+    def set_SelLength(self, v):
+        start = self.get_SelStart()
+        end = max(start, min(start + int(v), len(self.get_Text())))
+        w = self.widget
+        if self.get_MultiLine():
+            w.tag_remove("sel", "1.0", "end")
+            if end > start:
+                w.tag_add("sel", self._idx(start), self._idx(end))
+            w.mark_set("insert", self._idx(end))
+        else:
+            w.selection_clear()
+            if end > start:
+                w.selection_range(start, end)
+            w.icursor(end)
+
+    # ---- MaxLength (typing only, as in VB; 0 = no limit) ------------------------------------
+    def get_MaxLength(self): return getattr(self, "_maxlength", 0)
+    def set_MaxLength(self, v): object.__setattr__(self, "_maxlength", max(0, int(v)))
+
+    # ---- MultiLine and ScrollBars --------------------------------------------------------------
+    # MultiLine off is 1.0.3's one-line Entry, untouched. On, the box is a Tk Text widget (in a
+    # frame when it has scroll bars). ScrollBars: 0 none, 1 horizontal, 2 vertical, 3 both;
+    # without a horizontal bar long lines wrap at words, as in VB.
+    def get_MultiLine(self): return getattr(self, "_multiline", False)
+
+    def set_MultiLine(self, v):
+        v = as_flag(v)
+        if v == self.get_MultiLine():
+            return
+        keep = {"text": self.get_Text(), "locked": self.get_Locked(), "enabled": self.get_Enabled(),
+                "bg": self.widget.cget("bg"), "fg": self.widget.cget("fg"),
+                "password": self.get_PasswordChar()}
+        old_outer = getattr(self, "_outer", None)
+        self.widget.destroy()
+        if old_outer is not None:
+            old_outer.destroy()
+        object.__setattr__(self, "_outer", None)
+        object.__setattr__(self, "_multiline", v)
+        object.__setattr__(self, "_suppress", True)
+        if v:
+            object.__setattr__(self, "widget", self._make_text())
+        else:
+            w = tk.Entry(self._form.root, textvariable=self._var)
+            self._bind_keys(w)
+            object.__setattr__(self, "widget", w)
+        object.__setattr__(self, "_suppress", False)
+        self.widget.configure(bg=keep["bg"], fg=keep["fg"])
+        self._bind_focus()
+        self._apply_font()
+        tip = getattr(self, "_tooltip", None)
+        if tip is not None:
+            object.__setattr__(self, "_tooltip", _ToolTip(self.tip_widget(), tip.text))
+        object.__setattr__(self, "_suppress", True)
+        self.set_Text(keep["text"]) if v else self._var.set(keep["text"])
+        object.__setattr__(self, "_suppress", False)
+        self.set_PasswordChar(keep["password"])
+        self.set_Locked(keep["locked"])
+        self.set_Enabled(keep["enabled"])
+        self._place()
+
+    def _make_text(self):
+        bars = getattr(self, "_scrollbars", 0)
+        parent = self._form.root
+        outer = None
+        if bars:
+            outer = tk.Frame(parent, borderwidth=0, highlightthickness=0)
+            outer.grid_rowconfigure(0, weight=1)
+            outer.grid_columnconfigure(0, weight=1)
+            parent = outer
+        w = tk.Text(parent, wrap="none" if bars in (1, 3) else "word", undo=True,
+                    width=1, height=1, relief="sunken", borderwidth=1)
+        if outer is not None:
+            w.grid(row=0, column=0, sticky="nsew")
+            if bars in (2, 3):
+                sb = tk.Scrollbar(outer, orient="vertical", command=w.yview)
+                sb.grid(row=0, column=1, sticky="ns")
+                w.configure(yscrollcommand=sb.set)
+            if bars in (1, 3):
+                sb = tk.Scrollbar(outer, orient="horizontal", command=w.xview)
+                sb.grid(row=1, column=0, sticky="ew")
+                w.configure(xscrollcommand=sb.set)
+        object.__setattr__(self, "_outer", outer)
+
+        def modified(e):
+            if w.edit_modified():
+                w.edit_modified(False)
+                if not self._suppress:
+                    self.fire("Change")
+        w.bind("<<Modified>>", modified)
+        self._bind_keys(w)
+        return w
+
+    def get_ScrollBars(self): return getattr(self, "_scrollbars", 0)
+
+    def set_ScrollBars(self, v):
+        v = int(v)
+        if v not in (0, 1, 2, 3):
+            raise ValueError("ScrollBars: 0 none, 1 horizontal, 2 vertical or 3 both")
+        if v == self.get_ScrollBars():
+            return
+        object.__setattr__(self, "_scrollbars", v)
+        if self.get_MultiLine():                         # rebuild the box with the new bars
+            object.__setattr__(self, "_multiline", True)
+            self.set_MultiLine(False)
+            self.set_MultiLine(True)
+
+    def _place(self):
+        outer = getattr(self, "_outer", None)
+        if outer is None:
+            return Control._place(self)
+        if self._visible and not getattr(self, "_tab_hidden", False):
+            g = self._geom
+            outer.place(x=g["x"], y=g["y"], width=g["width"], height=g["height"])
+            outer.lift()
+        else:
+            outer.place_forget()
+
+    def tip_widget(self):
+        return self.widget
+
+    def destroy(self):
+        outer = getattr(self, "_outer", None)
+        self.widget.destroy()
+        if outer is not None:
+            outer.destroy()
+
+    def m_Clear(self): self.set_Text("") if self.get_MultiLine() else self._var.set("")
 
 
 class CheckBox(ColorMixin, Control):
@@ -589,25 +1011,71 @@ class OptionButton(ColorMixin, Control):
             self.fire("Click")
 
 
+class _Selected(list):
+    """ListBox.Selected: read it like VB's List1.Selected(i), set it with
+    f.List1.Selected[i] = True (MultiSelect boxes)."""
+    def __init__(self, box):
+        sel = set(box.widget.curselection())
+        super().__init__(i in sel for i in range(box.widget.size()))
+        self._box = box
+
+    def __setitem__(self, i, v):
+        w = self._box.widget
+        i = int(i)
+        if not 0 <= i < w.size():
+            raise IndexError(f"{self._box.Name}.Selected({i}): no item {i}")
+        if as_flag(v):
+            if self._box.get_MultiSelect() == 0:
+                w.selection_clear(0, "end")
+            w.selection_set(i)
+        else:
+            w.selection_clear(i)
+        super().__setitem__(i, bool(as_flag(v)))
+        self._box.fire("Click")
+
+
+def _sort_key(s):
+    return str(s).lower()                                # VB sorts without regard to case
+
+
 class ListBox(ColorMixin, Control):
     TYPE = "ListBox"
     EVENTS = ("Click", "DblClick")
     DEFAULT_SIZE = (120, 100)
-    PERSIST_ORDER = ("List",)
+    PERSIST_ORDER = ("Sorted", "MultiSelect", "List")
 
     def create(self, parent):
+        object.__setattr__(self, "_raw", [])            # the items as code sees them (tabs kept)
+        object.__setattr__(self, "_newindex", -1)
         w = tk.Listbox(parent, exportselection=False)
         w.bind("<<ListboxSelect>>", lambda e: self.fire("Click"))
         w.bind("<Double-Button-1>", lambda e: self.fire("DblClick"))
         return w
 
-    def get_List(self): return list(self.widget.get(0, "end"))
-    def set_List(self, items):
-        self.widget.delete(0, "end")
-        for i in items:
-            self.widget.insert("end", str(i))
+    def _shown(self, s):
+        return expand_tabs(s, self._tkfont) if "\t" in s else s
 
-    def get_ListCount(self): return self.widget.size()
+    def _apply_font(self):
+        super()._apply_font()
+        if any("\t" in x for x in getattr(self, "_raw", [])):   # tab stops follow the font
+            sel = self.widget.curselection()
+            self._redraw()
+            for i in sel:
+                self.widget.selection_set(i)
+
+    def _redraw(self):
+        self.widget.delete(0, "end")
+        for x in self._raw:
+            self.widget.insert("end", self._shown(x))
+
+    def get_List(self): return list(self._raw)
+    def set_List(self, items):
+        self._raw[:] = [str(i) for i in items]
+        if self.get_Sorted():
+            self._raw.sort(key=_sort_key)
+        self._redraw()
+
+    def get_ListCount(self): return len(self._raw)
 
     def get_ListIndex(self):
         sel = self.widget.curselection()
@@ -622,25 +1090,64 @@ class ListBox(ColorMixin, Control):
 
     def get_Text(self):
         i = self.get_ListIndex()
-        return self.widget.get(i) if i >= 0 else ""
+        return self._raw[i] if i >= 0 else ""
 
     def m_AddItem(self, item, index=None):
-        self.widget.insert("end" if index is None else int(index), str(item))
+        item = str(item)
+        if self.get_Sorted():
+            keys = [_sort_key(x) for x in self._raw]
+            import bisect
+            i = bisect.bisect_right(keys, _sort_key(item))
+        elif index is None:
+            i = len(self._raw)
+        else:
+            i = max(0, min(int(index), len(self._raw)))
+        self._raw.insert(i, item)
+        self.widget.insert(i, self._shown(item))
+        object.__setattr__(self, "_newindex", i)
 
     def m_RemoveItem(self, index):
-        self.widget.delete(int(index))
+        i = int(index)
+        self.widget.delete(i)
+        del self._raw[i]
 
     def m_Clear(self):
         self.widget.delete(0, "end")
+        self._raw.clear()
+        object.__setattr__(self, "_newindex", -1)
+
+    # 1.0.4: Sorted, NewIndex, MultiSelect, Selected (VB's names and numbers)
+    def get_Sorted(self): return getattr(self, "_sorted", False)
+    def set_Sorted(self, v):
+        object.__setattr__(self, "_sorted", as_flag(v))
+        if self.get_Sorted() and self._raw != sorted(self._raw, key=_sort_key):
+            self.set_List(self._raw)
+
+    def get_NewIndex(self):
+        """Where the last AddItem put its item (useful with Sorted), -1 before any."""
+        return self._newindex
+
+    def get_MultiSelect(self): return getattr(self, "_multiselect", 0)
+    def set_MultiSelect(self, v):
+        v = int(v)
+        if v not in (0, 1, 2):
+            raise ValueError("MultiSelect: 0 none, 1 simple or 2 extended")
+        object.__setattr__(self, "_multiselect", v)
+        self.widget.configure(selectmode={0: "browse", 1: "multiple", 2: "extended"}[v])
+
+    def get_Selected(self): return _Selected(self)
+
+    def get_SelCount(self): return len(self.widget.curselection())
 
 
 class ComboBox(Control):
     TYPE = "ComboBox"
     EVENTS = ("Click", "Change")
-    PERSIST_ORDER = ("List",)
+    PERSIST_ORDER = ("Sorted", "List")
 
     def create(self, parent):
         object.__setattr__(self, "_var", tk.StringVar(parent, ""))
+        object.__setattr__(self, "_newindex", -1)
         w = ttk.Combobox(parent, textvariable=self._var)
         w.bind("<<ComboboxSelected>>", lambda e: self.fire("Click"))
         w.bind("<KeyRelease>", lambda e: self.fire("Change"))
@@ -650,7 +1157,11 @@ class ComboBox(Control):
     def set_Enabled(self, v): self.widget.state(["!disabled"] if as_flag(v) else ["disabled"])
 
     def get_List(self): return list(self.widget.cget("values"))
-    def set_List(self, items): self.widget.configure(values=[str(i) for i in items])
+    def set_List(self, items):
+        items = [str(i) for i in items]
+        if self.get_Sorted():
+            items.sort(key=_sort_key)
+        self.widget.configure(values=items)
     def get_ListCount(self): return len(self.get_List())
 
     def get_ListIndex(self): return self.widget.current()
@@ -661,10 +1172,28 @@ class ComboBox(Control):
     def set_Text(self, v): self._var.set(str(v))
 
     def m_AddItem(self, item):
-        self.set_List(self.get_List() + [str(item)])
+        items = self.get_List()
+        item = str(item)
+        if self.get_Sorted():
+            import bisect
+            i = bisect.bisect_right([_sort_key(x) for x in items], _sort_key(item))
+        else:
+            i = len(items)
+        items.insert(i, item)
+        self.widget.configure(values=items)
+        object.__setattr__(self, "_newindex", i)
 
     def m_Clear(self):
-        self.set_List([]); self._var.set("")
+        self.widget.configure(values=[]); self._var.set("")
+        object.__setattr__(self, "_newindex", -1)
+
+    def get_Sorted(self): return getattr(self, "_sorted", False)
+    def set_Sorted(self, v):
+        object.__setattr__(self, "_sorted", as_flag(v))
+        if self.get_Sorted():
+            self.set_List(self.get_List())
+
+    def get_NewIndex(self): return self._newindex
 
 
 class Shape(Control):
@@ -929,7 +1458,7 @@ def register_control(cls):
 class Form:
     """A window built from a JSON spec. Objects are reachable as form.Name."""
 
-    EVENTS = ("Load", "Unload", "LinkDown", "LinkUp")
+    EVENTS = ("Load", "Unload", "QueryUnload", "Resize", "KeyDown", "KeyUp", "LinkDown", "LinkUp")
 
     def __init__(self, spec, path=None, code=None, owner=None):
         self.__dict__["objects"] = {}
@@ -994,6 +1523,9 @@ class Form:
             menus.install(self, spec["menu"])
         apply_tabs(self)
         stack_containers(self)                     # frames stay behind their contents
+        self._watch_keys()
+        self._last_size = None
+        self.root.bind("<Configure>", self._on_configure, add="+")
 
         self._pump_after = self.root.after(20, self._pump)
         self._load_after = self.root.after(0, self._load)
@@ -1023,6 +1555,7 @@ class Form:
         for o in list(self.objects.values()):
             o.on_form_loaded()
         self.fire("Form", "Load")
+        self.fire_new("Form", "Resize", only_if_wanted=True)     # VB: Load, then Resize
         self.linkwatch.start()
 
     # ---- form.Label1 style access -------------------------------------------
@@ -1093,6 +1626,114 @@ class Form:
         self.linkwatch.show = as_flag(v)
         self.linkwatch.draw()
     def get_LinksDown(self): return self.linkwatch.links_down()
+
+    # ---- 1.0.4: position, WindowState, Enabled, MousePointer (VB's names and numbers) -------
+    def _xy(self):
+        self.root.update_idletasks()                     # a position just set isn't applied yet
+        m = re.search(r"([+-]-?\d+)([+-]-?\d+)$", self.root.geometry())
+        return (int(m.group(1)), int(m.group(2))) if m else (self.root.winfo_x(), self.root.winfo_y())
+
+    def get_Left(self): return self._xy()[0]
+    def set_Left(self, v): self.root.geometry(f"+{int(v)}+{self._xy()[1]}")
+    def get_Top(self): return self._xy()[1]
+    def set_Top(self, v): self.root.geometry(f"+{self._xy()[0]}+{int(v)}")
+
+    def get_WindowState(self):
+        """0 normal, 1 minimized, 2 maximized."""
+        st = str(self.root.state())
+        if st == "iconic":
+            return 1
+        if st == "zoomed":
+            return 2
+        try:
+            if as_flag(self.root.attributes("-zoomed")):
+                return 2
+        except tk.TclError:
+            pass
+        return 0
+
+    def set_WindowState(self, v):
+        v = int(v)
+        if v not in (0, 1, 2):
+            raise ValueError("WindowState: 0 normal, 1 minimized or 2 maximized")
+        if v == 1:
+            self.root.iconify()
+            return
+        self.root.deiconify()
+        try:
+            self.root.state("zoomed" if v == 2 else "normal")
+        except tk.TclError:                              # X11: no "zoomed" state
+            self.root.attributes("-zoomed", v == 2)
+
+    def get_Enabled(self):
+        try:
+            return not as_flag(self.root.tk.call("tk", "busy", "status", self.root))
+        except tk.TclError:
+            return True
+
+    def set_Enabled(self, v):
+        """False ignores the mouse and keyboard on the whole form, as in VB."""
+        try:
+            if as_flag(v):
+                self.root.tk.call("tk", "busy", "forget", self.root)
+            else:
+                self.root.tk.call("tk", "busy", "hold", self.root, "-cursor", "")
+        except tk.TclError:
+            pass
+
+    def get_MousePointer(self): return getattr(self, "_mousepointer", 0)
+
+    def set_MousePointer(self, v):
+        """VB's numbers: 0 default, 1 arrow, 2 cross, 3 I-beam, 11 hourglass, 14 arrow and
+        question, 15 size all... The controls show it too unless they have their own."""
+        v = int(v)
+        if v not in MOUSE_POINTERS:
+            raise ValueError("MousePointer: 0 to 15 (VB's numbers; 11 is the hourglass)")
+        self.__dict__["_mousepointer"] = v
+        self.root.configure(cursor=MOUSE_POINTERS[v])
+
+    # ---- 1.0.4: Resize, KeyDown/KeyUp, Default and Cancel buttons -----------------------------
+    def _on_configure(self, e):
+        if e.widget is not self.root:
+            return
+        size = (e.width, e.height)
+        if size != self._last_size:
+            self._last_size = size
+            self.fire_new("Form", "Resize", only_if_wanted=True)
+
+    def _watch_keys(self):
+        if self.__dict__.get("_keys_watched"):
+            return
+        self.__dict__["_keys_watched"] = True
+        self.root.bind("<KeyPress>", self._form_key, add="+")
+        self.root.bind("<KeyRelease>", lambda e: self.fire_new("Form", "KeyUp", vb_key_code(e),
+                                                            vb_shift(e), only_if_wanted=True),
+                       add="+")
+
+    def _button(self, flag):
+        for o in self.objects.values():
+            if isinstance(o, CommandButton) and getattr(o, flag, False):
+                return o
+        return None
+
+    def _form_key(self, e):
+        self.fire_new("Form", "KeyDown", vb_key_code(e), vb_shift(e), only_if_wanted=True)
+        if e.keysym in ("Return", "KP_Enter"):
+            b = self._button("_default")
+            w = e.widget
+            if b is None or isinstance(w, (tk.Text, tk.Button)):
+                return None                              # Enter belongs to that control
+            target = b
+        elif e.keysym == "Escape":
+            target = self._button("_cancel")
+            if target is None:
+                return None
+        else:
+            return None
+        if target.on_screen() and target.get_Enabled():
+            target.m_Click()
+            return "break"
+        return None
 
     # ---- several forms (VB's Show / Hide / Forms) ------------------------------------
     def get_Forms(self):
@@ -1185,13 +1826,18 @@ class Form:
     def m_Unload(self):
         if self._closing:
             return
+        if self.fire_new("Form", "QueryUnload", only_if_wanted=True) is True:
+            return                                  # Form_QueryUnload returned True: stay open
         if self.main is self:                       # closing the main form closes the rest
             for other in list(self.forms.values()):
                 if other is not self:
                     other.m_Unload()
         self._closing = True
         self.linkwatch.stop()
-        self.fire("Form", "Unload")
+        if self.fire("Form", "Unload") is True:     # Form_Unload returned True: stay open
+            self._closing = False
+            self.linkwatch.start()
+            return
         if self.web:
             threading.Thread(target=self.web.stop, daemon=True).start()
         if self.forms.get(self.spec_name) is self:
@@ -1333,8 +1979,58 @@ class Form:
         return out
 
     # ---- events ----------------------------------------------------------------
+    def _takes(self, obj, event, nargs):
+        """Is there a procedure for this event that takes nargs arguments (f included,
+        plus the index for an array element)?"""
+        base, index = split_name(obj)
+        h = getattr(self.code, f"{base}_{event}", None) if self.code is not None else None
+        if h is None:
+            return False
+        try:
+            ps = list(inspect.signature(h).parameters.values())
+        except (TypeError, ValueError):
+            return False
+        if any(p.kind == p.VAR_POSITIONAL for p in ps):
+            return False                                 # *args: 1.0.3 style, leave it alone
+        return len(ps) >= nargs + (index is not None)
+
+    def wanted(self, obj, event):
+        """Does anything listen for this event: a procedure, a publish or a webhook?"""
+        base, _ = split_name(obj)
+        if self.code is not None and getattr(self.code, f"{base}_{event}", None) is not None:
+            return True
+        o = self if obj in ("Form", "Me") else self.objects.get(obj)
+        for attr in ("_publish", "_webhook"):
+            if event in (getattr(o, attr, None) or {}):
+                return True
+        return False
+
+    def fire_new(self, obj, event, *args, extra=(), only_if_wanted=False):
+        """Events and arguments added in 1.0.4, raised so 1.0.3 panels can't tell.
+
+        extra: arguments added in 1.0.4 (MouseDown's button and shift). Procedures that
+        declare them get them; the event log, MQTT and webhooks see only args, as before.
+        only_if_wanted=True: events added in 1.0.4 (KeyDown, KeyUp, Resize, QueryUnload) are
+        logged and sent only when a procedure, publish or webhook listens for them.
+        only_if_wanted="extra": mouse events 1.0.3 never raised (hover, right/middle button)
+        reach only procedures that declare the extra arguments: never 1.0.3-style ones,
+        MQTT or webhooks."""
+        if not self._loaded:
+            return None
+        if only_if_wanted == "extra":
+            if not self._takes(obj, event, len(args) + 2):
+                return None
+        elif only_if_wanted and not self.wanted(obj, event):
+            return None
+        self.__dict__["_pending_extra"] = tuple(extra)
+        try:
+            return self.fire(obj, event, *args)
+        finally:
+            self.__dict__.pop("_pending_extra", None)
+
     def fire(self, obj, event, *args):
         """Record the event, then run Obj_Event(form, *args) from the code module."""
+        extra = self.__dict__.pop("_pending_extra", ())
         if not self._loaded:
             return None
         with self._cond:
@@ -1346,7 +2042,7 @@ class Form:
         result = None
         base, index = split_name(obj)
         handler = getattr(self.code, f"{base}_{event}", None) if self.code else None
-        call_args = args if index is None else (index,) + tuple(args)   # arrays: Lamp_Click(f, index, ...)
+        call_args = (args if index is None else (index,) + tuple(args)) + extra   # arrays: Lamp_Click(f, index, ...)
         if handler is not None:
             try:
                 n = len(inspect.signature(handler).parameters)

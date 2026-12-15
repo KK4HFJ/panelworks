@@ -58,7 +58,8 @@ HIDDEN_PROPS = {"Type"}
 EVENT_ARGS = {"KeyPress": "key_ascii", "MessageArrived": "topic, payload, retained",
               "WebhookResponse": "data", "WebhookError": "message", "Error": "message",
               "MqttError": "message", "DataArrival": "line", "Logged": "row",
-              "LinkDown": "name, label", "LinkUp": "name, label, seconds_down"}
+              "LinkDown": "name, label", "LinkUp": "name, label, seconds_down",
+              "KeyDown": "key_code, shift", "KeyUp": "key_code, shift"}
 EVENT_HELP = {"Scroll": "is being moved (dragged)",
               "MouseDown": "is pressed (x, y in its Scale units)",
               "MouseUp": "is released", "MouseMove": "is dragged (mouse button held)",
@@ -71,7 +72,10 @@ EVENT_HELP = {"Scroll": "is being moved (dragged)",
               "MqttError": "MQTT link has an error",
               "DataArrival": "receives a line", "Logged": "logs a row",
               "Alarm": "raises an alarm", "Clear": "sees an alarm clear", "Ack": "has an alarm acknowledged",
-              "LinkDown": "loses a link (MQTT, Modbus, Serial...) for 5 s", "LinkUp": "gets a lost link back"}
+              "LinkDown": "loses a link (MQTT, Modbus, Serial...) for 5 s", "LinkUp": "gets a lost link back",
+              "KeyDown": "has a key pressed (VB key code, shift: 1 Shift 2 Ctrl 4 Alt)",
+              "KeyUp": "has a key released", "Resize": "changes size",
+              "QueryUnload": "is about to close (return True to stay open)"}
 
 
 def rename_in_code(text, old, new, events):

@@ -17,7 +17,7 @@ import math
 import os
 import tkinter as tk
 
-from .runtime import Control, register_control
+from .runtime import Control, register_control, vb_button, vb_shift
 from .util import as_flag
 
 MAX_ITEMS = 20000           # oldest drawings are dropped beyond this (PSet in a loop...)
@@ -61,6 +61,13 @@ class PictureBox(Control):
         c.bind("<B1-Motion>", lambda e: self._mouse("MouseMove", e))
         c.bind("<ButtonRelease-1>", self._release)
         c.bind("<Double-Button-1>", lambda e: self._mouse("DblClick", e))
+        # 1.0.4: right and middle buttons, and MouseMove with no button held. These are
+        # logged and sent only when a procedure, publish or webhook wants them.
+        for b in (2, 3):
+            c.bind(f"<ButtonPress-{b}>", lambda e: self._mouse("MouseDown", e, quiet=True))
+            c.bind(f"<ButtonRelease-{b}>", lambda e: self._mouse("MouseUp", e, quiet=True))
+            c.bind(f"<B{b}-Motion>", lambda e: self._mouse("MouseMove", e, quiet=True))
+        c.bind("<Motion>", lambda e: self._mouse("MouseMove", e, quiet=True, button=0))
         return c
 
     def _place(self):
@@ -91,14 +98,22 @@ class PictureBox(Control):
         y = py / self._ky() + (self._st if self._sh else 0)
         return round(x, 3), round(y, 3)
 
-    def _mouse(self, event, e):
+    def _mouse(self, event, e, quiet=False, button=None):
         try:
             if not self.get_Enabled():
                 return
         except Exception:
             pass
         x, y = self.units(e.x, e.y)
-        self.fire(event, x, y)
+        if button is None:
+            num = getattr(e, "num", "??")
+            if not str(num).isdigit():                     # motion: the button being held
+                st = int(getattr(e, "state", 0) or 0)
+                num = 1 if st & 0x100 else 2 if st & 0x200 else 3 if st & 0x400 else 1
+            button = vb_button(num)
+        # x, y as in 1.0.3 for the event log, MQTT and webhooks; button and shift (VB's
+        # MouseDown(Button, Shift, X, Y), here after x, y) only for procedures that declare them
+        self.fire(event, x, y, extra=(button, vb_shift(e)), only_if_wanted="extra" if quiet else False)
 
     def _release(self, e):
         self._mouse("MouseUp", e)
