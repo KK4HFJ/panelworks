@@ -12,15 +12,9 @@ Run it:  `python -m panelworks main.json`  (or open it in the designer: `python 
 
 - 6 controls converted
 - Not converted: `Post1` (MFW.Post): no PanelWorks equivalent
-- 13 code lines marked TODO(vb2pw) in main.py:
-  - calls the Windows API function InternetOpen (Declare in modWinInet)
-  - calls the Windows API function InternetConnect (Declare in modWinInet)
-  - calls the Windows API function HttpOpenRequest (Declare in modWinInet)
-  - calls the Windows API function HttpAddRequestHeaders (Declare in modWinInet)
-  - calls the Windows API function HttpSendRequest (Declare in modWinInet)
-  - calls the Windows API function InternetReadFile (Declare in modWinInet)
+- 7 code lines marked TODO(vb2pw) in main.py:
+  - a web request through WinINet in loadTimeline: use a WebRequest control and its Fetch method instead (manual chapter 19)
   - New JsonBag: class modules aren't converted; write a Python class or use a library
-  - calls the Windows API function InternetCloseHandle (Declare in modWinInet)
   - Controls.Add/Remove (controls made at run time) isn't converted
   - Post1 wasn't converted (MFW.Post: no PanelWorks equivalent)
   - StatusBar Panels: only .Panels(i).Text converts (SetPanel(i, text) / Panel(i))
@@ -29,14 +23,8 @@ Run it:  `python -m panelworks main.json`  (or open it in the designer: `python 
 ## Form newToot  (newToot.json, newToot.py)
 
 - 4 controls converted
-- 8 code lines marked TODO(vb2pw) in newToot.py:
-  - calls the Windows API function InternetOpen (Declare in modWinInet)
-  - calls the Windows API function InternetConnect (Declare in modWinInet)
-  - calls the Windows API function HttpOpenRequest (Declare in modWinInet)
-  - calls the Windows API function HttpAddRequestHeaders (Declare in modWinInet)
-  - calls the Windows API function HttpSendRequest (Declare in modWinInet)
-  - calls the Windows API function InternetReadFile (Declare in modWinInet)
-  - calls the Windows API function InternetCloseHandle (Declare in modWinInet)
+- 1 code line marked TODO(vb2pw) in newToot.py:
+  - a web request through WinINet in SendToot_Click: use a WebRequest control and its Fetch method instead (manual chapter 19)
 
 ## Form loginform  (loginform.json, loginform.py)
 
@@ -44,17 +32,12 @@ Run it:  `python -m panelworks main.json`  (or open it in the designer: `python 
 
 ## Module modWinInet  (modWinInet.py)
 
-- 9 code lines marked TODO(vb2pw):
-  - Windows API Declare: not available outside Windows VB
+- 1 code line marked TODO(vb2pw):
+  - WinINet Declares: use a WebRequest control and its Fetch method instead (manual chapter 19), then delete them
 
 ## Module modConfig  (modConfig.py)
 
-- 8 code lines marked TODO(vb2pw):
-  - Windows API Declare: not available outside Windows VB
-  - calls the Windows API function GetPrivateProfileString
-  - calls the Windows API function GetPrivateProfileSection
-  - calls the Windows API function WritePrivateProfileString
-  - calls the Windows API function WritePrivateProfileSection
+- Nothing to report.
 
 ## Module Module1  (Module1.py)
 

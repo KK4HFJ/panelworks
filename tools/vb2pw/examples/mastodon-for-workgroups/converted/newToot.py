@@ -30,39 +30,39 @@ def SendToot_Click(f):
     f.SendToot.Enabled = False
     f.MousePointer = vbHourglass
 
-    # TODO(vb2pw): calls the Windows API function InternetOpen (Declare in modWinInet)  VB: hInternetSession = InternetOpen(scUserAgent,                             INTERNET_OPEN_TYPE_PRECONFIG,                             vbNullString,                             vbNullString, 0)
+    # TODO(vb2pw): a web request through WinINet in SendToot_Click: use a WebRequest control and its Fetch method instead (manual chapter 19)  VB: hInternetSession = InternetOpen(scUserAgent,                             INTERNET_OPEN_TYPE_PRECONFIG,                             vbNullString,                             vbNullString, 0)
     hInternetSession = InternetOpen(scUserAgent, modWinInet.INTERNET_OPEN_TYPE_PRECONFIG, vbNullString, vbNullString, 0)
-    # TODO(vb2pw): calls the Windows API function InternetConnect (Declare in modWinInet)  VB: hInternetConnect = InternetConnect(hInternetSession,                             GetInstance(),                             INTERNET_DEFAULT_HTTP_PORT,                             vbNullString,                             vbNullString,                             INTERNET_SERVICE_HTTP,                             0, 0)
+    # vb2pw: WinINet: part of the web request marked TODO above
     hInternetConnect = InternetConnect(hInternetSession, modConfig.GetInstance(), modWinInet.INTERNET_DEFAULT_HTTP_PORT, vbNullString, vbNullString, modWinInet.INTERNET_SERVICE_HTTP, 0, 0)
 
-    # TODO(vb2pw): calls the Windows API function HttpOpenRequest (Declare in modWinInet)  VB: hHttpOpenRequest = HttpOpenRequest(hInternetConnect,                                         "POST",                                         "/api/v1/statuses",                                         "HTTP/1.1",                                         vbNullString,                                         0,                                         INTERNET_FLAG_RELOAD, 0)
+    # vb2pw: WinINet: part of the web request marked TODO above
     hHttpOpenRequest = HttpOpenRequest(hInternetConnect, "POST", "/api/v1/statuses", "HTTP/1.1", vbNullString, 0, modWinInet.INTERNET_FLAG_RELOAD, 0)
     authHeader = ""
     authHeader = "Authorization: Bearer " + CStr(modConfig.GetToken()) + vbCrLf
-    # TODO(vb2pw): calls the Windows API function HttpAddRequestHeaders (Declare in modWinInet)  VB: HttpAddRequestHeaders hHttpOpenRequest,                             authHeader,                             Len(authHeader), HTTP_ADDREQ_FLAG_ADD
+    # vb2pw: WinINet: part of the web request marked TODO above
     HttpAddRequestHeaders(hHttpOpenRequest, authHeader, Len(authHeader), modWinInet.HTTP_ADDREQ_FLAG_ADD)
 
     contentType = ""
     contentType = "Content-Type: application/x-www-form-urlencoded"
-    # TODO(vb2pw): calls the Windows API function HttpAddRequestHeaders (Declare in modWinInet)  VB: HttpAddRequestHeaders hHttpOpenRequest,                             contentType,                             Len(contentType), HTTP_ADDREQ_FLAG_ADD
+    # vb2pw: WinINet: part of the web request marked TODO above
     HttpAddRequestHeaders(hHttpOpenRequest, contentType, Len(contentType), modWinInet.HTTP_ADDREQ_FLAG_ADD)
 
     formData = ""
     formData = "status=" + CStr(Module1.URLEncode(f.Content.Text)) + "&visibility=" + f.Visibility.Text
 
-    # TODO(vb2pw): calls the Windows API function HttpSendRequest (Declare in modWinInet)  VB: HttpSendRequest hHttpOpenRequest, vbNullString, 0, ByVal formData, Len(formData)
+    # vb2pw: WinINet: part of the web request marked TODO above
     HttpSendRequest(hHttpOpenRequest, vbNullString, 0, formData, Len(formData))
 
     bDoLoop = True
     while bDoLoop:
         sReadBuffer = vbNullString
-        # TODO(vb2pw): calls the Windows API function InternetReadFile (Declare in modWinInet)  VB: bDoLoop = InternetReadFile(hHttpOpenRequest, sReadBuffer, Len(sReadBuffer), lNumberOfBytesRead)
+        # vb2pw: WinINet: part of the web request marked TODO above
         bDoLoop = InternetReadFile(hHttpOpenRequest, sReadBuffer, Len(sReadBuffer), lNumberOfBytesRead)
         sBuffer = CStr(sBuffer) + Left(sReadBuffer, lNumberOfBytesRead)
         if not CBool(lNumberOfBytesRead):
             bDoLoop = False
 
-    # TODO(vb2pw): calls the Windows API function InternetCloseHandle (Declare in modWinInet)  VB: InternetCloseHandle (hInternetSession)
+    # vb2pw: WinINet: part of the web request marked TODO above
     InternetCloseHandle((hInternetSession))
     f.MousePointer = vbDefault
     f.Unload()

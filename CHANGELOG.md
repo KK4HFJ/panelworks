@@ -69,6 +69,13 @@ Tests for the features: `tests/vb_features_104_test.py`.
   mouse icons VB really showed are carried over or reported (VB ignored them with Style 0 or
   MousePointer other than 99), and controls named like the form's own attributes are reached as
   `f["name"]`. Its test runs the example against a fake Mastodon server.
+- **vb2pw: INI files and WinINet.** vbcompat now provides the Windows API's INI calls
+  (`GetPrivateProfileString`, `GetPrivateProfileSection`, `GetPrivateProfileInt`,
+  `WritePrivateProfileString`, `WritePrivateProfileSection`) on `configparser`, so they convert
+  with no TODO; a read that filled in a buffer becomes `v = len(buf := GetPrivateProfileString(...))`.
+  A web request through WinINet gets one TODO at its first call ("use a WebRequest control and
+  Fetch") instead of one per call, and a module's WinINet Declares one between them. The example
+  goes from 47 marked lines to 18 for the same work.
 
 ## 1.0.3 (2026-12-15)
 

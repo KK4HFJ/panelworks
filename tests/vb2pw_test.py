@@ -230,5 +230,54 @@ r = subprocess.run([sys.executable, os.path.join(TOOL, "tests", "harness.py"),
 check("...and it runs: moving the scroll bar writes the status bar",
       r.returncode == 0, "" if r.returncode == 0 else (r.stdout + r.stderr)[-500:])
 
+# ---- INI files through vbcompat, and one TODO per WinINet web request -------------------
+ini = os.path.join(work, "ini")
+os.makedirs(ini)
+bas = ('Attribute VB_Name = "modIni"\r\n'
+       'Private Declare Function GetPrivateProfileString Lib "kernel32" Alias '
+       '"GetPrivateProfileStringA" (ByVal lpApplicationName As String, ByVal lpKeyName As Any, '
+       'ByVal lpDefault As String, ByVal lpReturnedString As String, ByVal nSize As Long, '
+       'ByVal lpFileName As String) As Long\r\n'
+       'Private Declare Function WritePrivateProfileString Lib "kernel32" Alias '
+       '"WritePrivateProfileStringA" (ByVal lpApplicationName As String, ByVal lpKeyName As Any, '
+       'ByVal lpString As Any, ByVal lpFileName As String) As Long\r\n'
+       'Private Declare Function InternetOpen Lib "wininet.dll" Alias "InternetOpenA" '
+       '(ByVal sAgent As String, ByVal lAccessType As Long, ByVal sProxyName As String, '
+       'ByVal sProxyBypass As String, ByVal lFlags As Long) As Long\r\n'
+       'Private Declare Function InternetCloseHandle Lib "wininet.dll" '
+       '(ByVal hInet As Long) As Integer\r\n'
+       'Public Function ReadIni(Section As String, Key As String, Path As String) As String\r\n'
+       '    Dim RetVal As String * 255, v As Long\r\n'
+       '    v = GetPrivateProfileString(Section, Key, "none", RetVal, 255, Path)\r\n'
+       '    ReadIni = Left(RetVal, v)\r\nEnd Function\r\n'
+       'Public Sub WriteIni(Section As String, Key As String, Value As String, Path As String)\r\n'
+       '    WritePrivateProfileString Section, Key, Value, Path\r\nEnd Sub\r\n'
+       'Public Sub Web()\r\n    Dim h As Long\r\n    h = InternetOpen("x", 0, vbNullString, '
+       'vbNullString, 0)\r\n    InternetCloseHandle h\r\n    InternetCloseHandle h\r\nEnd Sub\r\n')
+with open(os.path.join(ini, "modIni.bas"), "w", newline="") as fh:
+    fh.write(bas)
+subprocess.run([sys.executable, os.path.join(TOOL, "vb2pw.py"), os.path.join(ini, "modIni.bas"),
+                "-o", os.path.join(ini, "out")], capture_output=True, text=True)
+inipy = open(os.path.join(ini, "out", "modIni.py"), encoding="utf-8").read()
+check("GetPrivateProfileString with a buffer -> v = len(RetVal := ...) from vbcompat",
+      'v = len(RetVal := GetPrivateProfileString(Section, Key, "none", 255, Path))' in inipy,
+      "" if "len(RetVal :=" in inipy else inipy[-700:])
+todo_lines = [ln for ln in inipy.splitlines() if "TODO(vb2pw):" in ln]
+check("INI Declares and calls aren't TODOs; WinINet: one for the Declares, one per request",
+      len(todo_lines) == 2 and inipy.count("# vb2pw: WinINet") == 3,
+      "" if len(todo_lines) == 2 else todo_lines)
+r = subprocess.run([sys.executable, "-c",
+                    "import modIni, os\n"
+                    "p = os.path.join('cfg', 'my.ini')\n"
+                    "assert modIni.ReadIni('auth', 'token', p) == 'none'\n"
+                    "modIni.WriteIni('auth', 'Token', 'abc', p)\n"
+                    "modIni.WriteIni('Auth', 'server', 'x.org', p)\n"
+                    "assert modIni.ReadIni('AUTH', 'token', p) == 'abc', modIni.ReadIni('AUTH', 'token', p)\n"
+                    "assert open(p).read().split() == ['[auth]', 'Token=abc', 'server=x.org']\n"
+                    "print('ok')"],
+                   cwd=os.path.join(ini, "out"), capture_output=True, text=True, timeout=60)
+check("...and the converted INI module reads and writes an INI file (keys ignore case)",
+      r.stdout.strip() == "ok", (r.stdout + r.stderr)[-500:])
+
 shutil.rmtree(work, ignore_errors=True)
 print("ALL PASS" if ok else "SOME CHECKS FAILED")

@@ -59,10 +59,10 @@ modern HTTPS. This one talks to the server directly.
 
 | VB | Why vb2pw couldn't | What it became |
 |---|---|---|
-| `modWinInet.bas`: 8 WinINet calls per request | Windows API (`Declare ... Lib "wininet.dll"`); every call is a TODO | A WebRequest control (`Inet1`) and `Fetch` |
+| `modWinInet.bas`: 8 WinINet calls per request | Windows API (`Declare ... Lib "wininet.dll"`); one TODO per request, at its first call | A WebRequest control (`Inet1`) and `Fetch` |
 | `modURLUtils.bas`: `UrlEscape` from shlwapi.dll | Windows API | Not needed: the toot goes as JSON |
 | `JsonBag.cls`: 1,191-line JSON class | Class modules aren't converted | Python's `json`, which WebRequest already uses: `JB.Item(1).Item("account").Item("acct")` is `posts[0]["account"]["acct"]` |
-| `modConfig.bas`: `GetPrivateProfileString` | Windows API | Python's `configparser`, same `mastodon.ini` |
+| `modConfig.bas`: `GetPrivateProfileString` | Converts now (vbcompat has the INI calls); at first it was a Windows API TODO | `configparser` directly, so `mastodon.ini` can be made readable only by you |
 | `Post.ctl` UserControl, one per toot, made at run time with `Controls.Add`, moved by a VScrollBar | PanelWorks has no UserControls or `Controls.Add` | One read-only, scrolling multi-line TextBox; the (converted) VScrollBar removed |
 | `StatusBar.Panels.Clear` / `Panels.Add()`, then the Panel's `.Text` | The StatusBar converts (1.0.4), but not its `Panels` collection | `f.StatusBar.Text = status` |
 | HTTP Debug button | Its form (`HTTP.Frm`) was a Microsoft sample outside the repository | Removed |
@@ -100,6 +100,9 @@ The example's job was to find these. Fixed now in vb2pw:
 - A control named like one of the form's own attributes (`code`, `path`, `main`, `web`...)
   would have been unreachable as `f.name`; the converter writes `f["name"]` for those.
 - The report showed a missing file by its full path on the converting computer.
+- The report made the job look bigger than it was: 47 marked lines, most of them single
+  WinINet and INI calls. Each web request now gets one TODO at its first call, and vbcompat
+  provides the INI calls, so the same project shows 18.
 
 Found in PanelWorks (see ROADMAP.md). Most went into **1.0.4**:
 

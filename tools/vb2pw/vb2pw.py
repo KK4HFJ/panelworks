@@ -32,6 +32,14 @@ __version__ = "0.2.0.dev0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 TODO = "TODO(vb2pw)"
 
+# Windows API INI-file calls that vbcompat provides (on configparser), by API name.
+INI_SHIMS = {n.lower(): n for n in (
+    "GetPrivateProfileString", "GetPrivateProfileSection", "GetPrivateProfileInt",
+    "WritePrivateProfileString", "WritePrivateProfileSection")}
+# ...and the argument VB passed a string buffer in, for the two that fill one in.
+INI_BUFFER_ARG = {"getprivateprofilestring": 3, "getprivateprofilesection": 1}
+WININET_NOTE = "use a WebRequest control and its Fetch method instead (manual chapter 19)"
+
 # ====================================================================================
 # What PanelWorks has (exported from panelworks.runtime: settable/readable properties,
 # methods, events per control type)
@@ -1182,6 +1190,11 @@ class Translator:
         self.procs = {}            # lower -> Proc
         self.types = {}            # lower -> name
         self.declares = {}         # lower -> name
+        self.declare_libs = {}     # lower -> DLL name, lower case ("wininet.dll")
+        self.declare_apis = {}     # lower -> the API function's own name (Alias, less its A)
+        self.wininet_seen = set()  # procedures whose WinINet calls already have their TODO
+        self.wininet_declared = False
+        self.cur_notes = []
         self.statics = {}          # (proc lower, var lower) -> module var py name
         self.module_items = []     # (kind, payload) in source order
         self.logical = self.logical_lines(code_lines)
@@ -1246,6 +1259,13 @@ class Translator:
             if m3:
                 nm = re.search(r"declare\s+(?:ptrsafe\s+)?(?:sub|function)\s+(\w+)", line, re.I).group(1)
                 self.declares[nm.lower()] = nm
+                lib = re.search(r'\blib\s+"([^"]+)"', line, re.I)
+                self.declare_libs[nm.lower()] = lib.group(1).lower() if lib else ""
+                alias = re.search(r'\balias\s+"([^"]+)"', line, re.I)
+                api = alias.group(1) if alias else nm
+                if re.search(r"[a-z]A$", api):
+                    api = api[:-1]
+                self.declare_apis[nm.lower()] = api
                 self.module_items.append(("declare", line))
                 i += 1
                 continue
@@ -1346,6 +1366,17 @@ class Translator:
         self.todos.append(msg)
         self.cur_todos.append(msg)
 
+    def note(self, msg):
+        """A comment on this line that isn't a TODO (the TODO it belongs to is earlier)."""
+        self.cur_notes.append(msg)
+
+    def declare_of(self, low):
+        """(API name, DLL) of a Declare'd function, here or in another module."""
+        for tr in [self] + [t for m, t in self.project.module_tr.items() if m != self.name]:
+            if low in tr.declares:
+                return tr.declare_apis.get(low, ""), tr.declare_libs.get(low, "")
+        return "", ""
+
     def build(self):
         out = []
         self.cur_todos = []
@@ -1405,8 +1436,23 @@ class Translator:
                     self.consts[member.lower()] = safe(member)
                 em.emit("")
             elif kind == "declare":
-                self.todo("Windows API Declare: not available outside Windows VB")
-                em.comment(f"{TODO}: Windows API, not available here. VB: {payload}")
+                low = re.search(r"declare\s+(?:ptrsafe\s+)?(?:sub|function)\s+(\w+)",
+                                payload, re.I).group(1).lower()
+                api = self.declare_apis.get(low, "")
+                if api.lower() in INI_SHIMS:
+                    em.comment(f"vb2pw: {api} comes from vbcompat (INI files, on Python's "
+                               f"configparser). VB: {payload}")
+                elif self.declare_libs.get(low, "").startswith("wininet"):
+                    if not self.wininet_declared:
+                        self.wininet_declared = True
+                        self.todo(f"WinINet Declares: {WININET_NOTE}, then delete them")
+                        em.comment(f"{TODO}: WinINet Declares: {WININET_NOTE}, then delete "
+                                   f"them. VB: {payload}")
+                    else:
+                        em.comment(f"vb2pw: WinINet, see the TODO above. VB: {payload}")
+                else:
+                    self.todo("Windows API Declare: not available outside Windows VB")
+                    em.comment(f"{TODO}: Windows API, not available here. VB: {payload}")
         # Static variables
         for (pk, vl), pyname in self.statics.items():
             em.emit(f"{pyname} = None  # Static in {self.procs[pk].name}; set on first use below")
@@ -1674,6 +1720,7 @@ class Translator:
             line = re.sub(r"^\d+\s+", "", line)          # old-style line numbers
             toks, comment = tokenize(line)
             self.cur_todos = []
+            self.cur_notes = []
             mark = len(em.lines)
             if self.annotate and toks:
                 em.comment("VB: " + line.strip())
@@ -1700,6 +1747,10 @@ class Translator:
                     msg = "; ".join(dict.fromkeys(self.cur_todos))
                     indent = last[:len(last) - len(last.lstrip())]
                     em.lines.insert(mark, f"{indent}# {TODO}: {msg}  VB: {line.strip()}")
+            elif self.cur_notes and not self.cur_todos and len(em.lines) > mark:
+                last = em.lines[-1]
+                indent = last[:len(last) - len(last.lstrip())]
+                em.lines.insert(mark, f"{indent}# vb2pw: {'; '.join(dict.fromkeys(self.cur_notes))}")
 
     def split_statements(self, toks):
         """Split at ':' statement separators (a leading 'Label:' stays one statement)."""
@@ -2750,12 +2801,35 @@ class ExprParser:
                     kind = "array" if low in mtr.module_arrays else "value"
             elif low in tr.declares or tr.project_declare(low):
                 where = tr.project_declare(low) if low not in tr.declares else None
-                tr.todo(f"calls the Windows API function {name}"
-                        + (f" (Declare in {where})" if where else ""))
+                api, lib = tr.declare_of(low)
                 a = self.take_call() or ([tr.expr(q) if q else None for q in extra_args]
                                          if extra_args else [])
                 extra_args = None
                 text, kind = f"{name}({self.argtext(a)})", "value"
+                if api.lower() in INI_SHIMS:
+                    api = INI_SHIMS[api.lower()]
+                    text = f"{api}({self.argtext(a)})"
+                    k = INI_BUFFER_ARG.get(api.lower())
+                    if k is not None:
+                        buf = a[k].text if len(a) > k and a[k] is not None else ""
+                        if re.fullmatch(r"[A-Za-z_]\w*", buf) and buf in tr.locals.values():
+                            rest = a[:k] + a[k + 1:]
+                            text = f"len({buf} := {api}({self.argtext(rest)}))"
+                        else:
+                            tr.todo(f"{api} fills in a string argument, which Python can't; "
+                                    f"vbcompat's {api} returns the text instead (leave the "
+                                    f"buffer argument out)")
+                elif lib.startswith("wininet"):
+                    pk = tr.proc_key() if tr.proc is not None else None
+                    if pk not in tr.wininet_seen:
+                        tr.wininet_seen.add(pk)
+                        pname = f" in {tr.proc.name}" if tr.proc is not None else ""
+                        tr.todo(f"a web request through WinINet{pname}: {WININET_NOTE}")
+                    else:
+                        tr.note("WinINet: part of the web request marked TODO above")
+                else:
+                    tr.todo(f"calls the Windows API function {name}"
+                            + (f" (Declare in {where})" if where else ""))
             elif low in VB_FUNCS:
                 fn = VB_FUNCS[low]
                 a = self.take_call()
