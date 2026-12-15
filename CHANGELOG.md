@@ -40,6 +40,15 @@ Tests for the features: `tests/vb_features_104_test.py`.
   Not part of the package. `tests/vb2pw_test.py` keeps it in step with PanelWorks: it fails by
   name if a property, method or event the converter relies on is removed or renamed, and until
   `python tools/vb2pw/make_pw_types.py` is run when one is added.
+- **vb2pw worked example**: `tools/vb2pw/examples/mastodon-for-workgroups`, Maartje Eyskens' VB6
+  Mastodon client (Apache-2.0): the original, vb2pw's untouched output and the hand-fixed
+  program, which reads a timeline and posts toots through a WebRequest control. Manual chapter 15
+  walks through it, warts included. Converter fixes it led to: Windows API calls declared in
+  another module are flagged, `ByVal` in a call converts, `Controls.Add` and `New` on a class
+  module are flagged instead of mistranslated, `App.Path` in a module is the program's folder,
+  empty captions stay empty, VB's system colours (`vbWindowText`...) work, dropped button
+  pictures are reported, and controls named like the form's own attributes are reached as
+  `f["name"]`. Its test runs the example against a fake Mastodon server.
 
 ## 1.0.3 (2026-12-15)
 

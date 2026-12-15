@@ -75,6 +75,31 @@ the API isn't settled, so vb2pw needs a matching edit in the same release.
 Rule while this is open: a change to any control vb2pw converts to runs `tests/vb2pw_test.py`
 like everything else. Removing or renaming a property it uses fails the test by name.
 
+### Found converting the Mastodon for Workgroups example (15 Dec 2026)
+
+`tools/vb2pw/examples/mastodon-for-workgroups`, a real VB6 program, worked through by hand.
+Converter bugs it found are fixed in vb2pw (its README lists them). These are PanelWorks gaps;
+none is needed for 1.0.4, and each needs a decision before it's built:
+
+- **HScrollBar / VScrollBar control.** vb2pw maps them to a Slider, and a vertical Slider at a
+  scroll bar's width (17 px) shows only its number, no trough. VB programs use scroll bars both
+  to scroll and as number inputs. Min, Max, Value, SmallChange, LargeChange; Change and Scroll
+  events. Converter change (map to it). **1.1.0 candidate.**
+- **StatusBar** with panels (COMCTL32's, in most VB6 programs). `Panels(i).Text`, Style
+  (text, time, date, Caps/Num Lock). Converter change. **1.1.0 candidate.**
+- **WebRequest Body set from code is sent as given.** Today `${NAME}` in Body is filled in from
+  the environment however Body was set, so user-typed text sent through a WebRequest can pick up
+  an environment value (the example works around it with `\u0024`). Options: fill in `${}` only
+  for a Body from the form file, or add `Fetch(url, body)` that sends body as is (additive).
+  Small; could be a bug-fix release. **Decide.**
+- **Pictures on CommandButton, CheckBox and OptionButton** (VB's Style = Graphical). Auto once
+  the property is named Picture. 1.1.0 or later.
+- **UserControls** (a form used as a control) **and `Controls.Add`** (controls made at run time).
+  Bigger design work; control arrays' Load covers part of it. Later.
+- **A control named like the form's own attributes** (`web`, `code`, `path`...) is only reported
+  on the console. The designer refuses such names; a hand-edited or converted form should get the
+  same message where the user sees it (vb2pw now writes `f["name"]` for them). Small.
+
 ## Firmata: direct ESP32 I/O from a panel (a teaching tool)
 
 Flash the board once with ConfigurableFirmata; from then on the panel drives the pins, with no

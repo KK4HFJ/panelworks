@@ -47,6 +47,9 @@ def current_types():
                      "get": sorted({a[4:] for a in d if a.startswith("get_")}),
                      "methods": sorted({a[2:] for a in d if a.startswith("m_")}),
                      "events": list(getattr(cls, "EVENTS", ("Click",) if cls is MenuItem else ()))}
+        if cls is rt.Form:     # names the form keeps for itself: f.code is the form's, not a control's
+            out[name]["reserved"] = sorted(set(rt._FORM_ATTRS) | {
+                a for a in d if not a.startswith(("_", "get_", "set_", "m_"))})
     return out
 
 

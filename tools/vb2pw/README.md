@@ -87,6 +87,14 @@ The report and the TODO markers cover these:
 - **MSComm**: CommEvent checks; the received line arrives as the handler's argument.
 - **Properties PanelWorks lacks** (ItemData, a ComboBox's Style...): flagged by name.
 - **On PanelWorks 1.0.3**: the events and properties in the section above are flagged instead.
+- **Class modules (.cls) and UserControls (.ctl)**: not converted; `New` on a class and
+  `Controls.Add` are flagged. Write a Python class, or use a PanelWorks control or Python
+  library that does the same job (JsonBag -> `json`).
+- **Controls PanelWorks lacks** (StatusBar, UserControls; scroll bars become Sliders): the
+  report lists each.
+
+For a real project worked all the way through, with what converted, what needed a person and
+the warts it found, see `examples/mastodon-for-workgroups` and chapter 15 of the manual.
 
 ## Staying in step with PanelWorks
 
@@ -127,7 +135,9 @@ xvfb-run python tools/vb2pw/tests/layout_only.py out/*.json     # layouts only, 
 | `pw_types.json` | PanelWorks' controls, properties, methods, events |
 | `make_pw_types.py` | regenerates `pw_types.json` from this checkout's PanelWorks |
 | `samples/` | VB test projects |
+| `examples/mastodon-for-workgroups/` | a real VB6 program converted and finished by hand (Apache-2.0, see its NOTICE) |
 | `tests/` | run-a-form harness, checks, screenshot and layout-only loaders |
 | `../../tests/vb2pw_test.py` | the sync test in the main suite |
 
-MIT license, part of PanelWorks.
+MIT license, part of PanelWorks, except `examples/mastodon-for-workgroups`, which keeps its
+author's Apache License 2.0.

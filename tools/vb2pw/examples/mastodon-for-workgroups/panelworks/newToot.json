@@ -1,0 +1,56 @@
+{
+  "name": "newToot",
+  "caption": "New Toot",
+  "width": 312,
+  "height": 198,
+  "code": "newToot.py",
+  "objects": {
+    "Visibility": {
+      "type": "ComboBox",
+      "Left": 112,
+      "Top": 168,
+      "Width": 89,
+      "Height": 21,
+      "Text": "Visibiliy",
+      "FontSize": 8
+    },
+    "SendToot": {
+      "type": "CommandButton",
+      "Left": 208,
+      "Top": 168,
+      "Width": 97,
+      "Height": 25,
+      "Caption": "Toot!",
+      "Enabled": false,
+      "FontName": "Arial",
+      "FontSize": 9,
+      "ToolTipText": "Send a post to your Mastodon account"
+    },
+    "Content": {
+      "type": "TextBox",
+      "Left": 8,
+      "Top": 8,
+      "Width": 297,
+      "Height": 153,
+      "FontName": "Arial",
+      "FontSize": 9,
+      "MultiLine": true
+    },
+    "CharsLeft": {
+      "type": "Label",
+      "Left": 8,
+      "Top": 176,
+      "Width": 81,
+      "Height": 17,
+      "Caption": "0 / 500",
+      "FontSize": 8,
+      "WordWrap": true
+    },
+    "Inet1": {
+      "type": "WebRequest",
+      "AutoOpen": false,
+      "Timeout": 20,
+      "Method": "POST"
+    }
+  }
+}

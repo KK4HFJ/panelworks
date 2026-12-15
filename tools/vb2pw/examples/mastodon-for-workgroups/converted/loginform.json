@@ -1,0 +1,89 @@
+{
+  "name": "loginform",
+  "caption": "",
+  "width": 312,
+  "height": 241,
+  "code": "loginform.py",
+  "objects": {
+    "cancelbt": {
+      "type": "CommandButton",
+      "Left": 8,
+      "Top": 208,
+      "Width": 105,
+      "Height": 25,
+      "Caption": "Cancel",
+      "FontName": "Times New Roman",
+      "FontSize": 9
+    },
+    "Command1": {
+      "type": "CommandButton",
+      "Left": 200,
+      "Top": 208,
+      "Width": 105,
+      "Height": 25,
+      "Caption": "Save and continue",
+      "FontName": "Times New Roman",
+      "FontSize": 9,
+      "Default": true
+    },
+    "Frame2": {
+      "type": "Frame",
+      "Left": 8,
+      "Top": 104,
+      "Width": 297,
+      "Height": 41,
+      "Caption": "API token",
+      "FontName": "Times New Roman",
+      "FontSize": 9
+    },
+    "token": {
+      "type": "TextBox",
+      "Left": 16,
+      "Top": 120,
+      "Width": 281,
+      "Height": 19,
+      "FontName": "Times New Roman",
+      "FontSize": 9
+    },
+    "Frame1": {
+      "type": "Frame",
+      "Left": 8,
+      "Top": 48,
+      "Width": 297,
+      "Height": 41,
+      "Caption": "Instance (eg. blahaj.social)",
+      "FontName": "Times New Roman",
+      "FontSize": 9
+    },
+    "instance": {
+      "type": "TextBox",
+      "Left": 16,
+      "Top": 64,
+      "Width": 281,
+      "Height": 19,
+      "FontName": "Times New Roman",
+      "FontSize": 9
+    },
+    "tokenNotice": {
+      "type": "Label",
+      "Left": 16,
+      "Top": 152,
+      "Width": 281,
+      "Height": 41,
+      "Caption": "We will not support username/password login as they are send unencryped. Tokens are harder to setup but easy to revoke or limit access of.",
+      "FontSize": 8,
+      "WordWrap": true
+    },
+    "Label1": {
+      "type": "Label",
+      "Left": 8,
+      "Top": 8,
+      "Width": 297,
+      "Height": 33,
+      "Caption": "Welcome to Mastodon 3.11 for workgroups. Please sign in with your Fediverse ID first:",
+      "FontName": "Times New Roman",
+      "FontSize": 9,
+      "WordWrap": true
+    }
+  }
+}
