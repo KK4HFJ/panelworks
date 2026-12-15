@@ -70,6 +70,9 @@ the API isn't settled, so vb2pw needs a matching edit in the same release.
 - ✅ **ToolTipText** on every visible control. Auto.
 - ✅ ListBox **tab stops**: VB expanded tabs in items; Tk shows a glyph. No converter change.
 - ✅ Form **Left**, **Top**, **WindowState**, **Enabled**, **MousePointer**. Auto (and vb2pw maps `Screen.MousePointer`).
+- ✅ WebRequest **`Fetch(url, body)`**: sends body as given, no `${VAR}` filled in (Body still
+  fills it in, as the book says). Added 15 Dec after the Mastodon example showed typed text
+  picking up environment values. Additive.
 - Shape rounded corners and hatch fills; a **Line** control (diagonal lines). Converter change. **1.1.0.**
 
 Rule while this is open: a change to any control vb2pw converts to runs `tests/vb2pw_test.py`
@@ -87,11 +90,7 @@ none is needed for 1.0.4, and each needs a decision before it's built:
   events. Converter change (map to it). **1.1.0 candidate.**
 - **StatusBar** with panels (COMCTL32's, in most VB6 programs). `Panels(i).Text`, Style
   (text, time, date, Caps/Num Lock). Converter change. **1.1.0 candidate.**
-- **WebRequest Body set from code is sent as given.** Today `${NAME}` in Body is filled in from
-  the environment however Body was set, so user-typed text sent through a WebRequest can pick up
-  an environment value (the example works around it with `\u0024`). Options: fill in `${}` only
-  for a Body from the form file, or add `Fetch(url, body)` that sends body as is (additive).
-  Small; could be a bug-fix release. **Decide.**
+- ✅ **WebRequest Body and typed text**: done in 1.0.4 as `Fetch(url, body)` (above).
 - **Pictures on CommandButton, CheckBox and OptionButton** (VB's Style = Graphical). Auto once
   the property is named Picture. 1.1.0 or later.
 - **UserControls** (a form used as a control) **and `Controls.Add`** (controls made at run time).

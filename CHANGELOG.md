@@ -31,6 +31,10 @@ Tests for the features: `tests/vb_features_104_test.py`.
 - **PictureBox mouse `button` and `shift`**: MouseDown, MouseUp and MouseMove procedures that take
   `button, shift` after `x, y` get them, and hear the right and middle buttons and MouseMove with
   no button held. Procedures with `(f, x, y)`, MQTT and webhooks see what they did in 1.0.3.
+- **WebRequest `Fetch(url, body)`** POSTs `body` exactly as given, with no `${VAR}` filled in,
+  so text a user typed goes out as typed (a dict or list goes as JSON). **Body** still fills in
+  `${VAR}`, as documented; a typed `${HOME}` sent through it would pick up your home folder.
+  Body and Method are left alone. Manual ch 19 "In code". Found converting the vb2pw example.
 - `Form.fire()` keeps its signature; 1.0.4's events go through the new `Form.fire_new()`, so
   code that wraps or replaces `fire` keeps working.
 - Manual: chapter 12 lists everything; chapter 6 "Keys, closing and resizing"; chapter 15 "New in

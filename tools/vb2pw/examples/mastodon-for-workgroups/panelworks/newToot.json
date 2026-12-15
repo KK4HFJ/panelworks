@@ -49,8 +49,7 @@
     "Inet1": {
       "type": "WebRequest",
       "AutoOpen": false,
-      "Timeout": 20,
-      "Method": "POST"
+      "Timeout": 20
     }
   }
 }

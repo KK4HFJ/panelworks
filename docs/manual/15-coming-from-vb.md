@@ -187,10 +187,10 @@ also turned up ten converter bugs, fixed in vb2pw since: calls to Windows API fu
 declared in another module went unflagged, `ByVal` in a call stopped a line converting,
 empty captions showed the control's name, `vbWindowText` was undefined, and more. Still
 open in PanelWorks: no HScrollBar/VScrollBar, StatusBar or UserControl, no `Controls.Add`,
-and no pictures on buttons. One trap to know: a WebRequest's **Body** fills in `${NAME}`
-from the environment even when your code sets it, so text a user typed can pick up a
-setting's value. The New Toot form writes each `$` as `\u0024` (the same character, in
-JSON's spelling) to send the toot exactly as typed. The example's README lists all of it.
+and no pictures on buttons. And one PanelWorks fix came straight out of it: a WebRequest's
+**Body** fills in `${NAME}` from the environment, so a toot a user typed could have picked up
+a setting's value. 1.0.4 added `Fetch(url, body)`, which sends the body exactly as given; New
+Toot uses it (chapter 19, "In code"). The example's README lists all of it.
 
 ![New Toot, converted](img/vb2pw-mastodon-toot.png)
 

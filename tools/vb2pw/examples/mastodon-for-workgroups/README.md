@@ -99,7 +99,7 @@ The example's job was to find these. Fixed now in vb2pw:
   would have been unreachable as `f.name`; the converter writes `f["name"]` for those.
 - The report showed a missing file by its full path on the converting computer.
 
-Open in PanelWorks (see ROADMAP.md):
+Found in PanelWorks (see ROADMAP.md):
 
 - **No scroll bar control.** VB's HScrollBar and VScrollBar become a Slider, and a vertical
   Slider 17 pixels wide (a scroll bar's width) shows only its number, no trough.
@@ -107,9 +107,10 @@ Open in PanelWorks (see ROADMAP.md):
 - **No UserControls, and no `Controls.Add`** for controls made at run time (control arrays'
   `Load` does work).
 - **No pictures on buttons.**
-- **A WebRequest `Body` always fills in `${NAME}` from the environment**, even text set from
-  code. Here, a toot that said `${HOME}` would have gone out with a folder name in it.
-  `newToot.py` writes each `$` as `\u0024`, which JSON reads as the same character.
+- **A WebRequest `Body` fills in `${NAME}` from the environment**, even text set from code.
+  A toot that said `${HOME}` would have gone out with a folder name in it. Fixed in
+  PanelWorks 1.0.4, additively so the book's examples keep working: `Fetch(url, body)` sends
+  the body exactly as given, and `newToot.py` uses it.
 - **A control named `web`** (the first name tried for the WebRequest) can't be reached as `f.web`,
   because the form uses that name. PanelWorks prints a warning, but only in the console.
 
