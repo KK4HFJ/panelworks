@@ -32,13 +32,18 @@ The window itself. In code it is `f`; in JSON connections and MCP it is the obje
 | AppPath | read-only | VB's App.Path: the folder to keep your own files in (settings, logs, exports). The form's folder normally; the program's folder in a Make EXE build. |
 | BackColor | read/write | Window background color. |
 | Caption | read/write | Title bar text. |
+| Enabled | read/write | False: the whole window ignores the mouse and keyboard (code, MQTT and timers carry on). 1.0.4. |
 | Forms | read-only | The open forms, by name: `f.Forms["Settings"].txtValue.Text`. Read-only. |
 | Height | read/write | Window height in pixels. |
+| Left | read/write | The window's distance from the left of the screen, in pixels. 1.0.4. |
 | LinkBanner | read/write | True (the default): a red bar across the top of the running panel while one of its links (MQTT, Modbus, SNMP, Serial, InfluxDB, WebRequest) has been down for 5 s, saying which and for how long. The phone view shows it too. False hides the bar; LinkDown and LinkUp still fire. Chapter 8. |
 | LinksDown | read-only | The links down right now (those the banner lists, each place once), e.g. `["MQTT 192.168.1.50:1883"]`; empty when all is well. Read-only. |
 | Main | read-only | The program's first form. Read-only. |
+| MousePointer | read/write | The mouse pointer over the form and its controls, by VB's number: 0 default, 1 arrow, 2 cross, 3 I-beam, 11 hourglass, 14 arrow and question mark, 15 four-way arrow (5 to 9 are the resize arrows). 1.0.4. |
 | Owner | read-only | The form that showed this one (None for the main form). Read-only. |
+| Top | read/write | The window's distance from the top of the screen, in pixels. 1.0.4. |
 | Width | read/write | Window width in pixels. |
+| WindowState | read/write | 0 normal, 1 minimized, 2 maximized, as in VB. 1.0.4. |
 
 **Methods**
 
@@ -54,7 +59,11 @@ The window itself. In code it is `f`; in JSON connections and MCP it is the obje
 | Event procedure | Fires when |
 |---|---|
 | `Form_Load(f)` | The form finished building. Do your start-up work here. |
-| `Form_Unload(f)` | The form is closing. |
+| `Form_Unload(f)` | The form is closing. Since 1.0.4, return True to keep it open (VB's `Cancel = 1`). |
+| `Form_QueryUnload(f)` | The form is about to close, before anything else closes. Return True to keep it open. 1.0.4. |
+| `Form_Resize(f)` | The window changed size, and once after Load. 1.0.4. |
+| `Form_KeyDown(f, key_code, shift)` | A key went down anywhere in the form (like VB's KeyPreview). Arguments: `key_code`, `shift`, as for a TextBox. 1.0.4. |
+| `Form_KeyUp(f, key_code, shift)` | A key came up anywhere in the form. 1.0.4. |
 | `Form_LinkDown(f, name, label)` | A link has been down for 5 s: `name` is the control's name ("Form" for the form's own MQTT settings), `label` says what, e.g. `MQTT 192.168.1.50:1883`. |
 | `Form_LinkUp(f, name, label, seconds_down)` | A link that LinkDown reported is back; `seconds_down` says how long it was gone. |
 
@@ -66,7 +75,7 @@ Text the user can't edit: captions, readings, status lines.
 
 | Property | Access | Description |
 |---|---|---|
-| Alignment | read/write | `Left`, `Center` or `Right` (any case). Each line of a multi-line Caption is aligned the same way. |
+| Alignment | read/write | `Left`, `Center` or `Right`. |
 | AutoSize | read/write | True: the label resizes to fit its Caption and font, including captions set later by code or MQTT. Width and Height then follow the text. |
 | BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
 | Caption | read/write | The text shown. |
@@ -80,9 +89,11 @@ Text the user can't edit: captions, readings, status lines.
 | Left | read/write | Distance from the form's left edge, in pixels. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
 | Width | read/write | Width in pixels. |
+| WordWrap | read/write | True: the caption wraps at the label's width, as VB labels did (with AutoSize, the width stays and the height grows). False, the default: one line per line of the caption. 1.0.4. |
 
 **Methods**
 
@@ -107,7 +118,9 @@ A push button.
 | Property | Access | Description |
 |---|---|---|
 | BackColor | read/write | Background color: a name (`light yellow`) or `#rrggbb`. |
+| Cancel | read/write | True: Esc presses this button. One per form. 1.0.4. |
 | Caption | read/write | The button's text. |
+| Default | read/write | True: Enter presses this button, wherever the focus is (except in another button or a MultiLine TextBox). One per form. 1.0.4. |
 | Enabled | read/write | False grays it out and ignores the mouse and keyboard. |
 | FontBold | read/write | True for bold. |
 | FontName | read/write | Font family, e.g. `Helvetica`, `Arial`, `Consolas`. |
@@ -118,6 +131,7 @@ A push button.
 | Left | read/write | Distance from the form's left edge, in pixels. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
 | Width | read/write | Width in pixels. |
@@ -140,7 +154,7 @@ A push button.
 
 ## TextBox
 
-A one-line text entry box.
+A one-line text entry box. With MultiLine (1.0.4), a box of several lines.
 
 **Properties**
 
@@ -156,11 +170,17 @@ A one-line text entry box.
 | Index | read-only | Its number in a control array (`Lamp(3)` has Index 3), or empty if it isn't in one. In the designer, set it to make an array (chapter 6). In code it's read-only. |
 | Left | read/write | Distance from the form's left edge, in pixels. |
 | Locked | read/write | True: read-only, but the text can still be selected and copied. |
+| MaxLength | read/write | The most characters the user can type; 0 (the default) for no limit. Code can still set a longer Text, as in VB. 1.0.4. |
+| MultiLine | read/write | True: several lines, Enter starts a new line, and long lines wrap at words unless there's a horizontal scroll bar. PasswordChar is ignored, as in VB. False, the default, is the one-line box. 1.0.4. |
 | PasswordChar | read/write | Show this character instead of what's typed, e.g. `*`. Empty for normal text. |
+| ScrollBars | read/write | For a MultiLine box: 0 none (the default), 1 horizontal, 2 vertical, 3 both. 1.0.4. |
+| SelLength | read/write | How many characters are selected. Setting it selects that many from SelStart. 1.0.4. |
+| SelStart | read/write | Where the selection (or the cursor, if nothing is selected) starts, counted in characters from 0. Setting it moves the cursor and clears the selection. 1.0.4. |
 | SelText | read-only | The currently selected text. Read-only. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Text | read/write | The contents. Setting it fires Change, as in VB. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
 | Width | read/write | Width in pixels. |
@@ -178,7 +198,9 @@ A one-line text entry box.
 | Event procedure | Fires when |
 |---|---|
 | `Name_Change(f)` | The text changed, by typing or by code. |
-| `Name_KeyPress(f, key_ascii)` | A key that produces a character was pressed. Argument: `key_ascii`, the character code (13 is Enter). |
+| `Name_KeyPress(f, key_ascii)` | A key that produces a character was pressed. Argument: `key_ascii`, the character code (13 is Enter). Since 1.0.4 the procedure may return a code to type instead (VB's `KeyAscii = ...`), or 0 to cancel the key; returning nothing leaves it alone. |
+| `Name_KeyDown(f, key_code, shift)` | Any key went down, letters or not (arrows, F keys, Esc). Arguments: `key_code` (VB's vbKey numbers: 65 is A, 13 Enter, 27 Esc, 112 F1) and `shift` (1 Shift, 2 Ctrl, 4 Alt, added together). 1.0.4. |
+| `Name_KeyUp(f, key_code, shift)` | A key came up. Same arguments as KeyDown. 1.0.4. |
 | `Name_GotFocus(f)` | The box receives the keyboard focus. |
 | `Name_LostFocus(f)` | The box loses the keyboard focus. |
 
@@ -202,6 +224,7 @@ An on/off box with a caption.
 | Left | read/write | Distance from the form's left edge, in pixels. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Value | read/write | 0 unchecked, 1 checked. Setting it from code fires Click, as in VB. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
@@ -241,6 +264,7 @@ A radio button. Buttons with the same Group are mutually exclusive.
 | Left | read/write | Distance from the form's left edge, in pixels. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Value | read/write | True when this button is the selected one in its group. Set True to select it (fires Click). |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
@@ -261,7 +285,7 @@ A radio button. Buttons with the same Group are mutually exclusive.
 
 ## ListBox
 
-A scrolling list; the user picks one item.
+A scrolling list; the user picks one item (or several, with MultiSelect).
 
 **Properties**
 
@@ -279,9 +303,15 @@ A scrolling list; the user picks one item.
 | List | read/write | All items, as a list of strings. Setting it replaces them. |
 | ListCount | read-only | Number of items. Read-only. |
 | ListIndex | read/write | Index of the selected item (0 is the first), or -1 for none. Setting it selects and scrolls to the item and fires Click. |
+| MultiSelect | read/write | 0 one item (the default), 1 click toggles items, 2 Shift and Ctrl extend the selection, as in VB. 1.0.4. |
+| NewIndex | read-only | Where the last AddItem put its item (handy with Sorted); -1 before any. Read-only. 1.0.4. |
+| SelCount | read-only | How many items are selected. Read-only. 1.0.4. |
+| Selected | read-only | Which items are selected, one True/False per item: `f.List1.Selected[2]`. Set one with `f.List1.Selected[2] = True` (fires Click). 1.0.4. |
+| Sorted | read/write | True: items are kept in alphabetical order, ignoring case, as AddItem adds them. 1.0.4. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Text | read-only | The selected item's text, or empty. Read-only. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
 | Width | read/write | Width in pixels. |
@@ -321,9 +351,12 @@ A drop-down list the user can also type into.
 | List | read/write | The drop-down items. |
 | ListCount | read-only | Number of items. Read-only. |
 | ListIndex | read/write | Index of the chosen item, or -1 if the text was typed. Setting it chooses that item and fires Click. |
+| NewIndex | read-only | Where the last AddItem put its item; -1 before any. Read-only. 1.0.4. |
+| Sorted | read/write | True: the list is kept in alphabetical order, ignoring case. 1.0.4. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Text | read/write | The text in the box. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
 | Width | read/write | Width in pixels. |
@@ -364,6 +397,7 @@ A captioned box that groups controls, like VB's Frame. Anything drawn inside its
 | Left | read/write | Distance from the form's left edge, in pixels. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Visible | read/write | False hides the frame and everything inside it (run time). |
 | Width | read/write | Width in pixels. |
@@ -403,6 +437,7 @@ A row of tabs over a panel, each tab a page of controls (VB's SSTab). Like a Fra
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tabs | read/write | The tab captions, one per line (one per page). |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Visible | read/write | False hides the strip and everything on it (run time). |
 | Width | read/write | Width in pixels. |
@@ -440,6 +475,7 @@ A rectangle or circle. Most often an indicator lamp.
 | Shape | read/write | `Oval` or `Rectangle`. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
 | Width | read/write | Width in pixels. |
@@ -475,6 +511,7 @@ A horizontal bar showing a value from 0 to Max. Good for tank levels and progres
 | Max | read/write | The value that fills the bar. Default 100. |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Value | read/write | The current value, 0 to Max. Values outside the range are clamped. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
@@ -513,6 +550,7 @@ Drag to set a value, like VB's Slider: a setpoint, a speed, a dimmer. Value is a
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | TickFrequency | read/write | Numbers along the scale every this many units (0 = none). |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Value | read/write | The current value, Min to Max. Setting it fires Change. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
@@ -558,6 +596,7 @@ A ready-made dial: set Value and the needle moves. Colored Zones mark warning an
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Title | read/write | Shown under the value. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Units | read/write | Shown after the value, e.g. `psi` or `°C`. |
 | Value | read/write | The reading. Values outside Min..Max pin the needle at the end but are kept. |
@@ -608,6 +647,7 @@ A seven-segment readout, like a scale head, meter or clock: LED (lit segments on
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Text | read-only | What the display shows now, position by position (spaces for blanks). Read-only. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Value | read/write | What to show: a number (numeric text such as `"61240"` from a device counts), or short text like `Err`, `OL`, `-OL-`. Letters a seven-segment display can't form are blank. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
@@ -658,6 +698,7 @@ A picture and a drawing surface, as in VB. Show a PNG/GIF (JPEG with Pillow) wit
 | Stretch | read/write | True: the Picture is scaled to fill the box (smoothly with Pillow, roughly without). |
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
 | Width | read/write | Width in pixels. |
@@ -684,9 +725,9 @@ A picture and a drawing surface, as in VB. Show a PNG/GIF (JPEG with Pillow) wit
 |---|---|
 | `Name_Click(f, x, y)` | The box is clicked; x and y are where, in its Scale units. Also from a tap in the phone view. |
 | `Name_DblClick(f, x, y)` | The box is double-clicked, at x, y. |
-| `Name_MouseDown(f, x, y)` | The mouse button goes down over the box, at x, y. |
-| `Name_MouseUp(f, x, y)` | The mouse button comes up, at x, y. |
-| `Name_MouseMove(f, x, y)` | The mouse moves with the button held (a drag), at x, y. Use it for knobs and sliders you draw yourself. |
+| `Name_MouseDown(f, x, y)` | The mouse button goes down over the box, at x, y. Since 1.0.4 a procedure that also takes `button, shift` (VB's Button: 1 left, 2 right, 4 middle; Shift: 1 Shift, 2 Ctrl, 4 Alt) gets them, and hears the right and middle buttons too. |
+| `Name_MouseUp(f, x, y)` | The mouse button comes up, at x, y. `button, shift` as for MouseDown. |
+| `Name_MouseMove(f, x, y)` | The mouse moves with the button held (a drag), at x, y. Use it for knobs and sliders you draw yourself. A procedure that also takes `button, shift` (1.0.4) hears every move, with button 0 when none is held. |
 
 ## Chart
 
@@ -715,6 +756,7 @@ A scrolling trend chart of up to four lines. Setting Value (or Value2..Value4) a
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Title | read/write | Text at the top left. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Units | read/write | Shown after axis numbers and the latest values, e.g. `%` or `°C`. |
 | Value | run time | Set it to add a point to the first line (run time). Reads back the latest value. |
@@ -765,6 +807,7 @@ A table of rows and columns (VB's DBGrid). Set DataSource to a Data control to s
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Text | read-only | The selected row's values separated by tabs. Read-only. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
 | Width | read/write | Width in pixels. |
@@ -823,7 +866,7 @@ Invisible MQTT client for code: subscribe in Form_Load or the Subscriptions prop
 | Password | read/write | Broker password. Use `${VAR}` to keep it out of the file. |
 | Port | read/write | Broker port. 0 means 1883 (8883 with TLS). `${VAR:-8883}` allowed. |
 | Subscriptions | read/write | Topic filters to subscribe to (one per line in the designer). Re-subscribed after every reconnect. |
-| TLS | read/write | True for an encrypted connection. Text works too: `1`, `true`, `yes`, `on` (any case) mean on, `0`, `false` or empty mean off, and `${VAR:-0}` is read when it connects. |
+| TLS | read/write | True for an encrypted connection. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Username | read/write | Broker login. |
 | WatchLink | read/write | True (the default): the form's link banner warns when this control's link is down for 5 s, and Form_LinkDown fires. False leaves it out (an internet API you don't mind losing, say). Chapter 8. |
@@ -1295,6 +1338,7 @@ The alarm list of an Alarms control: priority color, time, name, message and val
 | TabPage | read/write | Which page of a TabStrip the control is on (0, 1, 2 ...). Set for you when you draw it on a page; ignored outside a TabStrip, and saved only when it isn't 0. |
 | Tag | read/write | Free text for your own use. PanelWorks never reads it. |
 | Title | read/write | Text at the start of the header, before the summary. |
+| ToolTipText | read/write | A tip shown when the pointer rests on the control (VB's ToolTipText). Empty: none. 1.0.4. |
 | Top | read/write | Distance from the form's top edge, in pixels. |
 | Visible | read/write | False hides the control (it keeps its place and properties). |
 | Width | read/write | Width in pixels. |

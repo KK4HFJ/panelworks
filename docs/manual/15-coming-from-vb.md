@@ -81,6 +81,42 @@ chapter translates the rest.
 - **An error doesn't end the program.** The failing procedure stops, the error
   is shown, and the panel carries on.
 
+## New in 1.0.4: closer to VB
+
+PanelWorks 1.0.4 added what VB programs use most that 1.0 didn't have. All of it is off
+until you use it, so panels built for 1.0 behave exactly as before.
+
+| VB | PanelWorks 1.0.4 |
+|---|---|
+| `KeyAscii = Asc(UCase(Chr(KeyAscii)))`, `KeyAscii = 0` | KeyPress returns the code: `return ord(...)`, or `return 0` to cancel |
+| `Sub Text1_KeyDown(KeyCode, Shift)` | `def Text1_KeyDown(f, key_code, shift):`, also `Form_KeyDown` (like KeyPreview) |
+| `Cancel = 1` in Form_Unload / Form_QueryUnload | `return True` |
+| `Form_Resize` | `Form_Resize(f)` |
+| `Picture1_MouseDown(Button, Shift, X, Y)` | `def Picture1_MouseDown(f, x, y, button, shift):` |
+| Label WordWrap, TextBox MultiLine and ScrollBars, MaxLength, SelStart, SelLength | The same properties |
+| CommandButton Default and Cancel | The same: Enter and Esc press them |
+| ListBox Sorted, NewIndex, MultiSelect, `Selected(i)` | The same; `f.List1.Selected[i]` |
+| Tabs in ListBox items line up in columns | The same |
+| ToolTipText | The same, on every visible control |
+| Form Left, Top, WindowState, Enabled, MousePointer; `Screen.MousePointer = vbHourglass` | The same on the form: `f.MousePointer = 11` |
+
+## Converting a VB project: vb2pw (under development)
+
+`tools/vb2pw` in the PanelWorks repository converts VB3 to VB6 projects (`.vbp`, `.mak`,
+`.frm`, `.bas`) into PanelWorks forms and code:
+
+```
+python tools/vb2pw/vb2pw.py MyProject.vbp -o MyProject_panelworks
+python -m panelworks MyProject_panelworks/frmMain.json
+```
+
+Layouts convert completely for the standard controls (twips to pixels, frames, SSTabs,
+control arrays, menus, fonts, colors, lists from the `.frx`). Code is translated statement
+by statement, keeping VB's names, with `vbcompat.py` supplying VB's functions (`Mid`,
+`Val`, `Format`, `MsgBox`, `Open`/`Print #`...). Anything it isn't sure of is marked
+`TODO(vb2pw)` in the code and listed in `CONVERSION_REPORT.md`. It is still under
+development: read the report and every TODO before you rely on a converted panel.
+
 ## Things VB never did
 
 - **Renaming a control renames its code** (chapter 5).

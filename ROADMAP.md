@@ -44,7 +44,7 @@ vb2pw turns it on), new events are only logged when a handler exists, the design
 properties only when set, and only an int from KeyPress or exactly True from Unload acts. Book
 panels look and behave exactly as before. Built on a
 branch on 17 Dec, reviewed, released Tuesday 22 Dec as usual. Rounded/hatched Shapes and a
-Line control are left for 1.1.0.
+Line control are left for 1.1.0. **Done** (✅ below): built 15 Dec, PR for review.
 
 API decisions (15 Dec): MouseDown/Up/Move pass `(x, y, button, shift)`; KeyPress may return a
 new key code (0 cancels the key); Form_Unload and Form_QueryUnload returning True keep the
@@ -57,19 +57,19 @@ leaves a TODO. **Auto** = vb2pw starts using it as soon as it's in `tools/vb2pw/
 (`python tools/vb2pw/make_pw_types.py`), as long as the name matches VB's. **Converter change** =
 the API isn't settled, so vb2pw needs a matching edit in the same release.
 
-- Label **WordWrap** (VB Labels wrap inside their box; vb2pw pre-wraps captions). Auto.
-- TextBox **MultiLine** and **ScrollBars** (multi-line text is flattened to one line). Auto.
-- **KeyDown/KeyUp** events with `(key_code, shift)` on TextBox and the form. Auto.
-- Form **Resize** event (and Activate). Auto.
-- Changing **KeyAscii** in KeyPress to alter or cancel the key: return the new code, 0 cancels. Converter change.
-- **Cancel** in Form_Unload / QueryUnload: return True to stay open. Converter change.
-- **MouseDown/Up/Move** with Button and Shift after x, y: `(x, y, button, shift)`. Converter change.
-- CommandButton **Default** and **Cancel** (Enter and Esc). Auto.
-- TextBox **MaxLength**, **SelStart**, **SelLength**; ListBox/ComboBox **Sorted**, **NewIndex**,
-  ListBox **MultiSelect** and **Selected(i)**. Auto.
-- **ToolTipText** on every visible control. Auto.
-- ListBox **tab stops**: VB expanded tabs in items; Tk shows a glyph. No converter change.
-- Form **Left**, **Top**, **WindowState**, **Enabled**, **MousePointer**. Auto.
+- ✅ Label **WordWrap** (VB Labels wrap inside their box; vb2pw pre-wraps captions). Auto.
+- ✅ TextBox **MultiLine** and **ScrollBars** (multi-line text is flattened to one line). Auto.
+- ✅ **KeyDown/KeyUp** events with `(key_code, shift)` on TextBox and the form. Auto.
+- ✅ Form **Resize** event. Auto. Activate moves to 1.1.0: Tk has no activate event that works the same on Windows, macOS and Linux (vb2pw calls Form_Activate from Form_Load meanwhile).
+- ✅ Changing **KeyAscii** in KeyPress to alter or cancel the key: return the new code, 0 cancels. Converter change.
+- ✅ **Cancel** in Form_Unload / QueryUnload: return True to stay open. Converter change.
+- ✅ **MouseDown/Up/Move** (PictureBox) with Button and Shift after x, y: `(x, y, button, shift)`. Converter change.
+- ✅ CommandButton **Default** and **Cancel** (Enter and Esc). Auto.
+- ✅ TextBox **MaxLength**, **SelStart**, **SelLength**; ListBox/ComboBox **Sorted**, **NewIndex**,
+  ListBox **MultiSelect** and **Selected(i)** (as `Selected[i]`, plus SelCount). Auto.
+- ✅ **ToolTipText** on every visible control. Auto.
+- ✅ ListBox **tab stops**: VB expanded tabs in items; Tk shows a glyph. No converter change.
+- ✅ Form **Left**, **Top**, **WindowState**, **Enabled**, **MousePointer**. Auto (and vb2pw maps `Screen.MousePointer`).
 - Shape rounded corners and hatch fills; a **Line** control (diagonal lines). Converter change. **1.1.0.**
 
 Rule while this is open: a change to any control vb2pw converts to runs `tests/vb2pw_test.py`

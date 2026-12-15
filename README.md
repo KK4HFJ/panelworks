@@ -301,6 +301,9 @@ def tmrSim_Timer(f):
     f.barLevel.Value += 1
 ```
 
+KeyPress may return a key code to type instead, or 0 to cancel the key; `Form_Unload` and
+`Form_QueryUnload` may return True to keep the form open (1.0.4, VB's `KeyAscii` and `Cancel`).
+
 Events are held until the form finishes building, then `Form_Load` fires.
 Setting `TextBox.Text` fires `Change`, and setting `CheckBox.Value` /
 `OptionButton.Value` fires `Click`, as in classic VB. A handler that raises an exception prints
@@ -310,13 +313,13 @@ a traceback and logs the error in the event log; the app keeps running.
 
 | Type | Key properties | Methods | Events |
 |---|---|---|---|
-| Label | Caption, Alignment, AutoSize | | Click, DblClick |
-| CommandButton | Caption | Click (press it) | Click, GotFocus, LostFocus |
-| TextBox | Text, Locked, PasswordChar, SelText | Clear | Change, KeyPress, GotFocus, LostFocus |
+| Label | Caption, Alignment, AutoSize, WordWrap | | Click, DblClick |
+| CommandButton | Caption, Default, Cancel | Click (press it) | Click, GotFocus, LostFocus |
+| TextBox | Text, Locked, PasswordChar, SelText, SelStart, SelLength, MaxLength, MultiLine, ScrollBars | Clear | Change, KeyPress, KeyDown, KeyUp, GotFocus, LostFocus |
 | CheckBox | Caption, Value (0/1) | | Click |
 | OptionButton | Caption, Value, Group | | Click |
-| ListBox | List, ListIndex, ListCount, Text | AddItem, RemoveItem, Clear | Click, DblClick |
-| ComboBox | List, ListIndex, ListCount, Text | AddItem, Clear | Click, Change |
+| ListBox | List, ListIndex, ListCount, Text, Sorted, NewIndex, MultiSelect, Selected | AddItem, RemoveItem, Clear | Click, DblClick |
+| ComboBox | List, ListIndex, ListCount, Text, Sorted, NewIndex | AddItem, Clear | Click, Change |
 | Frame | Caption; contents move, hide and disable with it; its OptionButtons form their own group | | Click |
 | TabStrip | Tabs, Tab, TabCount; pages of controls (each control's TabPage), like VB's SSTab | | Click(previous_tab) |
 | Shape | Shape (Oval/Rectangle), FillColor, BorderColor | | Click |
@@ -324,7 +327,7 @@ a traceback and logs the error in the event log; the app keeps running.
 | Slider | Min, Max, Value, SmallChange, LargeChange, TickFrequency, Orientation | | Change, Scroll |
 | Gauge | Min, Max, Value, Units, Title, Decimals, Zones, Interactive | | Change, Scroll, Click |
 | SegmentDisplay | Value, Text, Digits, Decimals, Style (LED/LCD/LCD Reverse), OnColor, OffColor, LeadingZeros, Alignment, Slant | | Click |
-| PictureBox | Picture, AutoSize, Stretch, ScaleLeft/Top/Width/Height, ForeColor, FillColor, DrawWidth, CurrentX/Y | Cls, Line, LineTo, Circle, PSet, Polygon, Print, PaintPicture, Scale | Click, DblClick, MouseDown, MouseUp, MouseMove (all with x, y) |
+| PictureBox | Picture, AutoSize, Stretch, ScaleLeft/Top/Width/Height, ForeColor, FillColor, DrawWidth, CurrentX/Y | Cls, Line, LineTo, Circle, PSet, Polygon, Print, PaintPicture, Scale | Click, DblClick, MouseDown, MouseUp, MouseMove (all with x, y; optionally button, shift) |
 | Chart | Value..Value4 (adds a point), Series, Colors, Window, AutoScale, YMin, YMax, Decimals, GridLines, LineWidth, Title, Units | AddPoint, Clear | Click |
 | Grid | DataSource, Columns, Rows, Row, RowCount, Text | AddRow, Clear, Cell, Refresh | Click, DblClick |
 | Data | DatabaseName, Table, LogFields, LogEvery, RecordSource, RecordCount | Log, Query, Execute, ExportCSV, Refresh, Clear | Logged(row), Error |
@@ -337,10 +340,10 @@ a traceback and logs the error in the event log; the app keeps running.
 | Modbus | Mode, Host, Port, SerialPort, Settings, UnitID, ByteOrder, Poll, PollInterval, Fill, Values | Read, Write, PollNow, Open, Close | DataArrival(values), Connected, Disconnected, Error |
 | SNMP | Host, Port, Version, Community, WriteCommunity, User/AuthKey/PrivKey, Poll, PollInterval, Fill, TrapPort | Get, Walk, Set, PollNow, Open, Close | DataArrival(values), Trap(source, values), Connected, Disconnected, Error |
 | Serial | Port, Settings, Terminator, Fill, Output, Input, Line, PortOpen, AutoOpen, AutoReconnect, DTR, RTS | Open, Close, Write, SendLine, ClearInput, ListPorts | DataArrival(line), Connected, Disconnected, Error |
-| Form | Caption, Width, Height, BackColor | MsgBox, Unload | Load, Unload |
+| Form | Caption, Width, Height, Left, Top, BackColor, WindowState, Enabled, MousePointer | MsgBox, Unload | Load, Unload, QueryUnload, Resize, KeyDown, KeyUp |
 
 All visible controls also have Left, Top, Width, Height, Visible, Enabled,
-FontName, FontSize, FontBold, Tag, SetFocus, Refresh; the plain-Tk ones have
+FontName, FontSize, FontBold, Tag, ToolTipText, SetFocus, Refresh; the plain-Tk ones have
 BackColor and ForeColor. Ask the `control_types` tool for the authoritative list.
 
 **Control arrays**, as in VB: copy a control and paste it beside itself (Ctrl+C, Ctrl+V), say
