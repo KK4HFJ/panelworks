@@ -29,6 +29,10 @@ python -m venv .venv
   and exits non-zero if any fail. GitHub Actions runs them on every push and pull
   request, on Python 3.10 and 3.12. Install the extras first: `pip install -e ".[all]"
   pyinstaller snmpsim pysmi`.
+- `tools/vb2pw` (the Visual Basic converter) writes PanelWorks forms, so it depends on
+  controls' property, method and event names. Changing a control it converts to? Run
+  `python tools/vb2pw/make_pw_types.py`; `tests/vb2pw_test.py` fails until you do, and fails
+  by name if something the converter uses was removed or renamed (see ROADMAP.md, 1.0.4).
 - Chapter 12 of the manual is generated: change descriptions in
   `tools/gen_reference.py` and run it. `tools/build_manual.py` builds the PDF.
 - Keep controls' names, properties and events in the VB style (`Caption`,

@@ -34,6 +34,47 @@ Nothing here is promised; suggestions and pull requests are welcome (see CONTRIB
   academy's Foundation/Practitioner draft rules are all covered by `review` (it parses Python
   syntax and try/except itself). Sample files when academy starts the PanelWorks track.
 
+## 1.0.4 (22 Dec 2026): Visual Basic conversion (tools/vb2pw)
+
+**Exception to the release schedule, agreed 15 Dec 2026:** the book is published, so the
+feature freeze is over, but features normally wait for the first-Tuesday minor release. These
+ship in the 1.0.4 patch instead so the converter can be released before Christmas. Every item is
+additive and off by default: new properties default to 1.0.3's behaviour (Label WordWrap off;
+vb2pw turns it on), new events are only logged when a handler exists, the designer saves new
+properties only when set, and only an int from KeyPress or exactly True from Unload acts. Book
+panels look and behave exactly as before. Built on a
+branch on 17 Dec, reviewed, released Tuesday 22 Dec as usual. Rounded/hatched Shapes and a
+Line control are left for 1.1.0.
+
+API decisions (15 Dec): MouseDown/Up/Move pass `(x, y, button, shift)`; KeyPress may return a
+new key code (0 cancels the key); Form_Unload and Form_QueryUnload returning True keep the
+form open. PanelWorks passes only as many arguments as a handler declares, and ignores a
+return value of None, so existing handlers keep working unchanged.
+
+`tools/vb2pw` converts VB3–VB6 projects to PanelWorks (under development). Each item below is
+something VB programs lean on that PanelWorks lacks; today the converter works around it or
+leaves a TODO. **Auto** = vb2pw starts using it as soon as it's in `tools/vb2pw/pw_types.json`
+(`python tools/vb2pw/make_pw_types.py`), as long as the name matches VB's. **Converter change** =
+the API isn't settled, so vb2pw needs a matching edit in the same release.
+
+- Label **WordWrap** (VB Labels wrap inside their box; vb2pw pre-wraps captions). Auto.
+- TextBox **MultiLine** and **ScrollBars** (multi-line text is flattened to one line). Auto.
+- **KeyDown/KeyUp** events with `(key_code, shift)` on TextBox and the form. Auto.
+- Form **Resize** event (and Activate). Auto.
+- Changing **KeyAscii** in KeyPress to alter or cancel the key: return the new code, 0 cancels. Converter change.
+- **Cancel** in Form_Unload / QueryUnload: return True to stay open. Converter change.
+- **MouseDown/Up/Move** with Button and Shift after x, y: `(x, y, button, shift)`. Converter change.
+- CommandButton **Default** and **Cancel** (Enter and Esc). Auto.
+- TextBox **MaxLength**, **SelStart**, **SelLength**; ListBox/ComboBox **Sorted**, **NewIndex**,
+  ListBox **MultiSelect** and **Selected(i)**. Auto.
+- **ToolTipText** on every visible control. Auto.
+- ListBox **tab stops**: VB expanded tabs in items; Tk shows a glyph. No converter change.
+- Form **Left**, **Top**, **WindowState**, **Enabled**, **MousePointer**. Auto.
+- Shape rounded corners and hatch fills; a **Line** control (diagonal lines). Converter change. **1.1.0.**
+
+Rule while this is open: a change to any control vb2pw converts to runs `tests/vb2pw_test.py`
+like everything else. Removing or renaming a property it uses fails the test by name.
+
 ## Firmata: direct ESP32 I/O from a panel (a teaching tool)
 
 Flash the board once with ConfigurableFirmata; from then on the panel drives the pins, with no

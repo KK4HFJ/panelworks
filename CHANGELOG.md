@@ -2,6 +2,12 @@
 
 All notable changes to PanelWorks. Dates are when the version was tagged.
 
+## Unreleased
+
+- **tools/vb2pw** (under development): converts Visual Basic 3–6 projects (.vbp, .mak, .frm,
+  .bas) to PanelWorks forms and code, with a report of what needs a person. Not part of the
+  package yet. `tests/vb2pw_test.py` keeps it in step with PanelWorks (ROADMAP.md, 1.0.4).
+
 ## 1.0.3 (2026-12-15)
 
 - **Every True/False property reads text the way TLS does.** `"false"`, `"0"`, `"off"`, `"no"` and
