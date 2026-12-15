@@ -31,6 +31,21 @@ Tests for the features: `tests/vb_features_104_test.py`.
 - **PictureBox mouse `button` and `shift`**: MouseDown, MouseUp and MouseMove procedures that take
   `button, shift` after `x, y` get them, and hear the right and middle buttons and MouseMove with
   no button held. Procedures with `(f, x, y)`, MQTT and webhooks see what they did in 1.0.3.
+- **HScrollBar and VScrollBar**: VB's scroll bars, on Tk's own scrollbar: Min, Max (0 and 32767
+  by default), Value, SmallChange, LargeChange (which also sizes the box), Change (arrow or trough
+  click, end of a drag, or code) and Scroll (while dragging). Min may be more than Max. In the
+  phone view they're sliders.
+- **StatusBar**: a strip of panels docked along the bottom of the form, its full width. Panels
+  are text or `[Time]`, `[Date]`, `[Caps]`, `[Num]`; `Text` is the first panel, `SetPanel(i, text)`
+  and `Panel(i)` count from 1 as in VB; PanelClick(index). One line of text in the phone view.
+- **Picture on CommandButton, CheckBox and OptionButton** (VB's graphical buttons): above the
+  caption on a button, left of it otherwise. "" (the default) is exactly as before.
+- vb2pw converts VB scroll bars to HScrollBar/VScrollBar, COMCTL32 StatusBars to StatusBar (panels,
+  `Panels(i).Text`, `SimpleText`) and graphical buttons' pictures (Style 1; with Style 0 VB didn't
+  show them either). Bare `Caption = ...` in a form's code now sets the form's caption (VB's
+  implicit `Me.`) instead of making a local variable.
+- The three new controls come last in the designer's toolbox and in chapter 12, so everything the
+  book shows stays where it was. Test: `tests/vb_controls_104_test.py`.
 - **WebRequest `Fetch(url, body)`** POSTs `body` exactly as given, with no `${VAR}` filled in,
   so text a user typed goes out as typed (a dict or list goes as JSON). **Body** still fills in
   `${VAR}`, as documented; a typed `${HOME}` sent through it would pick up your home folder.

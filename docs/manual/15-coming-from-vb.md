@@ -99,6 +99,9 @@ until you use it, so panels built for 1.0 behave exactly as before.
 | Tabs in ListBox items line up in columns | The same |
 | ToolTipText | The same, on every visible control |
 | Form Left, Top, WindowState, Enabled, MousePointer; `Screen.MousePointer = vbHourglass` | The same on the form: `f.MousePointer = 11` |
+| HScrollBar, VScrollBar | **HScrollBar**, **VScrollBar**: VB's own, with Min, Max, Value, SmallChange, LargeChange, Change and Scroll (the Slider is still there for setpoints) |
+| StatusBar (Common Controls), `StatusBar1.Panels(2).Text = "..."` | **StatusBar**, docked along the bottom: `f.StatusBar1.SetPanel(2, "...")`, `f.StatusBar1.Text` for the first panel; `[Time]`, `[Date]`, `[Caps]`, `[Num]` panels |
+| Graphical CommandButton, CheckBox, OptionButton (Style = 1, Picture) | **Picture** on all three |
 
 ## Converting a VB project: vb2pw (under development)
 

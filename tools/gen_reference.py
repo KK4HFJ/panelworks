@@ -52,6 +52,7 @@ DOC = {
         "Click!": "The button is clicked, or `Click()` is called.",
         "Default": "True: Enter presses this button, wherever the focus is (except in another button or a MultiLine TextBox). One per form. 1.0.4.",
         "Cancel": "True: Esc presses this button. One per form. 1.0.4.",
+        "Picture": "An image file shown above the caption, as VB drew graphical buttons. A relative path is beside the form; \"\" for none. PNG and GIF always, other formats with Pillow. 1.0.4.",
         "GotFocus": "The button receives the keyboard focus.",
         "LostFocus": "The button loses the keyboard focus.",
     },
@@ -75,12 +76,14 @@ DOC = {
         "LostFocus": "The box loses the keyboard focus.",
     },
     "CheckBox": {
+        "Picture": "An image file shown left of the caption. A relative path is beside the form; \"\" for none. 1.0.4.",
         "_": "An on/off box with a caption.",
         "Caption": "The text beside the box.",
         "Value": "0 unchecked, 1 checked. Setting it from code fires Click, as in VB.",
         "Click": "The box was checked or unchecked, by the user or by code.",
     },
     "OptionButton": {
+        "Picture": "An image file shown left of the caption. A relative path is beside the form; \"\" for none. 1.0.4.",
         "_": "A radio button. Buttons with the same Group are mutually exclusive.",
         "Caption": "The text beside the button.",
         "Group": "Group name. Buttons sharing a group act as one set. Left as `default`, buttons inside a Frame use the frame's name, so each frame is its own set.",
@@ -193,6 +196,42 @@ DOC = {
         "ShowValue": "Show the value above the handle.",
         "Change!": "Value changed: the user let go of the handle, used the arrow keys, or code set Value.",
         "Scroll!": "The handle is being dragged (fires continuously). Good for a live readout.",
+    },
+    "HScrollBar": {
+        "_": "VB's horizontal scroll bar (1.0.4): scroll something too big for its space, or pick a whole number by dragging. VScrollBar is the same, upright.",
+        "Value": "Where the box is, Min to Max. Setting it fires Change, as in VB.",
+        "Min": "The value at the left end (default 0). It may be more than Max: the bar then runs backwards.",
+        "Max": "The value at the right end (default 32767, as in VB).",
+        "SmallChange": "How far an arrow click moves it (default 1).",
+        "LargeChange": "How far a click in the trough moves it (default 1). It also sizes the box: a bigger step, a bigger box.",
+        "Enabled": "False: the bar ignores the mouse.",
+        "Change!": "Value changed: an arrow or trough click, the end of a drag, or code set Value.",
+        "Scroll!": "The box is being dragged (fires as it moves). Good for a live readout.",
+        "GotFocus!": "The bar receives the keyboard focus.",
+        "LostFocus!": "The bar loses the keyboard focus.",
+    },
+    "VScrollBar": {
+        "_": "VB's vertical scroll bar (1.0.4). As HScrollBar, upright: Min at the top.",
+        "Value": "Where the box is, Min to Max. Setting it fires Change, as in VB.",
+        "Min": "The value at the top (default 0). It may be more than Max: the bar then runs backwards.",
+        "Max": "The value at the bottom (default 32767, as in VB).",
+        "SmallChange": "How far an arrow click moves it (default 1).",
+        "LargeChange": "How far a click in the trough moves it (default 1). It also sizes the box.",
+        "Enabled": "False: the bar ignores the mouse.",
+        "Change!": "Value changed: an arrow or trough click, the end of a drag, or code set Value.",
+        "Scroll!": "The box is being dragged (fires as it moves).",
+        "GotFocus!": "The bar receives the keyboard focus.",
+        "LostFocus!": "The bar loses the keyboard focus.",
+    },
+    "StatusBar": {
+        "_": "VB's status bar (1.0.4): a strip of panels along the bottom of the form, always the form's full width, whatever Left, Top and Width say. Height sets its height.",
+        "Panels": "One line per panel: its text, or `[Time]`, `[Date]`, `[Caps]` or `[Num]` for a panel that keeps itself up to date. The first panel takes the spare width.",
+        "Text": "The first panel's text (VB's SimpleText). Set it while the panel runs: `f.StatusBar1.Text = \"Saving...\"`.",
+        "SetPanel": "`SetPanel(index, text)`: set a panel's text. Panels count from 1, as in VB's `Panels(1).Text`.",
+        "Panel": "`Panel(index)`: a panel's text.",
+        "Enabled": "Always True: a status bar only shows.",
+        "PanelClick!": "A panel was clicked; `index` says which (1 is the first).",
+        "PanelDblClick!": "A panel was double-clicked; `index` says which.",
     },
     "Gauge": {
         "_": "A ready-made dial: set Value and the needle moves. Colored Zones mark warning and alarm ranges. With Interactive on, the needle can be dragged, so it's also a knob.",
@@ -596,11 +635,12 @@ FORM_DOC = {
 }
 
 ARGS = {"KeyDown": "f, key_code, shift", "KeyUp": "f, key_code, shift", "LinkDown": "f, name, label", "LinkUp": "f, name, label, seconds_down", "KeyPress": "f, key_ascii", "MessageArrived": "f, topic, payload, retained", "Logged": "f, row",
-        "DataArrival": "f, line", "Error": "f, message"}
+        "DataArrival": "f, line", "Error": "f, message", "PanelClick": "f, index", "PanelDblClick": "f, index"}
 
 ORDER = ["Label", "CommandButton", "TextBox", "CheckBox", "OptionButton", "ListBox", "ComboBox",
          "Frame", "TabStrip", "Shape", "ProgressBar", "Slider", "Gauge", "SegmentDisplay", "PictureBox", "Chart", "Grid", "Timer", "MQTT", "Serial",
-         "Watchdog", "Modbus", "SNMP", "NUT", "WebRequest", "Data", "InfluxDB", "Alarms", "AlarmPanel"]
+         "Watchdog", "Modbus", "SNMP", "NUT", "WebRequest", "Data", "InfluxDB", "Alarms", "AlarmPanel",
+         "HScrollBar", "VScrollBar", "StatusBar"]          # 1.0.4: last, so the book's sections keep their order
 
 missing = []
 

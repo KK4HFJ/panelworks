@@ -70,6 +70,10 @@ the API isn't settled, so vb2pw needs a matching edit in the same release.
 - ✅ **ToolTipText** on every visible control. Auto.
 - ✅ ListBox **tab stops**: VB expanded tabs in items; Tk shows a glyph. No converter change.
 - ✅ Form **Left**, **Top**, **WindowState**, **Enabled**, **MousePointer**. Auto (and vb2pw maps `Screen.MousePointer`).
+- ✅ **HScrollBar** and **VScrollBar** (vb2pw mapped them to a Slider, which can't be drawn at a
+  scroll bar's width), **StatusBar** with panels, and **Picture** on CommandButton, CheckBox and
+  OptionButton. Added 15 Dec at Steve's call after the Mastodon example: new controls last in the
+  toolbox and in chapter 12, Picture off by default. Converter change (map to them).
 - ✅ WebRequest **`Fetch(url, body)`**: sends body as given, no `${VAR}` filled in (Body still
   fills it in, as the book says). Added 15 Dec after the Mastodon example showed typed text
   picking up environment values. Additive.

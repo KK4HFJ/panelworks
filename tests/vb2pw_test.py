@@ -94,5 +94,46 @@ for label, got, want in (
          "THE|fox|5|The_quick_brown_fox|3.14|1,234,567|26%|x|19|True|12.5|2|4")):
     check(f"VB semantics: {label}", got == want, f"got {got!r}")
 
+# ---- 1.0.4: COMCTL32 StatusBar panels and VB scroll bars convert to PanelWorks' own -------
+api = os.path.join(work, "bar")
+os.makedirs(api)
+frm = ('VERSION 5.00\r\nObject = "{6B7E6392-850A-101B-AFC0-4210102A8DA7}#1.3#0"; "COMCTL32.OCX"\r\n'
+       'Begin VB.Form frmBar\r\n   Caption = "Bar"\r\n   ClientHeight = 3000\r\n   ClientWidth = 4500\r\n'
+       '   Begin VB.VScrollBar VScroll1\r\n      Height = 2000\r\n      Left = 4200\r\n      Max = 50\r\n'
+       '      LargeChange = 5\r\n      Top = 0\r\n      Width = 255\r\n   End\r\n'
+       '   Begin ComctlLib.StatusBar StatusBar1\r\n      Align = 2  \'Align Bottom\r\n'
+       '      Height = 315\r\n      Left = 0\r\n      Top = 2685\r\n      Width = 4500\r\n'
+       '      BeginProperty Panels {0713E89E-850A-101B-AFC0-4210102A8DA7}\r\n         NumPanels = 3\r\n'
+       '         BeginProperty Panel1 {0713E89F-850A-101B-AFC0-4210102A8DA7}\r\n'
+       '            Text = "Ready"\r\n            Object.Tag = ""\r\n         EndProperty\r\n'
+       '         BeginProperty Panel2 {0713E89F-850A-101B-AFC0-4210102A8DA7}\r\n'
+       '            Style = 1\r\n         EndProperty\r\n'
+       '         BeginProperty Panel3 {0713E89F-850A-101B-AFC0-4210102A8DA7}\r\n'
+       '            Style = 5\r\n         EndProperty\r\n      EndProperty\r\n   End\r\nEnd\r\n'
+       'Attribute VB_Name = "frmBar"\r\nPrivate Sub VScroll1_Change()\r\n'
+       '    StatusBar1.Panels(1).Text = "At " & VScroll1.Value\r\n'
+       '    Caption = StatusBar1.Panels(1).Text\r\nEnd Sub\r\n')
+with open(os.path.join(api, "frmBar.frm"), "w", newline="") as fh:
+    fh.write(frm)
+subprocess.run([sys.executable, os.path.join(TOOL, "vb2pw.py"), os.path.join(api, "frmBar.frm"),
+                "-o", os.path.join(api, "out")], capture_output=True, text=True)
+bar = json.load(open(os.path.join(api, "out", "frmBar.json"), encoding="utf-8"))["objects"]
+check("VB scroll bar -> VScrollBar with its Max and LargeChange",
+      bar["VScroll1"]["type"] == "VScrollBar" and bar["VScroll1"].get("Max") == 50 and
+      bar["VScroll1"].get("LargeChange") == 5, bar["VScroll1"])
+check("COMCTL32 StatusBar -> StatusBar with its panels (text, Caps, Time)",
+      bar["StatusBar1"]["type"] == "StatusBar" and
+      bar["StatusBar1"].get("Panels") == ["Ready", "[Caps]", "[Time]"], bar["StatusBar1"])
+barpy = open(os.path.join(api, "out", "frmBar.py"), encoding="utf-8").read()
+check("StatusBar1.Panels(1).Text = ... -> SetPanel(1, ...); reading it -> Panel(1)",
+      'f.StatusBar1.SetPanel(1, "At " + CStr(f.VScroll1.Value))' in barpy and
+      "f.StatusBar1.Panel(1)" in barpy and "TODO" not in barpy.split("def ", 1)[-1],
+      "" if "SetPanel" in barpy else barpy[-400:])
+r = subprocess.run([sys.executable, os.path.join(TOOL, "tests", "harness.py"),
+                    os.path.join(api, "out", "frmBar.json"), os.path.join(TOOL, "tests", "check_bar.py")],
+                   cwd=os.path.join(api, "out"), capture_output=True, text=True, timeout=120)
+check("...and it runs: moving the scroll bar writes the status bar",
+      r.returncode == 0, "" if r.returncode == 0 else (r.stdout + r.stderr)[-500:])
+
 shutil.rmtree(work, ignore_errors=True)
 print("ALL PASS" if ok else "SOME CHECKS FAILED")
